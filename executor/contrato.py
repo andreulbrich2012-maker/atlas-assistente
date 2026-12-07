@@ -39,6 +39,9 @@ class Ferramenta:
     verificar: Optional[Callable[..., bool]] = None   # recebe os mesmos kwargs + resultado=Resultado
     tempo_maximo: float = 10.0            # segundos
     tags: list = field(default_factory=list)
+    # ferramenta de plugin não essencial: a IA não a vê de cara, procura quando precisar
+    # (busca de ferramentas da API). Economiza: não vai em toda fala.
+    adiada: bool = False
     # opcional: devolve True quando, AGORA, a ação precisa do sim (ex.: uma opção do plugin
     # "perguntar antes de enviar" ligada). Vale como CONFIRMA só nessas horas.
     pedir_sim: Optional[Callable[[], bool]] = None
@@ -55,4 +58,7 @@ class Ferramenta:
 
     def para_api(self) -> dict:
         """Formato de tool da API da Anthropic."""
-        return {"name": self.nome, "description": self.descricao, "input_schema": self.parametros}
+        api = {"name": self.nome, "description": self.descricao, "input_schema": self.parametros}
+        if self.adiada:
+            api["defer_loading"] = True
+        return api

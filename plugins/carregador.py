@@ -482,6 +482,7 @@ class Carregador:
             token=lambda servico, _n=info.nome: self.token(_n, servico),
             avisar=self._avisar, usuario=_usuario()))
         for f in novas:
+            f.adiada = not info.obrigatorio        # só os essenciais ficam sempre à vista
             if self.registro is not None:
                 self.registro.adicionar(f)
             info.ferramentas.append(f.nome)

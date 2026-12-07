@@ -339,6 +339,8 @@ def conversar_com_ferramentas(cliente, modelo, sistema, mensagens, registro,
         if final.parada == "refusal":
             yield "Isso eu não posso fazer."
             return
+        if final.parada == "pause_turn":       # a API pausou no meio (ex.: busca): continua
+            continue
         if final.parada != "tool_use":
             break
 
@@ -517,36 +519,7 @@ class HaikuComFerramentas:
         if texto:
             self.mensagens.append({"role": "assistant", "content": texto})
 
-    def responder(self, pergunta: str, nota: str = None):
-        if time.time() - self.ultima > CONVERSA_ESFRIA:
-            self.mensagens, self.historico = [], []
-            self.arquivadas = 0
-            self.registro.pendente = None
-        self.ultima = time.time()
-        self.mensagens = _aparar(self.mensagens)
-        conteudo = pergunta
-        notas = [n for n in (self.nota_corte, nota) if n]
-        if notas:
-            conteudo = "(" + "\n\n".join(notas) + f")\n\nO usuário disse: {pergunta}"
-            self.nota_corte = None
-        self.mensagens.append({"role": "user", "content": conteudo})
-        self.historico.append({"role": "user", "content": pergunta})
-        # Três partes, da que nunca muda para a que muda sempre: o cache só aproveita o começo
-        # igual ao da última vez (ferramentas + fixo; depois memória; a hora fica por último).
-        fixo = filtrar_prompt(com_nome_do_usuario(self.personalidade + "\n" + INSTRUCOES
-                # vale o dia todo: ele decide quando dorme (de madrugada acertava sempre)
-                + "\n\"Boa noite\" sozinho do usuário, a qualquer hora, é ele indo dormir. "
-                "Chame vou_dormir direto, sem falar antes."
-                "\n\"Tchau\" sozinho (ou \"falou\", \"até mais\", \"fui\") é ele saindo. "
-                "Chame vou_sair direto, sem falar antes."))
-        lento = []
-        try:
-            from memoria import memoria
-            lento.append(memoria.contexto())
-        except Exception:
-            pass
-        from amizade import amizade             # nível da amizade e como agir (vazio se desligada)
-        lento.append(amizade.contexto())
+    def _agora(self) -> str:
         agora = ["Agora são " + time.strftime("%H:%M de %d/%m/%Y") + "."]
         try:
             from config import primeiro_uso
@@ -557,13 +530,52 @@ class HaikuComFerramentas:
                   if time.time() - h < 600]
         if avisos:
             agora.append("O que você avisou sozinho há pouco: " + " | ".join(avisos))
+        try:
+            from amizade import amizade
+            agora.append(amizade.avisos())
+        except Exception:
+            pass
         for contexto in self.contextos:         # ex.: a partida de xadrez aberta
             try:
                 agora.append(contexto())
             except Exception:
                 pass
-        sistema = sistema_em_partes(fixo, "\n\n".join(t for t in lento if t),
-                                    "\n\n".join(t for t in agora if t))
+        return "\n".join(t for t in agora if t)
+
+    def responder(self, pergunta: str, nota: str = None):
+        if time.time() - self.ultima > CONVERSA_ESFRIA:
+            self.mensagens, self.historico = [], []
+            self.arquivadas = 0
+            self.registro.pendente = None
+        self.ultima = time.time()
+        self.mensagens = _aparar(self.mensagens)
+        # o que muda a cada fala (a hora, avisos recentes, xadrez...) vai junto da fala nova,
+        # não nas instruções: se fosse antes do histórico, o histórico nunca vinha do cache
+        agora = self._agora()
+        notas = [n for n in (self.nota_corte, nota, agora) if n]
+        conteudo = "(" + "\n\n".join(notas) + f")\n\nO usuário disse: {pergunta}"
+        self.nota_corte = None
+        self.mensagens.append({"role": "user", "content": conteudo})
+        self.historico.append({"role": "user", "content": pergunta})
+        # Do que nunca muda para o que muda pouco: o cache só aproveita o começo igual ao da
+        # última vez (ferramentas + fixo; depois memória e amizade; depois o histórico).
+        fixo = filtrar_prompt(com_nome_do_usuario(self.personalidade + "\n" + INSTRUCOES
+                # vale o dia todo: ele decide quando dorme (de madrugada acertava sempre)
+                + "\n\"Boa noite\" sozinho do usuário, a qualquer hora, é ele indo dormir. "
+                "Chame vou_dormir direto, sem falar antes."
+                "\n\"Tchau\" sozinho (ou \"falou\", \"até mais\", \"fui\") é ele saindo. "
+                "Chame vou_sair direto, sem falar antes."))
+        if self.provedor_id == "anthropic":     # só a API da Anthropic tem a busca
+            fixo += _aviso_plugins(self.registro)
+        lento = []
+        try:
+            from memoria import memoria
+            lento.append(memoria.contexto())
+        except Exception:
+            pass
+        from amizade import amizade             # nível da amizade e como agir (vazio se desligada)
+        lento.append(amizade.contexto_fixo())
+        sistema = sistema_em_partes(fixo, "\n\n".join(t for t in lento if t), "")
         tamanho = len(self.mensagens)
         falado = []
         self.ignorou = False
@@ -608,9 +620,30 @@ class HaikuComFerramentas:
             self.mensagens = _consertar_fim(self.mensagens)
 
 
+def _aviso_plugins(registro) -> str:
+    """Uma linha com os plugins ligados cujas ferramentas a IA não vê de cara: assim ela sabe
+    que existem e procura (busca de ferramentas) em vez de dizer que não consegue."""
+    try:
+        nomes = registro.plugins_adiados()
+    except Exception:
+        return ""
+    if not nomes:
+        return ""
+    from plugins import grupos
+    titulos = ", ".join(grupos.titulo(n) for n in nomes)
+    return ("\n\nPlugins ligados com mais ferramentas (não aparecem na lista; procure com "
+            f"tool_search_tool_bm25 quando o pedido for sobre eles): {titulos}. Se nenhuma "
+            "ferramenta visível servir, procure antes de dizer que não consegue.")
+
+
 def _aparar(mensagens: list) -> list:
-    """Guarda as últimas mensagens, começando sempre numa fala de texto do usuário."""
-    mensagens = mensagens[-HISTORICO_MAX:]
+    """Guarda as últimas mensagens, começando sempre numa fala de texto do usuário.
+
+    Corta de uma vez (passou de HISTORICO_MAX, fica com a metade mais nova) em vez de tirar
+    uma por fala: assim o começo da conversa fica igual por várias falas e o cache da API
+    reaproveita tudo (tirar a mais velha a cada fala mudava o começo e o cache se perdia)."""
+    if len(mensagens) > HISTORICO_MAX:
+        mensagens = mensagens[-(HISTORICO_MAX // 2):]
     while mensagens and not (mensagens[0]["role"] == "user"
                              and isinstance(mensagens[0]["content"], str)):
         mensagens = mensagens[1:]

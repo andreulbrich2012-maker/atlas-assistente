@@ -412,8 +412,19 @@ class Amizade:
 
     def contexto(self, agora: Optional[float] = None) -> str:
         """Texto para o prompt do sistema. Os avisos (nível, conquista, saudade) saem uma vez só."""
-        agora = self.relogio() if agora is None else agora
-        e = self.estado(agora, ultimos=0)
+        e = self.estado(self.relogio() if agora is None else agora, ultimos=0)
+        texto = self._texto_fixo(e, pontos=True)
+        notas = self.avisos()
+        return texto + ("\nAvisos (fale disso só agora, uma vez): " + notas if notas else "")
+
+    def contexto_fixo(self, agora: Optional[float] = None) -> str:
+        """Igual ao contexto, sem os pontos nem os avisos: só muda quando muda o nível, o
+        humor ou a sequência de dias. Fica nas instruções sem estragar o cache da API."""
+        e = self.estado(self.relogio() if agora is None else agora, ultimos=0)
+        return self._texto_fixo(e, pontos=False)
+
+    def avisos(self) -> str:
+        """Os avisos de uma vez só (subiu de nível, conquista, saudade), já consumidos."""
         with self._trava:
             con = self._conectar()
             try:
@@ -422,14 +433,15 @@ class Amizade:
                     con.execute("DELETE FROM amizade_notas")
             finally:
                 con.close()
+        return " ".join(notas)
+
+    def _texto_fixo(self, e: dict, pontos: bool) -> str:
         linhas = ["## Sua amizade com o usuário",
-                  f"Nível: {e['nivel']} ({e['pontos']} de 100)."
+                  f"Nível: {e['nivel']}" + (f" ({e['pontos']} de 100)." if pontos else ".")
                   + (f" Vocês conversam há {e['sequencia']} dias seguidos." if e["sequencia"] >= 2 else ""),
                   "Como agir: " + COMO_AGIR[e["nivel"]],
                   "Humor de fundo: " + FRASE_HUMOR[e["humor"]],
                   "Só fale da amizade ou dos pontos se ele perguntar ou se houver aviso abaixo."]
-        if notas:
-            linhas.append("Avisos (fale disso só agora, uma vez): " + " ".join(notas))
         return "\n".join(linhas)
 
     def resumo_falado(self, agora: Optional[float] = None) -> str:
@@ -520,6 +532,27 @@ def contexto() -> str:
     except Exception:
         log.exception("Amizade: contexto falhou")
         return ""
+
+
+def contexto_fixo() -> str:
+    if _atual is None:
+        return ""
+    try:
+        return _atual.contexto_fixo()
+    except Exception:
+        log.exception("Amizade: contexto falhou")
+        return ""
+
+
+def avisos() -> str:
+    if _atual is None:
+        return ""
+    try:
+        notas = _atual.avisos()
+    except Exception:
+        log.exception("Amizade: avisos falharam")
+        return ""
+    return "Aviso da amizade (fale disso só agora, uma vez): " + notas if notas else ""
 
 
 def ao_executar(nome: str, argumentos: dict, resultado) -> None:

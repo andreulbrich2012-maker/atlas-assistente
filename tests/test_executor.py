@@ -481,7 +481,8 @@ if __name__ == "__main__":
 
 
 def test_haiku_usa_cache_com_hora_no_fim(tmp_path):
-    """Ferramentas + texto fixo + memória ficam no cache; a hora vai no último bloco, sem cache."""
+    """Ferramentas + texto fixo + memória ficam no cache; a hora vai junto da fala (assim o
+    histórico também vem do cache na fala seguinte)."""
     from executor.registro import Registro
     from cerebro.ferramentas_haiku import HaikuComFerramentas
     r = Registro(pasta_dados=tmp_path, modulos=[])
@@ -494,6 +495,38 @@ def test_haiku_usa_cache_com_hora_no_fim(tmp_path):
     p1, p2 = cliente.pedidos[0], cliente.pedidos[1]
     assert p1["cache_control"] == {"type": "ephemeral"}
     assert p1["system"][0]["cache_control"]["ttl"] == "1h"
-    assert "cache_control" not in p1["system"][-1] and "Agora são" in p1["system"][-1]["text"]
-    assert "Agora são" not in p1["system"][0]["text"]
-    assert p1["system"][0] == p2["system"][0]          # o começo não muda entre as falas
+    assert all("Agora são" not in b["text"] for b in p1["system"])
+    assert "Agora são" in p1["messages"][0]["content"]
+    assert p1["system"] == p2["system"]                # as instruções não mudam entre as falas
+    assert p2["messages"][0] == p1["messages"][0]      # e o começo da conversa também não
+
+
+def test_historico_corta_de_uma_vez_para_o_cache_durar():
+    from cerebro.ferramentas_haiku import HISTORICO_MAX, _aparar
+    msgs = [{"role": "user" if i % 2 == 0 else "assistant", "content": f"m{i}"}
+            for i in range(HISTORICO_MAX)]
+    assert _aparar(msgs) == msgs                       # até o limite: nada muda (cache vale)
+    msgs.append({"role": "user", "content": "nova"})
+    cortado = _aparar(msgs)
+    assert len(cortado) <= HISTORICO_MAX // 2 + 1 and cortado[0]["role"] == "user"
+    assert _aparar(cortado + [{"role": "assistant", "content": "x"}])[:len(cortado)] == cortado
+
+
+def test_ferramentas_de_plugin_ficam_escondidas_e_a_ia_procura(tmp_path):
+    """Só as essenciais vão em toda fala; as dos plugins vão adiadas, com a busca da API."""
+    from executor.registro import Registro
+    from cerebro.ferramentas_haiku import HaikuComFerramentas
+    r = Registro(pasta_dados=tmp_path, modulos=[])
+    vazio = {"type": "object", "properties": {}}
+    r.adicionar(Ferramenta("criar_design", "Cria design no Canva.", vazio, Nivel.LIVRE,
+                           lambda: Resultado(True, "ok"), tags=["plugin", "canva"], adiada=True))
+    cliente = ClienteFalso([{"blocos": [texto("Oi.")], "fim": "end_turn"}])
+    h = HaikuComFerramentas(registro=r, cliente=cliente, modelo="claude-haiku-5-5",
+                            personalidade="Você é o Atlas.")
+    list(h.responder("oi"))
+    tools = cliente.pedidos[0]["tools"]
+    canva = next(t for t in tools if t.get("name") == "criar_design")
+    assert canva["defer_loading"] is True
+    assert any(t.get("type", "").startswith("tool_search_tool") for t in tools)
+    assert not any(t.get("defer_loading") for t in tools if t.get("name") == "desfazer_ultima")
+    assert "Canva" in cliente.pedidos[0]["system"][0]["text"]      # a IA sabe que existe

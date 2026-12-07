@@ -132,6 +132,11 @@ class Registro:
             return
         self.ferramentas[ferramenta.nome] = ferramenta
 
+    def plugins_adiados(self) -> list:
+        """Os plugins cujas ferramentas estão adiadas (a IA procura quando precisa)."""
+        return sorted({f.tags[1] for f in self.ferramentas.values()
+                       if f.adiada and len(f.tags) > 1 and f.tags[0] == "plugin"})
+
     def para_api(self) -> list:
         """Tools para a API, em ordem fixa (ajuda o cache). PROIBIDO nem é oferecido."""
         return [f.para_api() for nome, f in sorted(self.ferramentas.items())
