@@ -355,3 +355,24 @@ def test_versao_nova_aparece_com_botao_atualizar(pasta_temporaria, monkeypatch):
     j.atualizar()
     assert "cancelada" in j.texto_versao.text() and j.botao_atualizar.isEnabled()
     j.close()
+
+
+def test_plano_mostra_so_a_porcentagem(pasta_temporaria, monkeypatch):
+    from config import plano, primeiro_uso
+    j = _janela_ligada()
+    j.atualizar()
+    assert j.cartao_plano.isHidden() and not j.cartao_dolares.isHidden()   # modo chaves
+    monkeypatch.setattr(primeiro_uso, "cerebro", lambda: "plano")
+    monkeypatch.setattr(plano, "token", lambda: "")                         # sem perguntar à rede
+    monkeypatch.setattr(plano, "ler", lambda: {"plano": "3x", "porcento": 83,
+                                               "renova_em_dias": 12})
+    j.atualizar()
+    assert not j.cartao_plano.isHidden() and j.cartao_dolares.isHidden()
+    assert j.uso_plano.text() == "Uso do mês: 83%" and j.barra_plano.value() == 83
+    assert "Entre na sua conta" in j.detalhe_plano.text()
+    monkeypatch.setattr(plano, "token", lambda: "atl_x")
+    j._plano_buscado = 9e12                                                 # não busca agora
+    j.atualizar()
+    assert "3×" in j.detalhe_plano.text() and "80%" in j.detalhe_plano.text()
+    assert "US$" not in j.detalhe_plano.text() and "crédito" not in j.detalhe_plano.text()
+    j.close()

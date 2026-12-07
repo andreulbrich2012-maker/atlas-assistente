@@ -24,6 +24,7 @@ Abrir: ./atlas.sh ajustes   (ou pelo ícone do Atlas no GNOME)
 from __future__ import annotations
 
 import sys
+import threading
 from pathlib import Path
 
 from PySide6.QtCore import (QEasingCurve, QProcess, QRectF, QSize, Qt, QTimer, QUrl,
@@ -31,8 +32,8 @@ from PySide6.QtCore import (QEasingCurve, QProcess, QRectF, QSize, Qt, QTimer, Q
 from PySide6.QtGui import (QColor, QDesktopServices, QFont, QIcon, QPainter, QPainterPath, QPen,
                            QPixmap)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, QDoubleSpinBox, QFrame,
-                               QGridLayout, QHBoxLayout, QLabel, QPushButton, QSpinBox, QStackedWidget,
-                               QVBoxLayout, QWidget)
+                               QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSpinBox,
+                               QStackedWidget, QVBoxLayout, QWidget)
 
 from config import ajustes as config_ajustes, preferencias
 from gastos import contador as gastos
@@ -1287,7 +1288,80 @@ class JanelaAjustes(QWidget):
 
     # ---------- Gastos
     def _pagina_gastos(self) -> QWidget:
-        return self._pagina("gastos", [self._cartao_gastos()])
+        self.cartao_dolares = self._cartao_gastos()
+        return self._pagina("gastos", [self._cartao_plano(), self.cartao_dolares])
+
+    # ---------- plano do Atlas: só a porcentagem do mês (nada de créditos nem dólares)
+    def _cartao_plano(self) -> QWidget:
+        c, g = self._cartao_com("Seu plano")
+        self.uso_plano = _rotulo("", "gasto", quebra=True)
+        g.addWidget(self.uso_plano)
+        self.barra_plano = QProgressBar()
+        self.barra_plano.setRange(0, 100)
+        self.barra_plano.setTextVisible(False)
+        self.barra_plano.setFixedHeight(10)
+        g.addWidget(self.barra_plano)
+        self.detalhe_plano = _rotulo("", "cinza", quebra=True)
+        g.addWidget(self.detalhe_plano)
+        linha = QHBoxLayout()
+        b = Botao("Ver os planos", "fantasma")
+        b.setMinimumHeight(38)
+        b.clicked.connect(self._ver_planos)
+        linha.addWidget(b)
+        b2 = Botao("Sair da conta", "fantasma")
+        b2.setMinimumHeight(38)
+        b2.clicked.connect(self._sair_do_plano)
+        linha.addWidget(b2)
+        linha.addStretch(1)
+        g.addLayout(linha)
+        self.cartao_plano = c
+        self._plano_buscado = 0.0
+        return c
+
+    def _ver_planos(self):
+        from config import plano
+        QDesktopServices.openUrl(QUrl(plano.SITE_PLANOS))
+
+    def _sair_do_plano(self):
+        from config import plano
+        threading.Thread(target=plano.sair, daemon=True).start()
+        self.detalhe_plano.setText("Você saiu da conta. Para o Atlas pensar de novo, abra o "
+                                   "configurador e entre na conta ou escolha as suas chaves.")
+
+    def atualizar_plano(self):
+        """Mostra o cartão do plano só no modo plano (e esconde os dólares)."""
+        try:
+            from config import plano, primeiro_uso
+            no_plano = primeiro_uso.cerebro() == "plano"
+        except Exception:
+            return
+        self.cartao_plano.setVisible(no_plano)
+        self.cartao_dolares.setVisible(not no_plano)
+        if not no_plano:
+            return
+        import time as _t
+        if plano.token() and _t.time() - self._plano_buscado > 60:     # pergunta ao servidor
+            self._plano_buscado = _t.time()
+            threading.Thread(target=plano.conferir, daemon=True, name="uso-plano").start()
+        d = plano.ler()
+        p = int(d.get("porcento") or 0)
+        self.uso_plano.setText(plano.texto_uso(d).split("  ")[0] if d.get("plano")
+                               else "Sem plano ainda")
+        self.barra_plano.setValue(p if d.get("plano") else 0)
+        if not plano.token():
+            detalhe = "Entre na sua conta do plano pelo configurador."
+        elif not d.get("plano"):
+            detalhe = "Sua conta ainda não tem um plano: dá para assinar no site."
+        else:
+            dias = int(d.get("renova_em_dias") or 0)
+            detalhe = (f"Plano {plano.PLANOS.get(d['plano'], d['plano'])} · "
+                       + ("renova amanhã" if dias <= 1 else f"renova em {dias} dias"))
+            if p >= 100:
+                detalhe += (". O uso do mês acabou: troque para um plano maior ou use a sua "
+                            "própria chave.")
+            elif p >= 80:
+                detalhe += ". Já passou de 80%."
+        self.detalhe_plano.setText(detalhe)
 
     # ---------- Conta
     def _pagina_conta(self) -> QWidget:
@@ -1524,6 +1598,7 @@ class JanelaAjustes(QWidget):
         self.com_o_pc.setChecked(bool(e["com_o_pc"]))
         self.com_o_pc.blockSignals(False)
         self.atualizar_gastos()
+        self.atualizar_plano()
         self._mostrar_versao_nova()
         if getattr(self, "pagina_atual", "") == "plugins":
             self._status_plugins()

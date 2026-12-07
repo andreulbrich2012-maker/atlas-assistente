@@ -213,7 +213,7 @@ def test_modo_assinatura_responde_pelo_claude_code(tmp_path, monkeypatch):
     assert list(h.responder("quanto é dois mais três?")) == ["Deu cinco."]
     sistema, pergunta, kw = pedidos[0]
     assert kw == {"modelo": "haiku", "ferramentas": Path("/tmp/x.sock")}
-    assert "mcp__atlas" in sistema and "Agora são" in sistema
+    assert "mcp__atlas" in sistema and "Agora são" in pergunta    # a hora vai junto da fala
 
 
 # ------------------------------------------------------------------ perfil e memória
@@ -268,8 +268,11 @@ def test_fluxo_minhas_chaves():
     c = _config(ligar=lambda: ligou.append(1))
     _foto(c, "1_inicio")
     assert c.pagina_atual() == "inicio" and not c.voltar.isVisible()
+    c._enter()                                      # sem aceitar os termos, não começa
+    assert c.pagina_atual() == "inicio" and not pu.termos_aceitos()
+    c.chip_termos.click()
     c._enter()                                      # Enter = Começar
-    assert c.pagina_atual() == "cerebro"
+    assert c.pagina_atual() == "cerebro" and pu.termos_aceitos()
     _foto(c, "2_cerebro")
     c._escolher("plano")                            # em breve: treme e avisa
     assert c.pagina_atual() == "cerebro" and "ainda não abriu" in c.aviso_plano.text()
@@ -450,3 +453,57 @@ def test_whatsapp_email_e_google_vem_para_todo_mundo():
     nomes = [x["nome"] for x in pacote.recomendar({}, 40, lista=lista)]
     assert nomes[:3] == ["mensagens", "email", "google"]      # primeiro, para qualquer pessoa
     assert "escola" not in nomes
+
+
+# ------------------------------------------------------------------ plano do Atlas
+def test_fluxo_do_plano_entra_na_conta_e_pula_o_ouvido(monkeypatch):
+    from config import plano
+    monkeypatch.setattr(pu, "EM_BREVE", set())
+    pedidos = []
+
+    def entrar(email, senha):
+        pedidos.append((email, senha))
+        if senha != "certa123":
+            raise plano.ErroPlano("Email ou senha errados.")
+        pu.salvar_chave(pu.CHAVE_PLANO, "atl_" + "x" * 48)
+        return {"nome": "Mãe", "plano": "3x", "porcento": 12, "renova_em_dias": 20}
+    monkeypatch.setattr(plano, "entrar", entrar)
+    c = _config()
+    c.chip_termos.click()
+    c._enter()
+    c._escolher("plano")
+    assert c.pagina_atual() == "plano" and c.chip_maior.isHidden()
+    c.email_plano.setText("mae@exemplo.com")
+    c.senha_plano.setText("errada")
+    c.botao_plano.click()
+    assert esperar(lambda: "errados" in c.resultado_plano.text())
+    assert c.senha_plano.text() == "" and c.pagina_atual() == "plano"
+    c.senha_plano.setText("certa123")
+    _foto(c, "3d_plano")
+    c.botao_plano.click()
+    assert esperar(lambda: c.pagina_atual() == "voce")        # o ouvido vem pelo plano
+    assert pu.cerebro() == "plano" and pu.faltando("plano") == []
+    assert "3×" in c.resultado_plano.text()
+
+
+def test_criar_conta_do_plano_pede_termos_e_responsavel(monkeypatch):
+    from config import plano
+    monkeypatch.setattr(pu, "EM_BREVE", set())
+    criou = []
+    monkeypatch.setattr(plano, "criar_conta", lambda *a: criou.append(a) or {"plano": None})
+    c = _config()
+    c.chip_termos.click()
+    c._enter()
+    c._escolher("plano")
+    c.escolher_conta("criar")
+    assert not c.chip_maior.isHidden() and not c.chip_termos_plano.isHidden()
+    c.nome_plano.setText("Maria")
+    c.email_plano.setText("maria@exemplo.com")
+    c.senha_plano.setText("12345678")
+    c.botao_plano.click()
+    assert "caixinhas" in c.resultado_plano.text() and not criou
+    c.chip_termos_plano.click()
+    c.chip_maior.click()
+    c.botao_plano.click()
+    assert esperar(lambda: not c.link_planos.isHidden())      # conta sem plano: assinar no site
+    assert criou and c.pagina_atual() == "plano"

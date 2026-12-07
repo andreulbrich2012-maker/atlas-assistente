@@ -1,7 +1,9 @@
 """O configurador do primeiro uso: janela 16:9, fundo liso e telas que deslizam.
 
   inicio        Vamos começar (só o bonequinho e um botão)
-  cerebro       como o Atlas vai pensar: minhas chaves | plano (no meio, em breve) | assinatura
+  inicio        também pede o aceite dos Termos de Uso (a IA pode errar; plugins de terceiros)
+  cerebro       como o Atlas vai pensar: minhas chaves | plano (no meio) | assinatura
+  plano         entrar ou criar a conta do plano (Termos de Uso + maior de idade ou responsável)
   chaves        escolhe a IA (Claude, GPT, Gemini, Groq) e cola a chave; "Testar e continuar"
                 testa, salva e segue sozinho
   assinatura    escolhe Claude (Claude Code) ou ChatGPT (Codex CLI) e confere sozinho ao abrir
@@ -44,6 +46,8 @@ LINK_GROQ = "https://console.groq.com/keys"
 LINK_CLAUDE_CODE = "https://claude.com/claude-code"
 LINK_CODEX = "https://learn.chatgpt.com/codex/cli"
 LINK_OPENAI = "https://platform.openai.com/api-keys"
+LINK_TERMOS = "https://cartovane.com.br/atlas/termos.html"
+LINK_PLANOS = "https://cartovane.com.br/atlas/#planos"
 EXEMPLO_VOZ = "Oi! Eu sou o Atlas. É assim que eu vou falar com você."
 
 GOSTOS = ("Jogos", "Música", "Filmes e séries", "Esportes", "Programação", "Desenho",
@@ -51,7 +55,7 @@ GOSTOS = ("Jogos", "Música", "Filmes e séries", "Esportes", "Programação", "
 QUER = ("Estudar", "Organizar a agenda", "Controlar o PC", "Conversar", "Trabalhar",
         "Me divertir")
 
-PASSO = {"cerebro": 0, "chaves": 1, "assinatura": 1, "ouvido": 2, "voce": 3, "gostos": 4,
+PASSO = {"cerebro": 0, "chaves": 1, "assinatura": 1, "plano": 1, "ouvido": 2, "voce": 3, "gostos": 4,
          "voz": 5, "aparece": 5, "plugins": 6, "configurando": 7, "pronto": 7}
 IAS = ("anthropic", "openai", "gemini", "groq")
 NOME_CURTO = {"anthropic": "Claude", "openai": "GPT", "gemini": "Gemini", "groq": "Groq"}
@@ -165,7 +169,7 @@ class Pagina(QWidget):
 
 # ===================================================================== a janela
 class Configurador(QWidget):
-    PAGINAS = ("inicio", "cerebro", "chaves", "assinatura", "ouvido", "voce", "gostos", "voz",
+    PAGINAS = ("inicio", "cerebro", "chaves", "assinatura", "plano", "ouvido", "voce", "gostos", "voz",
                "aparece", "plugins", "configurando", "pronto")
 
     def __init__(self, so_cerebro: bool = False, ao_terminar=None, testes=None, ligar=None,
@@ -375,12 +379,37 @@ class Configurador(QWidget):
         v.addSpacing(6)
         v.addWidget(s)
         v.addSpacing(30)
-        b = P.Botao("Começar", "principal", lambda: self.ir("cerebro"))
+        b = P.Botao("Começar", "principal", self._comecar)
         b.setMinimumWidth(200)
         v.addWidget(b, 0, Qt.AlignHCenter)
+        v.addSpacing(22)
+        # termos de uso: todo mundo aceita (chaves, assinatura ou plano)
+        h = QHBoxLayout()
+        h.addStretch(1)
+        self.chip_termos = P.Chip("Li e aceito os Termos de Uso")
+        self.chip_termos.setChecked(pu.termos_aceitos())
+        self.chip_termos.toggled.connect(lambda on: self.botao_comecar.setEnabled(on))
+        h.addWidget(self.chip_termos)
+        h.addWidget(P.link("Ler os termos  ↗", lambda: QDesktopServices.openUrl(QUrl(LINK_TERMOS))))
+        h.addStretch(1)
+        caixa = QWidget()
+        caixa.setLayout(h)
+        v.addWidget(caixa)
+        resumo = P.rotulo("A IA pode errar: confira o que for importante antes de confirmar. "
+                          "Plugins feitos por outras pessoas são responsabilidade de quem fez.",
+                          "pequeno", quebra=True, centro=True)
+        v.addWidget(resumo)
         v.addStretch(3)
-        pg.pecas += [self.rosto_inicio, t, s, b]
+        self.botao_comecar = b
+        b.setEnabled(self.chip_termos.isChecked())
+        pg.pecas += [self.rosto_inicio, t, s, b, caixa, resumo]
         pg.principal = b
+
+    def _comecar(self):
+        if not self.chip_termos.isChecked():
+            return
+        pu.aceitar_termos()
+        self.ir("cerebro")
 
     # ================================================================ 2. como pensar
     def _pagina_cerebro(self, pg):
@@ -453,7 +482,8 @@ class Configurador(QWidget):
         self.modo = modo
         for m, c in self.cartoes.items():
             c.escolher(m == modo)
-        seguir = lambda: self.ir("chaves" if modo == "chaves" else "assinatura")  # noqa: E731
+        proxima = {"chaves": "chaves", "plano": "plano"}.get(modo, "assinatura")
+        seguir = lambda: self.ir(proxima)  # noqa: E731
         QTimer.singleShot(420, seguir) if self.animar else seguir()
 
     # ================================================================ 3a. chaves
@@ -729,15 +759,149 @@ class Configurador(QWidget):
             return
         QTimer.singleShot(400 if self.animar else 0, self._depois_do_cerebro)
 
-    def _depois_do_cerebro(self):
-        if self.pagina_atual() not in ("chaves", "assinatura"):
+    # ================================================================ 3c. plano do Atlas
+    def _pagina_plano(self, pg):
+        v, g = self._duas_colunas(
+            pg, "Sua conta do plano",
+            "O Atlas pensa e ouve pelo servidor do Atlas. Você não cola chave nenhuma.",
+            [("plano", "Você paga só o plano. Na tela aparece só quanto do mês você já usou."),
+             ("ok", "A conta é de quem paga: maior de 18 anos ou com o responsável de acordo."),
+             ("chave", "A senha não fica neste computador: só um código de acesso, que você "
+                       "apaga saindo da conta nos Ajustes.")])
+        self.chips_conta = self._escolha(g, [("entrar", "Já tenho conta"),
+                                             ("criar", "Criar conta")],
+                                         "entrar", self.escolher_conta)
+        self.conta_modo = "entrar"
+        self.rotulo_nome_plano = P.rotulo("Nome de quem paga", "rotulo")
+        self.nome_plano = P.campo("Nome completo")
+        g.addWidget(self.rotulo_nome_plano)
+        g.addWidget(self.nome_plano)
+        g.addWidget(P.rotulo("Email", "rotulo"))
+        self.email_plano = P.campo("voce@exemplo.com")
+        g.addWidget(self.email_plano)
+        g.addWidget(P.rotulo("Senha", "rotulo"))
+        self.senha_plano = P.campo("Pelo menos 8 letras ou números", senha=True)
+        g.addWidget(self.senha_plano)
+        g.addSpacing(6)
+        self.chip_termos_plano = P.Chip("Aceito os Termos de Uso do plano")
+        self.chip_maior = P.Chip("Tenho 18 anos ou meu responsável concorda")
+        for chip in (self.chip_termos_plano, self.chip_maior):
+            h = QHBoxLayout()
+            h.addWidget(chip)
+            h.addStretch(1)
+            g.addLayout(h)
+        g.addWidget(P.link("Ler os Termos de Uso  ↗",
+                           lambda: QDesktopServices.openUrl(QUrl(LINK_TERMOS))))
+        self.resultado_plano = P.rotulo("", "cinza", quebra=True)
+        g.addWidget(self.resultado_plano)
+        self.link_planos = P.link("Ver os planos no site  ↗",
+                                  lambda: QDesktopServices.openUrl(QUrl(LINK_PLANOS)))
+        self.link_planos.hide()
+        g.addWidget(self.link_planos)
+        self.botao_plano = self._rodape(pg, v, "Entrar e continuar", self._acao_plano)
+        for c in (self.nome_plano, self.email_plano, self.senha_plano):
+            c.returnPressed.connect(self._enter)
+        self.escolher_conta("entrar")
+
+    def escolher_conta(self, qual: str):
+        self.conta_modo = qual
+        for k, c in self.chips_conta.items():
+            c.setChecked(k == qual)
+        criar = qual == "criar"
+        for w in (self.rotulo_nome_plano, self.nome_plano, self.chip_termos_plano,
+                  self.chip_maior):
+            w.setVisible(criar)
+        self.botao_plano.setText("Criar conta e continuar" if criar else "Entrar e continuar")
+        self.botao_plano.updateGeometry()
+        self._mostrar(self.resultado_plano, None, "")
+
+    def _entrar_plano(self):
+        from config import plano
+        if pu.tem_chave(pu.CHAVE_PLANO) and plano.ler().get("plano"):
+            self._mostrar(self.resultado_plano, True, "✓  Você já está na sua conta. "
+                          "Deixe em branco para continuar.")
+
+    def _acao_plano(self):
+        from config import plano
+        email, senha = self.email_plano.text().strip(), self.senha_plano.text()
+        if not email and not senha and pu.tem_chave(pu.CHAVE_PLANO):
+            self._conferir_plano()                        # já entrou: só confere o plano
             return
-        if self.modo == "chaves":
+        criar = self.conta_modo == "criar"
+        if not email or not senha or (criar and not self.nome_plano.text().strip()):
+            self._mostrar(self.resultado_plano, False, "Preencha " + (
+                "o nome, o email e a senha." if criar else "o email e a senha."))
+            return
+        if criar and not (self.chip_termos_plano.isChecked() and self.chip_maior.isChecked()):
+            self._mostrar(self.resultado_plano, False,
+                          "Para criar a conta, marque as duas caixinhas.")
+            return
+        self.botao_plano.setEnabled(False)
+        self._mostrar(self.resultado_plano, None, "Conferindo…")
+        nome = self.nome_plano.text().strip()
+
+        def pedir():
+            try:
+                if criar:
+                    return True, plano.criar_conta(email, senha, nome, True, True)
+                return True, plano.entrar(email, senha)
+            except plano.ErroPlano as e:
+                return False, str(e)
+        self._avisos.append(em_segundo_plano(pedir, self._depois_de_entrar))
+
+    def _depois_de_entrar(self, r):
+        ok, d = r
+        self.botao_plano.setEnabled(True)
+        self.senha_plano.clear()
+        if not ok:
+            self._mostrar(self.resultado_plano, False, d)
+            return
+        self._mostrar_plano(d)
+
+    def _conferir_plano(self):
+        from config import plano
+        self.botao_plano.setEnabled(False)
+        self._mostrar(self.resultado_plano, None, "Conferindo…")
+
+        def pedir():
+            try:
+                return True, plano.uso()
+            except plano.ErroPlano as e:
+                return False, str(e)
+        self._avisos.append(em_segundo_plano(pedir, self._depois_de_entrar))
+
+    def _mostrar_plano(self, d: dict):
+        from config import plano
+        if not d.get("plano"):
+            self.link_planos.show()
+            self.botao_plano.setText("Já assinei, conferir")
+            self._mostrar(self.resultado_plano, None,
+                          "Pronto, você entrou. Falta assinar um plano no site; depois volte "
+                          "aqui e confira.")
+            return
+        self.link_planos.hide()
+        self._mostrar(self.resultado_plano, True,
+                      f"✓  Plano {plano.PLANOS.get(d['plano'], d['plano'])} ativo. "
+                      f"Uso do mês: {int(d.get('porcento') or 0)}%.")
+        QTimer.singleShot(650 if self.animar else 0, self._depois_do_cerebro)
+
+    def _depois_do_cerebro(self):
+        if self.pagina_atual() not in ("chaves", "assinatura", "plano"):
+            return
+        if self.modo == "plano":
+            pu.definir_cerebro("plano")
+            from config import plano
+            plano.aplicar()
+        elif self.modo == "chaves":
             pu.definir_cerebro("chaves", provedor=self.ia)
         else:
             pu.definir_cerebro("assinatura", assinatura_=self.qual_assinatura)
         if self.so_cerebro:
             self._fechar()
+        elif self.modo == "plano":
+            pu.definir_ouvido("groq")          # no plano, ouve pelo servidor do Atlas
+            self.ouvido_escolhido = "groq"
+            self.ir("voce")
         else:
             self.ir("ouvido")
 

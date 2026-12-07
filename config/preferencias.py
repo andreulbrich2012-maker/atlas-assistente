@@ -31,7 +31,7 @@ EXTRAS = {"aviso_agenda_min": 10, "silencio": {"inicio": "23:30", "fim": "07:00"
           "rotina_noite": {}, "plugins": {},
           # configurador do primeiro uso (config/primeiro_uso.py)
           "cerebro": {"modo": "chaves"}, "perfil": {"nome": "", "idade": None, "cidade": ""}, "voz": None,
-          "configurado": False,
+          "configurado": False, "termos": None,
           # fase 2: de onde vem cada parte (config/primeiro_uso.py)
           "ouvido": "groq", "voz_provedor": "edge", "voz_openai": None}
 ORBES = ("nunca", "conversa")

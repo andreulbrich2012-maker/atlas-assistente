@@ -202,3 +202,15 @@ peça ao Claude Code com pedir_ao_claude, com o pedido completo; ele avisa quand
 Sessões do Claude: ver_sessao conta como estão, falar_com_sessao manda uma mensagem (com "posso?").
 Você tem um rostinho (um bonequinho branco) na ilha do topo da tela; quando fizer sentido,
 use mostrar_humor para mostrar o que sente (feliz, surpreso, envergonhado...), com moderação."""
+
+
+# Plano do Atlas (docs/planos.md). Fica "em breve" até o pagamento abrir (fase 4); para testar
+# antes, ATLAS_PLANO_ABERTO=1 no .env.
+PLANO_ABERTO = os.environ.get("ATLAS_PLANO_ABERTO") == "1"
+
+# modo plano: a IA e o ouvido passam pelo servidor do Atlas (config/plano.py)
+try:
+    from config import plano as _plano
+    _plano.aplicar()
+except Exception:                                 # nunca impede o Atlas de ligar
+    pass

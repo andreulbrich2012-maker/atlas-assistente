@@ -74,7 +74,7 @@ from tempo import som as tempo_som
 from hud.miniapps.xadrez.ferramentas import ControleXadrez
 from hud.miniapps.mapinha.ferramentas import ControleModos
 from hud.miniapps.festa.ferramentas import ControleFesta
-from config import ajustes, preferencias
+from config import ajustes, plano, preferencias
 from hud.chegada.controle import ControleChegada
 from hud.noticias.controle import ControleNoticias
 from hud.orbe_sob_demanda import OrbeSobDemanda
@@ -195,6 +195,7 @@ class Atlas:
         from cerebro import claude_code
         claude_code.ao_trocar.append(self._trocou_cerebro)
         gastos.ao_passar_limite.append(self._limite_gastos)
+        plano.ao_passar.append(self._uso_do_plano)
         self._texto_alarme = ""
         self.celular = None                # servidor do celular (celular/servidor.py)
         self.agendador = Agendador(self.ao_evento)
@@ -1000,6 +1001,7 @@ class Atlas:
             if getattr(self.haiku, "ignorou", False) and primeira[0]:
                 self._nao_era_comigo("o Haiku achou que não era", texto)
                 return
+            plano.depois_de_usar()             # modo plano: confere o uso de vez em quando
             if primeira[0] and not self.interrompido:
                 self._so_confirmar()
             if not self.interrompido and (despedida(texto) or saiu_do_modo):
@@ -1031,7 +1033,8 @@ class Atlas:
             sons.tocar(sons.FEITO)
 
     def _avisar_erro(self, erro):
-        frase = "Tive um problema para falar com a nuvem. Tenta de novo daqui a pouco."
+        frase = (plano.frase_do_erro(erro)
+                 or "Tive um problema para falar com a nuvem. Tenta de novo daqui a pouco.")
         try:
             self.voz.falar([frase])
         except Exception:
@@ -1241,6 +1244,14 @@ class Atlas:
         self._aviso_em_thread(texto)
 
     # ---------- limite de gastos (o único momento em que ele fala de gasto sozinho) ----------
+    def _uso_do_plano(self, porcento):
+        if porcento >= 100:
+            texto = ("Aviso rápido: o uso do plano deste mês acabou. Dá para trocar para um "
+                     "plano maior no site ou usar a sua própria chave.")
+        else:
+            texto = f"Aviso rápido: você já usou {porcento} por cento do plano deste mês."
+        self._aviso_em_thread(texto)
+
     def _limite_gastos(self, porcento, gasto, limite):
         if porcento >= 100:
             texto = "Aviso rápido: passei do limite de gastos do mês."

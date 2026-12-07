@@ -7,8 +7,9 @@ Três jeitos de o Atlas pensar (preferência "cerebro", mudada no configurador o
   "assinatura"  o Claude Code da conta Claude da pessoa (Pro/Max), no Haiku, ou o Codex CLI da
                 conta do ChatGPT (Plus/Pro), com as ferramentas do PC por MCP
                 (cerebro/mcp_ponte.py). Não paga nada a mais; conta no limite da assinatura.
-  "plano"       plano do Atlas, sem chave nenhuma. Ainda não existe (EM_BREVE): o configurador
-                mostra a opção, mas não deixa escolher.
+  "plano"       plano do Atlas, sem chave nenhuma: a pessoa entra na conta do plano e o Atlas
+                pensa e ouve pelo servidor do Atlas (config/plano.py). Enquanto o pagamento não
+                abre (ajustes.PLANO_ABERTO), fica EM_BREVE: aparece, mas não deixa escolher.
 
 As chaves vão para o .env da pasta do Atlas (permissão 600). Nada aqui devolve, mostra ou
 registra no log o valor de uma chave: só se ela existe.
@@ -24,12 +25,13 @@ from pathlib import Path
 from config import ajustes
 
 MODOS = ("chaves", "assinatura", "plano")
-EM_BREVE = {"plano"}
+EM_BREVE = set() if getattr(ajustes, "PLANO_ABERTO", False) else {"plano"}
 CHAVE_ANTHROPIC = "ANTHROPIC_API_KEY"
 CHAVE_GROQ = "GROQ_API_KEY"
 CHAVE_OPENAI = "OPENAI_API_KEY"
 CHAVE_GEMINI = "GEMINI_API_KEY"
-NOMES_CHAVES = (CHAVE_ANTHROPIC, CHAVE_GROQ, CHAVE_OPENAI, CHAVE_GEMINI)
+CHAVE_PLANO = "ATLAS_PLANO_TOKEN"            # o token da conta do plano (config/plano.py)
+NOMES_CHAVES = (CHAVE_ANTHROPIC, CHAVE_GROQ, CHAVE_OPENAI, CHAVE_GEMINI, CHAVE_PLANO)
 
 # Fase 2: cada parte escolhe de onde vem (preferências "cerebro", "ouvido" e "voz_provedor").
 #   cerebro  {"modo": "chaves", "provedor": anthropic|openai|gemini|groq}
@@ -111,6 +113,21 @@ def salvar_chave(nome: str, valor: str) -> None:
     os.replace(tmp, destino)
     os.chmod(destino, 0o600)
     os.environ[nome] = valor           # vale já para este processo (o teste usa)
+
+
+def apagar_chave(nome: str) -> None:
+    """Tira uma chave do .env (sair da conta do plano)."""
+    if nome not in NOMES_CHAVES:
+        raise ValueError(nome)
+    linhas = [l for l in _ler_env() if not re.match(rf"^\s*{re.escape(nome)}\s*=", l)]
+    destino = arquivo_env()
+    if destino.exists():
+        tmp = destino.with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write("\n".join(linhas) + ("\n" if linhas else ""))
+        os.replace(tmp, destino)
+    os.environ.pop(nome, None)
 
 
 # ------------------------------------------------------------------ testes das chaves
@@ -376,6 +393,23 @@ def voz_atual() -> str:
     return v if v in VOZES else next(iter(VOZES))
 
 
+# ------------------------------------------------------------------ termos de uso
+TERMOS_VERSAO = "2026-12-07"           # mudou o texto em site/termos.html: muda aqui também
+
+
+def termos_aceitos() -> bool:
+    from config import preferencias
+    t = preferencias.extra("termos")
+    return isinstance(t, dict) and t.get("versao") == TERMOS_VERSAO
+
+
+def aceitar_termos() -> None:
+    import datetime as dt
+    from config import preferencias
+    preferencias.salvar_extra("termos", {"versao": TERMOS_VERSAO,
+                                         "quando": dt.datetime.now().isoformat(timespec="seconds")})
+
+
 def configurado() -> bool:
     """O configurador já foi concluído? Instalação antiga (já com chave no .env) conta como sim."""
     from config import preferencias
@@ -396,13 +430,17 @@ def faltando(modo: str, so: str | None = None) -> list[str]:
             info = provedores.CEREBROS[provedor_cerebro()]
             if not tem_chave(info.chave):
                 falta.append(("a chave da " if info.a == "a" else "a chave do ") + info.empresa)
+        if modo == "plano" and not tem_chave(CHAVE_PLANO):
+            falta.append("entrar na sua conta do plano")
         if modo == "assinatura" and assinatura() == "claude" and not claude_instalado():
             falta.append("instalar o Claude Code")
         if modo == "assinatura" and assinatura() == "chatgpt" and not codex_instalado():
             falta.append("instalar o Codex CLI")
     if so in (None, "ouvido"):
         o = ouvido()
-        if o == "groq" and not tem_chave(CHAVE_GROQ):
+        if o == "groq" and modo == "plano":
+            pass                                   # no plano, o Atlas ouve pelo servidor dele
+        elif o == "groq" and not tem_chave(CHAVE_GROQ):
             falta.append("a chave do Groq (para ouvir)")
         elif o == "openai" and not tem_chave(CHAVE_OPENAI) and "a chave da OpenAI" not in falta:
             falta.append("a chave da OpenAI (para ouvir)")

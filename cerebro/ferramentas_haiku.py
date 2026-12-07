@@ -455,8 +455,9 @@ class HaikuComFerramentas:
         if primeiro_uso.cerebro() == "assinatura":
             yield from self._frases_pela_assinatura(sistema, conteudo)
             return
-        if self.provedor_id != "anthropic":
-            # GPT, Gemini ou Groq pela chave da pessoa: sem reserva no Claude Code (a reserva é
+        if self.provedor_id != "anthropic" or primeiro_uso.cerebro() == "plano":
+            # GPT, Gemini ou Groq pela chave da pessoa, ou o plano do Atlas (que fala com o
+            # servidor do Atlas: sem reserva, quem acabou o uso troca de plano ou põe a chave): sem reserva no Claude Code (a reserva é
             # a assinatura do Claude, que só faz sentido para quem usa a chave da Anthropic)
             yield from conversar_com_ferramentas(self.provedor, self.modelo, sistema,
                                                  self.mensagens, self.registro,
