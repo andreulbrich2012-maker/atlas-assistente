@@ -442,3 +442,11 @@ def test_perfil_recalcula_a_idade_e_lembra_a_serie_com_o_ano(tmp_path):
     fatos = pu.fatos_do_perfil(p)
     assert "Faz aniversário em 1 de janeiro (nasceu em 2000)" in fatos
     assert "Estuda, 9º ano (em 2026)" in fatos
+
+
+def test_whatsapp_email_e_google_vem_para_todo_mundo():
+    from plugins import pacote
+    lista = [{"nome": n} for n in ("mensagens", "email", "google", "tarefas", "navegador", "escola")]
+    nomes = [x["nome"] for x in pacote.recomendar({}, 40, lista=lista)]
+    assert nomes[:3] == ["mensagens", "email", "google"]      # primeiro, para qualquer pessoa
+    assert "escola" not in nomes

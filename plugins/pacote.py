@@ -9,6 +9,11 @@ from __future__ import annotations
 
 from executor.ferramentas._comum import normalizar
 
+# o que quase todo mundo usa no dia a dia: vem primeiro e marcado para qualquer pessoa
+ESSENCIAIS = (("mensagens", "WhatsApp, Telegram e Discord por voz"),
+              ("email", "ler e responder e-mails por voz"),
+              ("google", "Gmail, Google Agenda e Drive"),
+              ("tarefas", "lista do que fazer"))
 PARA_TODOS = ("navegador", "musica", "noticias", "tradutor", "contas_numeros")
 
 GOSTOS = {
@@ -75,6 +80,8 @@ def recomendar(respostas: dict | None, idade: int | None = None, lista=None) -> 
             if n in ok and n not in escolhidos:
                 escolhidos[n] = motivo
 
+    for nome, motivo in ESSENCIAIS:
+        por((nome,), motivo)
     if r.get("estuda"):
         por(ESTUDANTE, "você estuda")
         if idade is None or idade >= 14:
