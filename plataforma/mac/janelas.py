@@ -64,12 +64,23 @@ NAO_SAO_JANELAS = {"Window Server", "Dock", "SystemUIServer", "Control Center", 
                    "Notification Center", "Centro de Controle", "Central de Notificações"}
 
 
+def _pids_de_apps():
+    """Pids dos apps "normais" (os que aparecem no Dock), ou None sem o AppKit."""
+    try:
+        from AppKit import NSWorkspace
+    except ImportError:
+        return None
+    return {int(a.processIdentifier()) for a in NSWorkspace.sharedWorkspace().runningApplications()
+            if a.activationPolicy() == 0}
+
+
 def _infos(so_visiveis: bool = False) -> list:
     """Janelas normais (camada 0) dos apps, da da frente para a de trás."""
     Q = _quartz()
     opcao = Q.kCGWindowListOptionOnScreenOnly if so_visiveis else Q.kCGWindowListOptionAll
     lista = Q.CGWindowListCopyWindowInfo(opcao | Q.kCGWindowListExcludeDesktopElements,
                                          Q.kCGNullWindowID) or []
+    apps = _pids_de_apps()
     saida = []
     for w in lista:
         if w.get("kCGWindowLayer", 1) != 0 or w.get("kCGWindowAlpha", 1) == 0:
@@ -77,6 +88,8 @@ def _infos(so_visiveis: bool = False) -> list:
         dono = str(w.get("kCGWindowOwnerName") or "")
         if dono in NAO_SAO_JANELAS:
             continue
+        if apps is not None and int(w.get("kCGWindowOwnerPID", 0)) not in apps:
+            continue          # serviço do sistema (CursorUIViewService...), não app da pessoa
         b = w.get("kCGWindowBounds") or {}
         if b.get("Width", 0) < 50 or b.get("Height", 0) < 50:
             continue
