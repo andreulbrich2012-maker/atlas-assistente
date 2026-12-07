@@ -1,0 +1,60 @@
+nome = "consultorio"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para consultórios (médico, dentista, psicólogo, nutricionista, fisioterapeuta): agenda de atendimentos, horários livres, retornos e faltas. Não guarda nem manda dados de saúde para a nuvem (só o primeiro nome do paciente sai do PC) e o Atlas nunca diagnostica nem indica remédio."
+permissoes = []
+entrada = "principal:plugin"
+para = ["médico", "dentista", "psicólogo", "nutricionista", "fisioterapeuta"]
+exemplos = [
+  "quem eu atendo hoje?",
+  "marca a Maria Souza quinta às três, primeira consulta",
+  "que horários eu tenho livres amanhã?",
+  "o Pedro volta daqui a 30 dias",
+  "quais retornos estão pendentes?",
+]
+
+[[configuracoes]]
+chave = "modo_discreto"
+tipo = "liga_desliga"
+titulo = "Modo discreto"
+ajuda = "O Atlas fala e manda para a IA só o primeiro nome e a inicial do sobrenome. O nome completo fica só no PC."
+padrao = true
+
+[[configuracoes]]
+chave = "abre"
+tipo = "hora"
+titulo = "Começo do expediente"
+padrao = "08:00"
+
+[[configuracoes]]
+chave = "fecha"
+tipo = "hora"
+titulo = "Fim do expediente"
+padrao = "18:00"
+
+[[configuracoes]]
+chave = "intervalo"
+tipo = "texto"
+titulo = "Intervalo (almoço)"
+ajuda = "Ex.: 12:00-13:00. Deixe vazio se não tiver."
+maximo = 20
+padrao = "12:00-13:00"
+
+[[configuracoes]]
+chave = "duracao"
+tipo = "numero"
+titulo = "Duração do atendimento (minutos)"
+minimo = 10
+maximo = 240
+passo = 5
+padrao = 50
+
+[[configuracoes]]
+chave = "dias_atendimento"
+tipo = "escolha"
+titulo = "Dias de atendimento"
+opcoes = [
+  {valor = "seg-sex", titulo = "Segunda a sexta"},
+  {valor = "seg-sab", titulo = "Segunda a sábado"},
+]
+padrao = "seg-sex"

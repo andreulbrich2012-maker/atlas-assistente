@@ -1,0 +1,64 @@
+nome = "advogado"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para advogados: prazo processual em dias úteis com feriados e recesso, audiências, modelos de peças e jurisprudência sempre com fonte oficial. Tudo fica no PC e não substitui a conferência do profissional."
+permissoes = []
+entrada = "principal:plugin"
+para = ["advogado"]
+exemplos = [
+  "fui intimado hoje, quando vence o prazo de quinze dias?",
+  "o que vence esta semana?",
+  "marca audiência do processo da Maria dia 20 às duas da tarde",
+  "faz uma procuração para o João Silva",
+  "pesquisa jurisprudência do STJ sobre dano moral por negativação",
+]
+
+[[configuracoes]]
+chave = "justica"
+tipo = "escolha"
+titulo = "Justiça em que mais atua"
+ajuda = "Muda os feriados forenses na conta do prazo. Federal e Trabalho seguem a Lei 5.010/1966 (Semana Santa, 11/8, 1/11, 8/12)."
+opcoes = [
+  {valor = "estadual", titulo = "Estadual"},
+  {valor = "federal", titulo = "Federal"},
+  {valor = "trabalho", titulo = "Trabalho"},
+]
+padrao = "estadual"
+
+[[configuracoes]]
+chave = "feriados_locais"
+tipo = "texto"
+titulo = "Feriados locais e suspensões"
+ajuda = "Dias sem expediente na sua comarca, separados por vírgula. Ex.: 25/01, 09/07, 20/03/2027."
+dica = "25/01, 09/07"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "recesso"
+tipo = "liga_desliga"
+titulo = "Suspender prazos de 20/12 a 20/01"
+ajuda = "CPC art. 220 e CLT art. 775-A. Não vale para a contagem corrida (penal)."
+padrao = true
+
+[[configuracoes]]
+chave = "advogado"
+tipo = "texto"
+titulo = "Seu nome nos modelos"
+ajuda = "Aparece nas procurações e petições. O número da OAB fica [entre colchetes] para você completar."
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "cidade"
+tipo = "texto"
+titulo = "Cidade nos modelos"
+maximo = 60
+padrao = ""
+
+[[configuracoes]]
+chave = "avisar_prazos"
+tipo = "liga_desliga"
+titulo = "Mostrar prazos de hoje e amanhã"
+ajuda = "Uma vez por dia, na ilha, quando você chama o Atlas (sem falar em voz alta)."
+padrao = true

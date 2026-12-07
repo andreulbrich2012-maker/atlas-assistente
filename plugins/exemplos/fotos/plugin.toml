@@ -1,0 +1,23 @@
+nome = "fotos"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Fotos do PC: acha fotos pelo nome, pela pasta ou pela data em que foram tiradas e abre todas juntas; organiza em pastas por ano e mês; acha fotos repetidas e manda as cópias para a lixeira. Mover e apagar sempre pergunta antes."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "mostra as fotos da praia",
+  "acha as fotos de dezembro do ano passado",
+  "organiza minhas fotos por data",
+  "tem foto repetida no PC?",
+  "apaga as fotos repetidas",
+]
+
+[[configuracoes]]
+chave = "pastas"
+tipo = "texto"
+titulo = "Pastas de fotos extras (separadas por vírgula)"
+ajuda = "O Atlas já olha em Imagens e Fotos."
+dica = "~/Celular, ~/Câmera"
+maximo = 300
+padrao = ""

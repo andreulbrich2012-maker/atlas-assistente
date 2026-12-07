@@ -1,0 +1,21 @@
+nome = "notas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Bloco de notas por voz: ditar uma nota ou ideia, achar uma nota antiga pelas palavras ou pela data, completar uma nota e juntar as ideias de um assunto num resumo. Tudo fica só no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "anota aí: ideia de vídeo sobre buracos negros",
+  "o que eu anotei sobre o trabalho de ciências?",
+  "quais notas eu fiz ontem?",
+  "junta as minhas ideias de vídeo",
+  "acrescenta na nota do trabalho: entregar em PDF",
+]
+
+[[configuracoes]]
+chave = "arquivo_md"
+tipo = "liga_desliga"
+titulo = "Guardar também como texto (notas.md)"
+ajuda = "Cria um arquivo notas.md na pasta de dados do plugin, fácil de abrir em qualquer editor."
+padrao = false

@@ -1,0 +1,7 @@
+nome = "nome_assistente"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Troca o nome do assistente (por exemplo, de Atlas para Jarvis) no jeito de falar e nos textos."
+permissoes = []
+entrada = "principal:plugin"
+exemplos = ["qual é o seu nome?", "agora você se chama Sexta"]

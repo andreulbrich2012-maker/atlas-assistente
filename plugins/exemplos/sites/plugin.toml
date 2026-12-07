@@ -1,0 +1,18 @@
+nome = "sites"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Cria um site simples de uma página (pessoal, de negócio, portfólio ou de evento), bonito e que funciona no celular. Fica no seu PC; o Atlas nunca publica sozinho."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["todos", "autonomo", "criador", "estudante"]
+exemplos = ["cria um site para a minha loja de bolos", "faz uma página pessoal para mim",
+            "monta um site do meu portfólio de desenhos", "faz um site para o aniversário do meu irmão",
+            "como eu coloco o site na internet?"]
+
+[[configuracoes]]
+chave = "pasta"
+tipo = "texto"
+titulo = "Pasta onde salvar"
+ajuda = "Vazio = Documentos/Atlas/Sites."
+maximo = 200
+padrao = ""

@@ -1,0 +1,40 @@
+nome = "papel_de_parede"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Papel de parede vivo: uma paisagem desenhada pelo Atlas que muda com a hora (amanhecer, dia, pôr do sol, noite estrelada) e com o clima (nuvens, chuva). Só Linux com GNOME; volta ao papel de parede de antes quando você quiser."
+permissoes = ["internet", "controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = ["liga o papel de parede vivo", "atualiza o papel de parede agora",
+            "volta o meu papel de parede de antes", "deixa o fundo com chuva",
+            "muda o papel de parede para a noite"]
+
+[[configuracoes]]
+chave = "intervalo_min"
+tipo = "numero"
+titulo = "Atualizar a cada (minutos)"
+minimo = 10
+maximo = 120
+passo = 5
+padrao = 30
+
+[[configuracoes]]
+chave = "clima"
+tipo = "liga_desliga"
+titulo = "Seguir o clima de verdade"
+ajuda = "Nuvens e chuva iguais às de lá fora (Open-Meteo, grátis). Sem internet, segue só a hora."
+padrao = true
+
+[[configuracoes]]
+chave = "cidade"
+tipo = "texto"
+titulo = "Cidade"
+ajuda = "Vazio = a cidade do seu perfil."
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "voltar_ao_desligar"
+tipo = "liga_desliga"
+titulo = "Voltar ao papel de parede de antes ao desligar o plugin"
+padrao = true

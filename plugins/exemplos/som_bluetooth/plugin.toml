@@ -1,0 +1,20 @@
+nome = "som_bluetooth"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Troca por onde sai o som do PC (fone, caixa, monitor, HDMI) e conecta ou desconecta fones e caixas Bluetooth já pareados. Usa o PipeWire (wpctl) e o bluetoothctl, sem senha de administrador."
+permissoes = ["controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos", "estudante", "criador"]
+exemplos = [
+  "passa o som para o fone",
+  "conecta a caixinha JBL",
+  "por onde está saindo o som?",
+  "desconecta o fone bluetooth",
+  "quais aparelhos bluetooth eu tenho?",
+]
+
+[[configuracoes]]
+chave = "trocar_ao_conectar"
+tipo = "liga_desliga"
+titulo = "Ao conectar um Bluetooth, mandar o som para ele"
+padrao = true

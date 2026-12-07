@@ -1,0 +1,24 @@
+# Serviço do usuário: liga o Atlas ao entrar no Ubuntu e religa se ele cair.
+# Instalado pelo instalar.sh (ou config/aplicar_app.sh) em
+# ~/.config/systemd/user/app-com.atlas.Atlas.service, com o apelido atlas.service.
+#
+# O nome segue a regra de apps do systemd/XDG: app-<id do .desktop>.service. O cgroup fica
+# .../app.slice/app-com.atlas.Atlas.service e TODOS os processos que o Atlas abre (ilha, orbe,
+# Chrome, OpenClaw, ponte do celular...) nascem dentro dele. O monitor "Recursos" lê esse nome,
+# casa com com.atlas.Atlas.desktop e mostra tudo como um app só, com o ícone do Atlas.
+[Unit]
+Description=Atlas, assistente de voz
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service filter-chain.service
+# o microfone limpo (filter-chain) para ao sair da sessão e não volta sozinho: o Atlas o puxa
+Wants=filter-chain.service
+
+[Service]
+ExecStart=%h/Atlas/atlas.sh
+Slice=app.slice
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
+Alias=atlas.service

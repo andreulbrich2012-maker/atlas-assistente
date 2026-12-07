@@ -1,0 +1,59 @@
+nome = "foco"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Modo foco com pomodoro (25 min de foco, 5 de pausa), não perturbe enquanto foca e um aviso quando você abre um site que distrai (YouTube, TikTok, Instagram...). Conta quanto tempo você focou no dia."
+permissoes = ["tela", "controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "vamos focar",
+  "pomodoro de 50 minutos",
+  "quanto falta do foco?",
+  "para o foco",
+  "quanto tempo eu focei hoje?",
+]
+
+[[configuracoes]]
+chave = "minutos_foco"
+tipo = "numero"
+titulo = "Minutos de foco"
+minimo = 5
+maximo = 120
+passo = 5
+padrao = 25
+
+[[configuracoes]]
+chave = "minutos_pausa"
+tipo = "numero"
+titulo = "Minutos de pausa"
+minimo = 1
+maximo = 30
+padrao = 5
+
+[[configuracoes]]
+chave = "ciclos"
+tipo = "numero"
+titulo = "Rodadas (foco + pausa)"
+minimo = 1
+maximo = 8
+padrao = 4
+
+[[configuracoes]]
+chave = "nao_perturbe"
+tipo = "liga_desliga"
+titulo = "Não perturbe durante o foco"
+ajuda = "Esconde as notificações do sistema enquanto você foca e volta como estava no fim."
+padrao = true
+
+[[configuracoes]]
+chave = "vigiar_sites"
+tipo = "liga_desliga"
+titulo = "Avisar quando abrir algo que distrai"
+padrao = true
+
+[[configuracoes]]
+chave = "sites"
+tipo = "texto"
+titulo = "O que distrai (separado por vírgula)"
+maximo = 300
+padrao = "YouTube, TikTok, Instagram, Twitter, X.com, Reddit, Twitch, Netflix, Roblox, Facebook"

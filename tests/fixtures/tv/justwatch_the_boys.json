@@ -1,0 +1,281 @@
+{
+"data": {
+"popularTitles": {
+"edges": [
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "The Boys",
+"originalTitle": "The Boys"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.05a4b489-b151-49b2-8ce1-a6d109e02bf9",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.05a4b489-b151-49b2-8ce1-a6d109e02bf9",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.05a4b489-b151-49b2-8ce1-a6d109e02bf9",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.05a4b489-b151-49b2-8ce1-a6d109e02bf9",
+"package": {
+"technicalName": "amazonprimevideowithads",
+"clearName": "Amazon Prime Video with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.05a4b489-b151-49b2-8ce1-a6d109e02bf9",
+"package": {
+"technicalName": "amazonprimevideowithads",
+"clearName": "Amazon Prime Video with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "It's a Sin",
+"originalTitle": "It's a Sin"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://play.hbomax.com/video/watch/4432d2db-7371-4bb1-80a6-41aaa3212027?utm_source=universal_search",
+"package": {
+"technicalName": "max",
+"clearName": "HBO Max"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://play.hbomax.com/video/watch/4432d2db-7371-4bb1-80a6-41aaa3212027?utm_source=universal_search",
+"package": {
+"technicalName": "max",
+"clearName": "HBO Max"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://play.hbomax.com/video/watch/4432d2db-7371-4bb1-80a6-41aaa3212027?utm_source=universal_search",
+"package": {
+"technicalName": "max",
+"clearName": "HBO Max"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.9c6382b9-4260-471d-8480-7b170a318fdc",
+"package": {
+"technicalName": "amazonhbomax",
+"clearName": "HBO Max Amazon Channel"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.9c6382b9-4260-471d-8480-7b170a318fdc",
+"package": {
+"technicalName": "amazonhbomax",
+"clearName": "HBO Max Amazon Channel"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.9c6382b9-4260-471d-8480-7b170a318fdc",
+"package": {
+"technicalName": "amazonhbomax",
+"clearName": "HBO Max Amazon Channel"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Dois Loucos com Sorte",
+"originalTitle": "Nati con la camicia"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.6d9d7c30-fba3-49bc-9f04-164aece91693",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.6d9d7c30-fba3-49bc-9f04-164aece91693",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.6d9d7c30-fba3-49bc-9f04-164aece91693",
+"package": {
+"technicalName": "amazonprimevideowithads",
+"clearName": "Amazon Prime Video with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.6d9d7c30-fba3-49bc-9f04-164aece91693",
+"package": {
+"technicalName": "amazonprimevideowithads",
+"clearName": "Amazon Prime Video with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "The Boys Apresenta: Diabólicos",
+"originalTitle": "The Boys Presents: Diabolical"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.f4322013-3038-4236-8e69-4be5ff3902d4",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.f4322013-3038-4236-8e69-4be5ff3902d4",
+"package": {
+"technicalName": "amazonprimevideo",
+"clearName": "Amazon Prime Video"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.f4322013-3038-4236-8e69-4be5ff3902d4",
+"package": {
+"technicalName": "amazonprimevideowithads",
+"clearName": "Amazon Prime Video with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.f4322013-3038-4236-8e69-4be5ff3902d4",
+"package": {
+"technicalName": "amazonprimevideowithads",
+"clearName": "Amazon Prime Video with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "The Boys",
+"originalTitle": "The Boys"
+},
+"offers": [
+{
+"monetizationType": "FREE",
+"presentationType": "SD",
+"standardWebURL": null,
+"package": {
+"technicalName": "justwatchtvbeta",
+"clearName": "JustWatch TV Beta"
+}
+},
+{
+"monetizationType": "FREE",
+"presentationType": "HD",
+"standardWebURL": null,
+"package": {
+"technicalName": "justwatchtvbeta",
+"clearName": "JustWatch TV Beta"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "The Boys: A História dos Sherman Brothers",
+"originalTitle": "The Boys: The Sherman Brothers' Story"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-c0947e18-214b-454a-bf00-daed1c8b15da",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-c0947e18-214b-454a-bf00-daed1c8b15da",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+}
+]
+}
+}
+]
+}
+}
+}

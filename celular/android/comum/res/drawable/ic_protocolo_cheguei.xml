@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cheguei em casa: casinha verde com carinha feliz e bochechas (estilo da ilha). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- chaminé -->
+    <path android:fillColor="#8CDCA0" android:strokeColor="#8CDCA0" android:strokeWidth="3"
+        android:strokeLineJoin="round" android:pathData="M30.5,10.5 L35,10.5 L35,18 L30.5,14.5 Z" />
+    <!-- corpo + telhado -->
+    <path android:fillColor="#8CDCA0" android:strokeColor="#8CDCA0" android:strokeWidth="4.5"
+        android:strokeLineJoin="round"
+        android:pathData="M24,8.5 L39,21 L39,35.5 Q39,40 34.5,40 L13.5,40 Q9,40 9,35.5 L9,21 Z" />
+    <!-- bochechas -->
+    <path android:fillColor="#FF9FB8" android:fillAlpha="0.85"
+        android:pathData="M13.2,31.5 a2.4,1.6 0 1,0 4.8,0 a2.4,1.6 0 1,0 -4.8,0 Z M30,31.5 a2.4,1.6 0 1,0 4.8,0 a2.4,1.6 0 1,0 -4.8,0 Z" />
+    <!-- olhos -->
+    <path android:fillColor="#1B1B22"
+        android:pathData="M17.6,26.8 a2.2,2.6 0 1,0 4.4,0 a2.2,2.6 0 1,0 -4.4,0 Z M26,26.8 a2.2,2.6 0 1,0 4.4,0 a2.2,2.6 0 1,0 -4.4,0 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M19.6,25.6 a0.8,0.8 0 1,0 1.6,0 a0.8,0.8 0 1,0 -1.6,0 Z M28,25.6 a0.8,0.8 0 1,0 1.6,0 a0.8,0.8 0 1,0 -1.6,0 Z" />
+    <!-- sorriso -->
+    <path android:strokeColor="#1B1B22" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:pathData="M21.6,32 Q24,34.6 26.4,32" />
+</vector>

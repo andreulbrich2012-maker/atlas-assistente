@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- o fundo escuro macio da ilha do Atlas (hud/ilha) -->
+    <color name="fundo_atlas">#0B0B0D</color>
+    <style name="Tema.Atlas" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fundo_atlas</item>
+        <item name="android:statusBarColor">@color/fundo_atlas</item>
+        <item name="android:navigationBarColor">@color/fundo_atlas</item>
+        <item name="android:colorAccent">#FFB6D5</item>
+    </style>
+</resources>

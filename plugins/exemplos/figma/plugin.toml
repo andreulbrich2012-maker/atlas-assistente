@@ -1,0 +1,37 @@
+nome = "figma"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Figma pelo servidor MCP oficial: vê o design selecionado ou de um link, explica telas e componentes, pega cores, textos e variáveis, e mostra comentários."
+permissoes = ["internet"]
+para = ["designer", "desenvolvedor"]
+exemplos = ["o que tem no frame que eu selecionei no Figma?",
+            "quais cores esse design do Figma usa?",
+            "explica essa tela do Figma",
+            "quais variáveis tem no meu arquivo do Figma?",
+            "entra na minha conta do Figma"]
+
+[[configuracoes]]
+chave = "modo"
+tipo = "escolha"
+titulo = "Como conectar"
+opcoes = [{valor = "local", titulo = "Figma para computador (recomendado)"},
+          {valor = "remoto", titulo = "Servidor remoto do Figma (login no navegador)"}]
+padrao = "local"
+ajuda = "Recomendado: no app Figma para computador, abra um arquivo de design, aperte Shift+D (Dev Mode) e, no painel da direita, ligue \"Enable desktop MCP server\". O Atlas fala com ele no próprio PC, sem login. O remoto só aceita apps aprovados pelo Figma e pode recusar o Atlas."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+padrao = true
+
+# local: servidor do app Figma para computador (127.0.0.1:3845); remoto: mcp.figma.com.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "40",
+        "--servidor", "http://127.0.0.1:3845/mcp", "--id", "local", "--nome", "Figma",
+        "--se", "{modo}=local",
+        "--servidor", "https://mcp.figma.com/mcp", "--id", "remoto", "--nome", "Figma",
+        "--se", "{modo}=remoto", "--oauth"]
+prefixo = "figma"
+tempo_maximo = 170

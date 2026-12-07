@@ -1,0 +1,41 @@
+nome = "videos_curtos"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Edita vídeos curtos para Reels, TikTok e Shorts: corta um pedaço, deixa em pé (9:16), põe trilha sonora e legenda automática. Usa o ffmpeg do PC, um vídeo por vez e sem travar o computador."
+permissoes = ["arquivos", "internet"]
+entrada = "principal:plugin"
+para = ["criador", "todos", "autonomo"]
+exemplos = ["corta o vídeo do segundo 10 até 1 minuto e 5", "deixa o último vídeo em pé para o TikTok",
+            "coloca a música que você criou no vídeo", "põe legenda nesse vídeo",
+            "corta os primeiros 30 segundos do vídeo da festa"]
+
+[[configuracoes]]
+chave = "volume_trilha"
+tipo = "numero"
+titulo = "Volume da trilha (%)"
+ajuda = "Quanto a música aparece embaixo do som do vídeo."
+minimo = 5
+maximo = 100
+passo = 5
+padrao = 25
+
+[[configuracoes]]
+chave = "tamanho_legenda"
+tipo = "escolha"
+titulo = "Tamanho da legenda"
+opcoes = [{valor = "media", titulo = "Média"}, {valor = "grande", titulo = "Grande"}]
+padrao = "grande"
+
+[[configuracoes]]
+chave = "abrir"
+tipo = "liga_desliga"
+titulo = "Abrir o vídeo quando ficar pronto"
+padrao = true
+
+[[configuracoes]]
+chave = "pasta"
+tipo = "texto"
+titulo = "Pasta onde salvar"
+ajuda = "Vazio = Vídeos/Atlas."
+maximo = 200
+padrao = ""

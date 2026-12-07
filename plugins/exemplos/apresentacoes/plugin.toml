@@ -1,0 +1,27 @@
+nome = "apresentacoes"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Monta apresentações de slides sobre qualquer assunto (trabalho de escola, reunião, aula). Abre no navegador, passa com as setas e vira PDF pelo imprimir. Funciona sem internet."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["estudante", "professor", "todos"]
+exemplos = ["monta uma apresentação sobre o sistema solar", "faz slides sobre a Revolução Francesa para a escola",
+            "cria uma apresentação de 5 slides sobre reciclagem", "abre a última apresentação",
+            "faz uma apresentação da minha empresa com tema oceano"]
+
+[[configuracoes]]
+chave = "tema"
+tipo = "escolha"
+titulo = "Tema padrão"
+opcoes = [{valor = "gotinha", titulo = "Gotinha (escuro e rosa)"}, {valor = "claro", titulo = "Claro"},
+          {valor = "oceano", titulo = "Oceano"}, {valor = "floresta", titulo = "Floresta"},
+          {valor = "por_do_sol", titulo = "Pôr do sol"}]
+padrao = "gotinha"
+
+[[configuracoes]]
+chave = "pasta"
+tipo = "texto"
+titulo = "Pasta onde salvar"
+ajuda = "Vazio = Documentos/Atlas/Apresentações."
+maximo = 200
+padrao = ""

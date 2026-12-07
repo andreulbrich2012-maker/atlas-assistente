@@ -1,0 +1,5 @@
+FredokaOne-Regular.ttf
+Copyright (c) 2011 Milena B Brandao, com Reserved Font Name "Fredoka".
+Licença: SIL Open Font License 1.1 (https://openfontlicense.org) — livre para usar e
+redistribuir junto com software; o texto da licença vem embutido no próprio arquivo (tabela name).
+Usada só nos títulos e números grandes do modo festa (pintura.py carrega com QFontDatabase).

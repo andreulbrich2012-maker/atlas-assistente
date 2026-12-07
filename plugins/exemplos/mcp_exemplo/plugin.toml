@@ -1,0 +1,14 @@
+nome = "mcp_exemplo"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Exemplo de plugin MCP: um servidor de teste em Python com somar, repetir e um recado de mentira."
+permissoes = []
+exemplos = ["soma 2 mais 3 pelo mcp", "manda um recado de teste"]
+para = ["desenvolvedor"]
+
+# Sem principal.py: o plugin é só este arquivo apontando para um servidor MCP.
+# {python} = o Python do Atlas; {pasta} = a pasta deste plugin.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/servidor.py"]
+prefixo = "mcp_exemplo"

@@ -1,0 +1,22 @@
+nome = "celular"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Liga o celular ao Atlas (app Android): pareia por QR, lê as notificações que chegam nele, faz o celular vibrar para achar e lista ou tira aparelhos pareados. A conversa pelo app funciona de qualquer lugar pela rede de casa ou Tailscale."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "familia", "estudante"]
+exemplos = [
+  "parear o celular",
+  "chegou alguma mensagem no celular?",
+  "cadê meu celular?",
+  "quais aparelhos estão conectados?",
+  "tira o celular velho",
+]
+
+[[configuracoes]]
+chave = "texto_achar"
+tipo = "texto"
+titulo = "Mensagem para achar o celular"
+ajuda = "O que aparece no celular quando você pergunta onde ele está (ele vibra junto)."
+maximo = 80
+padrao = "📱 Achou! O Atlas está chamando."

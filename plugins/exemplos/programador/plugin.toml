@@ -1,0 +1,48 @@
+nome = "programador"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para programadores: situação do git e últimos commits, rodar os testes do projeto (pytest, npm, cargo, go, make), GitHub (PRs, issues e CI, só leitura) e pegar o erro copiado ou do último teste para o Atlas explicar."
+permissoes = ["arquivos", "internet"]
+entrada = "principal:plugin"
+para = ["programador"]
+exemplos = [
+  "como está o git do Atlas?",
+  "roda os testes do projeto",
+  "o CI passou?",
+  "tem pull request aberto?",
+  "copiei um erro, me explica",
+]
+
+[[configuracoes]]
+chave = "projetos"
+tipo = "texto"
+titulo = "Pastas dos projetos"
+ajuda = "Separadas por vírgula. A primeira é a padrão quando você não diz qual. Ex.: ~/Atlas, ~/meu-site"
+dica = "~/projeto, ~/outro"
+maximo = 500
+padrao = ""
+
+[[configuracoes]]
+chave = "repositorio"
+tipo = "texto"
+titulo = "Repositório padrão no GitHub"
+ajuda = "dono/repositorio. Se ficar vazio, uso o 'origin' do git do projeto."
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "github"
+tipo = "login"
+titulo = "Token do GitHub (opcional)"
+ajuda = "Só para repositórios privados ou mais pedidos por hora. Crie um token só de leitura em github.com/settings/tokens e cole aqui. Fica só no PC."
+servico = "github"
+token = true
+
+[[configuracoes]]
+chave = "tempo_testes"
+tipo = "numero"
+titulo = "Tempo máximo dos testes (segundos)"
+minimo = 30
+maximo = 900
+passo = 30
+padrao = 300

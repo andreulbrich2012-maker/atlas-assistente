@@ -1,0 +1,52 @@
+nome = "salao"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para salão de beleza e estética: serviços com duração, preço e prazo de retorno, agenda sem conflito com os horários livres do dia, clientes com contato guardado só no PC, retornos vencendo e lembrete pelo WhatsApp (o Atlas monta a mensagem e abre no navegador; quem envia é você)."
+permissoes = []
+entrada = "principal:plugin"
+para = ["salão de beleza", "estética"]
+exemplos = [
+  "cadastra o serviço corte feminino, uma hora, oitenta reais, retorno em 45 dias",
+  "marca corte para a Fernanda amanhã às três da tarde",
+  "quais horários livres na sexta para escova?",
+  "quem está para voltar esta semana?",
+  "manda lembrete para a Fernanda do horário de amanhã",
+]
+
+[[configuracoes]]
+chave = "abre"
+tipo = "hora"
+titulo = "Abre às"
+padrao = "09:00"
+
+[[configuracoes]]
+chave = "fecha"
+tipo = "hora"
+titulo = "Fecha às"
+padrao = "19:00"
+
+[[configuracoes]]
+chave = "dias_fechado"
+tipo = "texto"
+titulo = "Dias fechado"
+ajuda = "Dias da semana sem atendimento, separados por vírgula."
+dica = "domingo, segunda"
+maximo = 60
+padrao = "domingo"
+
+[[configuracoes]]
+chave = "passo"
+tipo = "numero"
+titulo = "Horários de quantos em quantos minutos"
+minimo = 5
+maximo = 60
+passo = 5
+padrao = 30
+
+[[configuracoes]]
+chave = "nome_salao"
+tipo = "texto"
+titulo = "Nome do salão"
+ajuda = "Assina as mensagens de lembrete."
+maximo = 60
+padrao = ""

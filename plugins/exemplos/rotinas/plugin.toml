@@ -1,0 +1,84 @@
+nome = "rotinas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Rotinas do dia: bom dia com o resumo da manhã, \"vou sair\" (apaga a tela e espera 3 palmas na volta), \"cheguei\" com a animação e a música, boa noite com as telas apagadas e a rotina da madrugada."
+permissoes = []
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = [
+  "o que eu tenho hoje?",
+  "tô saindo, já volto",
+  "cheguei!",
+  "boa noite, vou dormir",
+  "muda a rotina da madrugada para as quatro",
+]
+
+[[configuracoes]]
+chave = "resumo_whatsapp"
+tipo = "liga_desliga"
+titulo = "WhatsApp no resumo da manhã"
+ajuda = "Olha quem mandou mensagem (só a lista; nada vira lido)."
+padrao = true
+
+[[configuracoes]]
+chave = "resumo_email"
+tipo = "liga_desliga"
+titulo = "E-mail no resumo da manhã"
+ajuda = "Remetente e assunto dos e-mails não lidos das últimas 24 horas."
+padrao = true
+
+[[configuracoes]]
+chave = "resumo_escola"
+tipo = "liga_desliga"
+titulo = "Escola no resumo da manhã"
+ajuda = "Provas, trabalhos e notas novas do portal da escola."
+padrao = true
+
+[[configuracoes]]
+chave = "manha_de"
+tipo = "hora"
+titulo = "A manhã começa às"
+ajuda = "Alarme a partir desta hora é o despertador: 10 minutos antes eu preparo o resumo e, nas 3 palmas, dou bom dia. Só a hora conta."
+padrao = "04:00"
+
+[[configuracoes]]
+chave = "manha_ate"
+tipo = "hora"
+titulo = "A manhã termina às"
+ajuda = "Alarme depois desta hora não é despertador (a não ser que diga \"acordar\")."
+padrao = "12:00"
+
+[[configuracoes]]
+chave = "musica_chegada"
+tipo = "escolha"
+titulo = "Som da chegada"
+ajuda = "O que toca quando você bate 3 palmas ao voltar."
+opcoes = [
+  {valor = "musica", titulo = "Minha música"},
+  {valor = "whoosh", titulo = "Só um whoosh curto"},
+  {valor = "silencio", titulo = "Nada (só a animação)"},
+]
+padrao = "musica"
+
+[[configuracoes]]
+chave = "arquivo_musica"
+tipo = "texto"
+titulo = "Arquivo da música da chegada"
+ajuda = "Caminho de um mp3, ogg, wav, m4a, flac ou opus que já está no seu PC. Vazio = ~/.atlas/sons/chegada.mp3."
+dica = "~/Músicas/minha_musica.mp3"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "minimizar_ao_sair"
+tipo = "liga_desliga"
+titulo = "Minimizar as janelas no \"vou sair\""
+ajuda = "Na volta elas reaparecem do jeito que estavam."
+padrao = true
+
+[[configuracoes]]
+chave = "pausar_tv_ao_dormir"
+tipo = "liga_desliga"
+titulo = "Pausar a TV no boa noite"
+padrao = true

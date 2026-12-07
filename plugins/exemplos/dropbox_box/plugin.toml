@@ -1,0 +1,72 @@
+nome = "dropbox_box"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Dropbox e Box pelos servidores MCP oficiais: procura e lê arquivos, mostra pastas e os mais recentes, cria link para mandar um arquivo. Compartilhar, mover e apagar sempre perguntam antes."
+permissoes = ["internet"]
+para = ["profissional", "estudante"]
+exemplos = ["acha no Dropbox o contrato do aluguel",
+            "quais arquivos eu mexi por último no Dropbox?",
+            "procura no Box a apresentação de vendas",
+            "cria um link do Dropbox para mandar a foto da viagem",
+            "entra na minha conta do Dropbox"]
+
+[[configuracoes]]
+chave = "dropbox"
+tipo = "liga_desliga"
+titulo = "Dropbox"
+padrao = true
+
+[[configuracoes]]
+chave = "dropbox_app"
+tipo = "texto"
+titulo = "App key do seu app do Dropbox"
+dica = "abc123xyz"
+ajuda = "O Dropbox só libera o login direto para apps da lista dele, então você cria um app (grátis, uma vez): 1) dropbox.com/developers/apps → Create app → Scoped access → Full Dropbox. 2) Settings → OAuth 2 → Redirect URIs: http://127.0.0.1 e marque \"Allow public clients (Implicit Grant & PKCE)\". 3) Permissions: files.metadata.read, files.content.read, sharing.read, account_info.read (e files.content.write / sharing.write se quiser que o Atlas mude) → Submit. 4) Cole aqui a App key e diga \"entra na minha conta do Dropbox\". Atalho: em Settings → \"Generated access token\" → Generate, e cole no campo de token embaixo (vale por umas 4 horas)."
+maximo = 100
+padrao = ""
+
+[[configuracoes]]
+chave = "token_dropbox"
+tipo = "login"
+titulo = "Token do Dropbox (atalho, opcional)"
+servico = "dropbox"
+token = true
+ajuda = "O \"Generated access token\" do seu app. Dura pouco; o login pelo navegador renova sozinho."
+
+[[configuracoes]]
+chave = "box"
+tipo = "liga_desliga"
+titulo = "Box"
+padrao = false
+
+[[configuracoes]]
+chave = "box_cliente"
+tipo = "texto"
+titulo = "Client ID do Box MCP"
+ajuda = "No Box: Admin Console → Integrations → Box MCP server → Integration Credentials (o administrador libera). Adicione http://127.0.0.1 como Redirect URI, copie o Client ID para cá e o Client Secret embaixo. Escopos: root_readwrite e ai.readwrite."
+maximo = 100
+padrao = ""
+
+[[configuracoes]]
+chave = "box_segredo"
+tipo = "login"
+titulo = "Client Secret do Box"
+servico = "box_app"
+token = true
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "60",
+        "--servidor", "https://mcp.dropbox.com/mcp", "--id", "dropbox", "--nome", "Dropbox",
+        "--se", "{dropbox}", "--cliente-id", "{dropbox_app}",
+        "--servidor", "https://mcp.box.com", "--id", "box", "--nome", "Box",
+        "--se", "{box}", "--cliente-id", "{box_cliente}"]
+env = { ATLAS_PONTE_TOKEN_DROPBOX = "{token:dropbox}", ATLAS_PONTE_SEGREDO_BOX = "{token:box_app}" }
+prefixo = "nuvem"
+tempo_maximo = 170

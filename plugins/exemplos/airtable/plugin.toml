@@ -1,0 +1,33 @@
+nome = "airtable"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Airtable pelo servidor MCP oficial: lista bases e tabelas, procura e lê registros, cria e atualiza registros. Apagar sempre pergunta antes."
+permissoes = ["internet"]
+para = ["profissional", "desenvolvedor"]
+exemplos = ["quais bases eu tenho no Airtable?",
+            "procura no Airtable o cliente Silva",
+            "adiciona uma linha na tabela de estoque do Airtable",
+            "quantos pedidos tem na base de vendas?",
+            "entra na minha conta do Airtable"]
+
+[[configuracoes]]
+chave = "token_airtable"
+tipo = "login"
+titulo = "Token pessoal do Airtable (opcional)"
+servico = "airtable"
+token = true
+ajuda = "Sem token: diga \"entra na minha conta do Airtable\" e o navegador abre. Com token: airtable.com/create/tokens/new → escopos data.records:read, schema.bases:read e workspacesAndBases:read (e data.records:write se quiser que o Atlas mude) → escolha as bases → cole aqui."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "40",
+        "--servidor", "https://mcp.airtable.com/mcp", "--id", "airtable", "--nome", "Airtable", "--oauth"]
+env = { ATLAS_PONTE_TOKEN = "{token:airtable}" }
+prefixo = "airtable"
+tempo_maximo = 170

@@ -1,0 +1,40 @@
+nome = "casa"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Casa inteligente: liga, desliga e ajusta lâmpadas, tomadas, ar-condicionado e outros aparelhos pelo Home Assistant (na rede de casa) ou direto nos aparelhos Tuya/Smart Life. Não mexe em fechaduras nem alarmes."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "acende a luz do quarto",
+  "desliga a tomada do ventilador",
+  "deixa a luz da sala em 30 por cento",
+  "põe o ar em 23 graus",
+  "a luz da cozinha está ligada?",
+]
+
+[[configuracoes]]
+chave = "ha_endereco"
+tipo = "texto"
+titulo = "Home Assistant: endereço"
+ajuda = "O endereço do seu Home Assistant na rede de casa. Vazio = não usa. (Se preferir MCP: no Home Assistant ligue a integração \"Model Context Protocol Server\" e cole http://SEU_HA:8123/api/mcp no plugin \"Qualquer MCP\".)"
+dica = "http://10.0.0.10:8123"
+maximo = 200
+padrao = ""
+
+[[configuracoes]]
+chave = "ha_conta"
+tipo = "login"
+titulo = "Home Assistant: token"
+ajuda = "No Home Assistant: seu perfil → Segurança → Tokens de acesso de longa duração → Criar token. Cole aqui."
+servico = "home_assistant"
+token = true
+
+[[configuracoes]]
+chave = "tuya_aparelhos"
+tipo = "texto"
+titulo = "Aparelhos Tuya/Smart Life (sem Home Assistant)"
+ajuda = "Um por linha ou separados por ;  no formato  Nome = id, ip, chave local  (a chave local sai do app tinytuya wizard). Precisa do pacote tinytuya no Python do Atlas."
+dica = "Luz do quarto = bf123..., 10.0.0.50, a1b2c3..."
+maximo = 2000
+padrao = ""

@@ -1,0 +1,38 @@
+nome = "impressora"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Imprime um arquivo ou o que está na tela e escaneia para PDF ou imagem (CUPS e SANE, as impressoras e scanners que o Ubuntu já conhece). Diz se a impressora está pronta e o que está na fila."
+permissoes = ["arquivos", "tela"]
+entrada = "principal:plugin"
+para = ["estudante", "familia", "advogado", "escritor"]
+exemplos = [
+  "imprime o que está na tela",
+  "imprime o trabalho de história em duas cópias",
+  "escaneia esse documento",
+  "a impressora está ligada?",
+  "tem alguma coisa na fila da impressora?",
+]
+
+[[configuracoes]]
+chave = "impressora"
+tipo = "texto"
+titulo = "Impressora"
+ajuda = "O nome da impressora no Ubuntu (Configurações → Impressoras). Vazio = a padrão."
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "pasta_escaneados"
+tipo = "texto"
+titulo = "Pasta dos escaneados"
+ajuda = "Onde o Atlas guarda o que escanear. Vazio = Documentos/Escaneados."
+dica = "~/Documentos/Escaneados"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "resolucao"
+tipo = "escolha"
+titulo = "Qualidade do scanner"
+opcoes = [{valor = "150", titulo = "Rápido (150 dpi)"}, {valor = "300", titulo = "Normal (300 dpi)"}, {valor = "600", titulo = "Fotos (600 dpi)"}]
+padrao = "300"

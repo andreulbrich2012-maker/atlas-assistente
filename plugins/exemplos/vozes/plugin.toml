@@ -1,0 +1,31 @@
+nome = "vozes"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Troca a voz do Atlas na hora: vozes do Brasil e de Portugal, e sotaques de outros países falando português (americano, australiano, italiano, coreano). Grátis, pela voz do Edge; a Piper funciona sem internet."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = ["troca sua voz para uma voz masculina", "fala com sotaque de Portugal",
+            "usa uma voz com sotaque italiano", "quais vozes você tem?", "volta para a sua voz normal"]
+
+[[configuracoes]]
+chave = "voz"
+tipo = "escolha"
+titulo = "Voz do Atlas"
+ajuda = "Também dá para trocar falando. Vozes de fora do Brasil só valem com este plugin ligado."
+opcoes = [
+  {valor = "thalita", titulo = "Thalita (Brasil, feminina)"},
+  {valor = "francisca", titulo = "Francisca (Brasil, feminina)"},
+  {valor = "antonio", titulo = "Antônio (Brasil, masculina)"},
+  {valor = "raquel", titulo = "Raquel (Portugal, feminina)"},
+  {valor = "duarte", titulo = "Duarte (Portugal, masculina)"},
+  {valor = "ava", titulo = "Ava (sotaque americano)"},
+  {valor = "andrew", titulo = "Andrew (sotaque americano)"},
+  {valor = "emma", titulo = "Emma (sotaque americano)"},
+  {valor = "brian", titulo = "Brian (sotaque americano)"},
+  {valor = "william", titulo = "William (sotaque australiano)"},
+  {valor = "giuseppe", titulo = "Giuseppe (sotaque italiano)"},
+  {valor = "hyunsu", titulo = "Hyunsu (sotaque coreano)"},
+  {valor = "piper", titulo = "Piper (no PC, sem internet)"},
+]
+padrao = "thalita"

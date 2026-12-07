@@ -1,0 +1,13 @@
+nome = "amizade"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "O bichinho do Atlas: a amizade de vocês cresce conversando, jogando e estudando junto. Tem níveis, conquistas e acessórios que vão sendo desbloqueados."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "estudante", "familia"]
+exemplos = [
+  "como está a nossa amizade?",
+  "quantos pontos de amizade eu tenho?",
+  "quanto falta para o próximo nível?",
+  "quais conquistas eu já tenho?",
+]

@@ -1,0 +1,43 @@
+nome = "criador_conteudo"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para criadores de conteúdo: banco de ideias por plataforma, roteiros salvos com tempo estimado, calendário de postagens da semana, conferência de legenda e título (limites de caracteres e hashtags) e checklist de thumbnail com os tamanhos certos. Tudo fica no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["criador de conteúdo"]
+exemplos = [
+  "anota uma ideia de vídeo pro YouTube: testei o celular mais barato do Brasil",
+  "o que eu tenho para postar esta semana?",
+  "agenda o reels da receita para quinta às sete da noite",
+  "confere se essa legenda cabe no Instagram",
+  "qual o tamanho da thumbnail do YouTube?",
+]
+
+[[configuracoes]]
+chave = "plataforma"
+tipo = "escolha"
+titulo = "Plataforma principal"
+ajuda = "Usada quando você não diz a plataforma."
+opcoes = [
+  {valor = "youtube", titulo = "YouTube"},
+  {valor = "instagram", titulo = "Instagram"},
+  {valor = "tiktok", titulo = "TikTok"},
+  {valor = "x", titulo = "X (Twitter)"},
+]
+padrao = "youtube"
+
+[[configuracoes]]
+chave = "palavras_por_minuto"
+tipo = "numero"
+titulo = "Sua velocidade de fala (palavras por minuto)"
+ajuda = "Para estimar o tempo do roteiro. A maioria fala entre 130 e 170."
+minimo = 80
+maximo = 250
+padrao = 150
+
+[[configuracoes]]
+chave = "avisar_postagens"
+tipo = "liga_desliga"
+titulo = "Mostrar as postagens do dia"
+ajuda = "Uma vez por dia, na ilha, quando você chama o Atlas (sem falar em voz alta)."
+padrao = true

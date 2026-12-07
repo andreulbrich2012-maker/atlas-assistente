@@ -1,0 +1,307 @@
+{
+"data": {
+"popularTitles": {
+"edges": [
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "The Last of Us",
+"originalTitle": "The Last of Us"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://play.hbomax.com/video/watch/c07ae042-082e-4b53-ba86-b6ac5e3004db?utm_source=universal_search",
+"package": {
+"technicalName": "max",
+"clearName": "HBO Max"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://play.hbomax.com/video/watch/c07ae042-082e-4b53-ba86-b6ac5e3004db?utm_source=universal_search",
+"package": {
+"technicalName": "max",
+"clearName": "HBO Max"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://play.hbomax.com/video/watch/c07ae042-082e-4b53-ba86-b6ac5e3004db?utm_source=universal_search",
+"package": {
+"technicalName": "max",
+"clearName": "HBO Max"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.705d0f0d-81dc-4ca9-9fc7-8998fe77d7b7",
+"package": {
+"technicalName": "amazonhbomax",
+"clearName": "HBO Max Amazon Channel"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.705d0f0d-81dc-4ca9-9fc7-8998fe77d7b7",
+"package": {
+"technicalName": "amazonhbomax",
+"clearName": "HBO Max Amazon Channel"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.705d0f0d-81dc-4ca9-9fc7-8998fe77d7b7",
+"package": {
+"technicalName": "amazonhbomax",
+"clearName": "HBO Max Amazon Channel"
+}
+},
+{
+"monetizationType": "BUY",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.e8d4f30e-4ba7-48c0-a9f1-1f168d634f85",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+},
+{
+"monetizationType": "BUY",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.e8d4f30e-4ba7-48c0-a9f1-1f168d634f85",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "The Last Naruto: O Filme",
+"originalTitle": "THE LAST -NARUTO THE MOVIE-"
+},
+"offers": [
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/movies/the-last-naruto-the-movie-br-2014-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "The Last O.G.",
+"originalTitle": "The Last O.G."
+},
+"offers": []
+}
+},
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "All of Us Are Dead",
+"originalTitle": "지금 우리 학교는"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/81237994",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/81237994",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/81237994",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/81237994",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "O Último dos Moicanos",
+"originalTitle": "The Last of the Mohicans"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/686619",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/686619",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/686619",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/686619",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "RENT",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.c8a9f775-47ec-2051-7b1f-2b37cda53fb5",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+},
+{
+"monetizationType": "RENT",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.c8a9f775-47ec-2051-7b1f-2b37cda53fb5",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+},
+{
+"monetizationType": "BUY",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.c8a9f775-47ec-2051-7b1f-2b37cda53fb5",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+},
+{
+"monetizationType": "BUY",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.c8a9f775-47ec-2051-7b1f-2b37cda53fb5",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "The Last Tourist",
+"originalTitle": "The Last Tourist"
+},
+"offers": [
+{
+"monetizationType": "FREE",
+"presentationType": "SD",
+"standardWebURL": null,
+"package": {
+"technicalName": "justwatchtvbeta",
+"clearName": "JustWatch TV Beta"
+}
+},
+{
+"monetizationType": "FREE",
+"presentationType": "HD",
+"standardWebURL": null,
+"package": {
+"technicalName": "justwatchtvbeta",
+"clearName": "JustWatch TV Beta"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.magellantv.com/video/the-last-tourist",
+"package": {
+"technicalName": "magellantv",
+"clearName": "Magellan TV"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://watch.plex.tv/movie/the-last-tourist-2021?catalog=1&utm_content=6040a23c8fe672002c1f869a&utm_medium=deeplink&utm_source=justWatch-v2-catalog&autoplay=1",
+"package": {
+"technicalName": "plex",
+"clearName": "Plex"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "HD",
+"standardWebURL": "https://watch.plex.tv/movie/the-last-tourist-2021?catalog=1&utm_content=6040a23c8fe672002c1f869a&utm_medium=deeplink&utm_source=justWatch-v2-catalog&autoplay=1",
+"package": {
+"technicalName": "plex",
+"clearName": "Plex"
+}
+}
+]
+}
+}
+]
+}
+}
+}

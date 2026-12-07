@@ -1,0 +1,38 @@
+nome = "professor"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Professor particular: explica qualquer matéria de um jeito simples, do tamanho do seu ano escolar, resolve contas e equações passo a passo (sem errar a conta) e passa exercícios de matemática para treinar, conferindo a resposta."
+permissoes = []
+entrada = "principal:plugin"
+para = ["estudante"]
+exemplos = [
+  "me explica fotossíntese de um jeito simples",
+  "resolve 2x mais 3 igual a 11 passo a passo",
+  "quanto é 3/4 mais 1/6?",
+  "me passa um exercício de equação",
+  "deu x igual a 4",
+]
+
+[[configuracoes]]
+chave = "ano"
+tipo = "escolha"
+titulo = "Ano escolar"
+ajuda = "O professor explica do tamanho certo para esse ano."
+opcoes = [
+  {valor = "fundamental1", titulo = "1º ao 5º ano"},
+  {valor = "fundamental2", titulo = "6º ao 9º ano"},
+  {valor = "medio", titulo = "Ensino médio"},
+  {valor = "faculdade", titulo = "Faculdade"},
+]
+padrao = "fundamental2"
+
+[[configuracoes]]
+chave = "jeito"
+tipo = "escolha"
+titulo = "Jeito de ensinar"
+ajuda = "Guiar: dá uma dica e deixa você tentar antes de mostrar a resposta. Direto: mostra a resposta com os passos."
+opcoes = [
+  {valor = "guiar", titulo = "Guiar (dica primeiro)"},
+  {valor = "direto", titulo = "Direto (resposta e passos)"},
+]
+padrao = "guiar"

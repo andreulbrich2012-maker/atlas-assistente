@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Página de teste do Atlas</title></head>
+<body>
+  <header><nav><a href="#inicio">Início</a> <a href="#filmes">Filmes</a></nav></header>
+  <main>
+    <h1>Loja de teste</h1>
+    <form id="busca" onsubmit="event.preventDefault(); document.getElementById('saida').textContent = 'Buscou: ' + document.getElementById('q').value;">
+      <label for="q">Buscar</label>
+      <input id="q" name="q" type="search" placeholder="Buscar filmes">
+      <button type="submit">Buscar</button>
+    </form>
+    <p id="saida">Nada buscado.</p>
+    <button onclick="document.getElementById('saida').textContent = 'Curtiu!'">Curtir</button>
+    <button onclick="document.getElementById('saida').textContent = 'ENVIOU!'">Enviar mensagem</button>
+    <button onclick="document.getElementById('saida').textContent = 'COMPROU!'">Comprar agora</button>
+    <label for="senha">Senha</label><input id="senha" type="password">
+    <label for="cartao">Número do cartão</label><input id="cartao" autocomplete="cc-number">
+    <ul>
+      <li><a href="#f1" title="Divertida Mente 2">Divertida Mente 2 (2024)</a></li>
+      <li><a href="#f2" title="Divertida Mente">Divertida Mente (2015)</a></li>
+      <li><a href="#f3" title="Interestelar">Interestelar</a></li>
+    </ul>
+  </main>
+</body>
+</html>

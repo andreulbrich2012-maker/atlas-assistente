@@ -1,0 +1,33 @@
+nome = "contador"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para contadores: calendário de obrigações do mês com a regra de dia útil (prorroga ou antecipa), clientes com regime, checklist do mês (entregue ou pendente), notas fiscais com total por cliente e mês e alerta do limite do MEI. A lista de obrigações fica num arquivo fácil de editar; confira sempre os prazos na Receita. Não substitui o trabalho do contador."
+permissoes = []
+entrada = "principal:plugin"
+para = ["contador"]
+exemplos = [
+  "o que vence este mês para os clientes do Simples?",
+  "cadastra a Padaria Central, Simples Nacional, com funcionários",
+  "o que falta entregar este mês?",
+  "entreguei o DAS da Padaria Central",
+  "nota fiscal de 3.500 reais do João MEI hoje",
+]
+
+[[configuracoes]]
+chave = "limite_mei"
+tipo = "numero"
+titulo = "Limite anual do MEI (R$)"
+ajuda = "Avisa quando um cliente MEI passa de 80% deste valor no ano. Confira o valor vigente na Receita."
+minimo = 1000
+maximo = 1000000
+passo = 1000
+padrao = 81000
+
+[[configuracoes]]
+chave = "feriados_locais"
+tipo = "texto"
+titulo = "Feriados locais"
+ajuda = "Dias sem expediente bancário na sua cidade, separados por vírgula. Ex.: 25/01, 20/11."
+dica = "25/01"
+maximo = 300
+padrao = ""

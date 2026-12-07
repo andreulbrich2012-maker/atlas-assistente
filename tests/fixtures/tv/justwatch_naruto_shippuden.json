@@ -1,0 +1,335 @@
+{
+"data": {
+"popularTitles": {
+"edges": [
+{
+"node": {
+"objectType": "SHOW",
+"content": {
+"title": "Naruto Shippuden",
+"originalTitle": "Naruto: Shippûden"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.b90570a7-791a-49f7-b185-5db63a95fe46",
+"package": {
+"technicalName": "amazoncrunchyroll",
+"clearName": "Crunchyroll Amazon Channel"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/80000603",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/80000603",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/80000603",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/80000603",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.6b301b67-d438-48c6-9aa2-ac032d1bb4bc",
+"package": {
+"technicalName": "amazoncrunchyroll",
+"clearName": "Crunchyroll Amazon Channel"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/br-en/title/80000603",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-ef04e263-4751-486c-9001-616f2adf09ba",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-ef04e263-4751-486c-9001-616f2adf09ba",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://crunchyroll.pxf.io/xk92Nv?u=https%3A%2F%2Fwww.crunchyroll.com%2Fwatch%2FGRWEX4QMR&subId3=justappsvod",
+"package": {
+"technicalName": "crunchyroll",
+"clearName": "Crunchyroll"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://crunchyroll.pxf.io/xk92Nv?u=https%3A%2F%2Fwww.crunchyroll.com%2Fwatch%2FGRWEX4QMR&subId3=justappsvod",
+"package": {
+"technicalName": "crunchyroll",
+"clearName": "Crunchyroll"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/series/naruto-shippuden-br/season/1/episode/voltando-para-casa-2007-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Naruto Shippuden: O Filme",
+"originalTitle": "劇場版 NARUTO -ナルト- 疾風伝"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/70124999",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/70124999",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/movies/naruto-shippuden-the-movie-br-2007-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/70124999",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/70124999",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Naruto Shippuden O Filme: A Torre Perdida",
+"originalTitle": "劇場版 NARUTO -ナルト- 疾風伝 ザ・ロストタワー"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/70275937",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/70275937",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/movies/naruto-shippuden-the-movie-the-lost-tower-br-2010-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/70275937",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/70275937",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Naruto Shippuden O Filme: Caminho do Ninja",
+"originalTitle": "ROAD TO NINJA -NARUTO THE MOVIE-"
+},
+"offers": [
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/movies/road-to-ninja-naruto-the-movie-br-2012-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Naruto Shippuden O Filme: Prisão de Sangue",
+"originalTitle": "劇場版 NARUTO -ナルト- ブラッド・プリズン"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/80152537",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/80152537",
+"package": {
+"technicalName": "netflix",
+"clearName": "Netflix"
+}
+},
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/movies/naruto-shippuden-the-movie-blood-prison-br-2011-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.netflix.com/title/80152537",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.netflix.com/title/80152537",
+"package": {
+"technicalName": "netflixbasicwithads",
+"clearName": "Netflix Standard with Ads"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "The Last Naruto: O Filme",
+"originalTitle": "THE LAST -NARUTO THE MOVIE-"
+},
+"offers": [
+{
+"monetizationType": "ADS",
+"presentationType": "SD",
+"standardWebURL": "https://pluto.tv/on-demand/movies/the-last-naruto-the-movie-br-2014-1-1?utm_medium=deeplink&utm_source=justwatch",
+"package": {
+"technicalName": "plutotv",
+"clearName": "Pluto TV"
+}
+}
+]
+}
+}
+]
+}
+}
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modo Ultron: cabeça de robô vermelha, sobrancelhas franzidas e boca reta (olhar sério). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- antena -->
+    <path android:strokeColor="#FF6A6A" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M24,16 L24,10" />
+    <path android:fillColor="#FF6A6A" android:pathData="M20.8,8 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 Z" />
+    <!-- orelhas -->
+    <path android:strokeColor="#FF6A6A" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M7.5,25 L7.5,31 M40.5,25 L40.5,31" />
+    <!-- cabeça -->
+    <path android:fillColor="#FF6A6A" android:strokeColor="#FF6A6A" android:strokeWidth="2"
+        android:pathData="M18,15 L30,15 Q38.5,15 38.5,23.5 L38.5,32 Q38.5,40.5 30,40.5 L18,40.5 Q9.5,40.5 9.5,32 L9.5,23.5 Q9.5,15 18,15 Z" />
+    <!-- olhos (pálpebra reta e inclinada: bravo) -->
+    <path android:fillColor="#1B1B22"
+        android:pathData="M15.6,28.4 L21.6,30 Q21.6,33.4 18.6,33.4 Q15.6,33.4 15.6,30 Z M32.4,28.4 L26.4,30 Q26.4,33.4 29.4,33.4 Q32.4,33.4 32.4,30 Z" />
+    <!-- sobrancelhas franzidas -->
+    <path android:strokeColor="#1B1B22" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:pathData="M14.5,22.8 L21.5,25.6 M33.5,22.8 L26.5,25.6" />
+    <!-- boca reta -->
+    <path android:strokeColor="#1B1B22" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:pathData="M21,36.6 L27,36.6" />
+</vector>

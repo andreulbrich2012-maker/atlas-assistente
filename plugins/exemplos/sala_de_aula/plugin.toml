@@ -1,0 +1,57 @@
+nome = "sala_de_aula"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para professores: turmas com alunos, chamada do dia e frequência com alerta abaixo de 75%, notas e médias por turma, correção de prova de múltipla escolha pelo gabarito, e plano de aula e lista de questões salvos organizados. Tudo fica no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["professor"]
+exemplos = [
+  "faltaram o Pedro e a Júlia hoje no sétimo A",
+  "quem está com frequência baixa no oitavo B?",
+  "corrige a prova do sétimo A, gabarito A B C D A",
+  "lança as notas da prova um: Ana oito, João sete e meio",
+  "salva esse plano de aula de frações para o sexto ano",
+]
+
+[[configuracoes]]
+chave = "frequencia_minima"
+tipo = "numero"
+titulo = "Frequência mínima (%)"
+ajuda = "A LDB (art. 24) pede 75% do total de horas letivas. Confira a regra da sua escola ou rede."
+minimo = 50
+maximo = 100
+padrao = 75
+
+[[configuracoes]]
+chave = "media_minima"
+tipo = "numero"
+titulo = "Média para aprovação"
+ajuda = "Muda de escola para escola. Confira no regimento."
+minimo = 0
+maximo = 100
+passo = 0.5
+padrao = 6
+
+[[configuracoes]]
+chave = "nota_maxima"
+tipo = "numero"
+titulo = "Nota máxima de uma prova"
+ajuda = "Quanto vale a prova quando o aluno acerta tudo."
+minimo = 1
+maximo = 100
+padrao = 10
+
+[[configuracoes]]
+chave = "professor"
+tipo = "texto"
+titulo = "Seu nome nos documentos"
+ajuda = "Aparece no cabeçalho dos planos de aula e das listas de questões."
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "escola"
+tipo = "texto"
+titulo = "Escola"
+maximo = 80
+padrao = ""

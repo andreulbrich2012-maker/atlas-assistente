@@ -1,0 +1,86 @@
+nome = "google"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Sua conta Google pelos servidores MCP oficiais do Google: e-mails do Gmail (procurar, ler, rascunho), arquivos do Drive, compromissos da Agenda, Documentos e Planilhas. Enviar, apagar e compartilhar sempre perguntam antes."
+permissoes = ["internet"]
+para = ["todos", "estudante"]
+exemplos = ["chegou algum e-mail da escola no Gmail?",
+            "acha no Drive o trabalho de ciências",
+            "o que eu tenho na agenda do Google amanhã?",
+            "lê a planilha de gastos do Google",
+            "entra na minha conta do Google"]
+
+[[configuracoes]]
+chave = "cliente_id"
+tipo = "texto"
+titulo = "ID do cliente OAuth (do seu projeto no Google Cloud)"
+dica = "123456789-abc.apps.googleusercontent.com"
+ajuda = "O Google não deixa apps se registrarem sozinhos, então você cria o seu (grátis, uma vez só): 1) console.cloud.google.com → crie um projeto. 2) APIs e serviços → Biblioteca: ative Gmail API, Google Drive API, Google Calendar API, Google Docs API e Google Sheets API, e as APIs \"MCP\" de cada uma. 3) Google Auth Platform → Público: tipo Externo, adicione o seu e-mail como usuário de teste. 4) Clientes → Criar cliente → tipo \"App para computador\" (Desktop) e marque \"Use this client for an AI-powered agent\" se aparecer. 5) Cole aqui o ID do cliente e, embaixo, a chave secreta. Depois diga \"entra na minha conta do Google\"."
+maximo = 200
+padrao = ""
+
+[[configuracoes]]
+chave = "segredo_app"
+tipo = "login"
+titulo = "Chave secreta do cliente (client secret)"
+servico = "google_app"
+token = true
+ajuda = "A \"chave secreta do cliente\" que aparece junto com o ID. Fica só neste PC."
+
+[[configuracoes]]
+chave = "gmail"
+tipo = "liga_desliga"
+titulo = "Gmail"
+padrao = true
+
+[[configuracoes]]
+chave = "drive"
+tipo = "liga_desliga"
+titulo = "Google Drive"
+padrao = true
+
+[[configuracoes]]
+chave = "agenda"
+tipo = "liga_desliga"
+titulo = "Google Agenda"
+ajuda = "Para só ver a agenda sem login, o plugin Agenda do Atlas também lê o link .ics."
+padrao = true
+
+[[configuracoes]]
+chave = "docs"
+tipo = "liga_desliga"
+titulo = "Documentos Google"
+padrao = false
+
+[[configuracoes]]
+chave = "planilhas"
+tipo = "liga_desliga"
+titulo = "Planilhas Google"
+padrao = false
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+ajuda = "Ligado: o Atlas só procura e lê (nada de enviar, criar ou apagar)."
+padrao = false
+
+# Servidores MCP oficiais do Google (um por produto, todos com o mesmo login).
+# /mcp/v1self = versão para clientes sem "elicitation" (como o Atlas).
+# A ponte (qualquer_mcp/ponte.py) faz o login com o app da pessoa e junta as ferramentas.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}",
+        "--servidor", "https://gmailmcp.googleapis.com/mcp/v1self", "--id", "gmail", "--nome", "Gmail",
+        "--grupo", "google", "--cliente-id", "{cliente_id}", "--se", "{gmail}",
+        "--servidor", "https://drivemcp.googleapis.com/mcp/v1self", "--id", "drive", "--nome", "Google Drive",
+        "--grupo", "google", "--cliente-id", "{cliente_id}", "--se", "{drive}",
+        "--servidor", "https://calendarmcp.googleapis.com/mcp/v1self", "--id", "agenda", "--nome", "Google Agenda",
+        "--grupo", "google", "--cliente-id", "{cliente_id}", "--se", "{agenda}",
+        "--servidor", "https://docsmcp.googleapis.com/mcp/v1self", "--id", "docs", "--nome", "Documentos Google",
+        "--grupo", "google", "--cliente-id", "{cliente_id}", "--se", "{docs}",
+        "--servidor", "https://sheetsmcp.googleapis.com/mcp/v1self", "--id", "planilhas", "--nome", "Planilhas Google",
+        "--grupo", "google", "--cliente-id", "{cliente_id}", "--se", "{planilhas}"]
+env = { ATLAS_PONTE_SEGREDO_GMAIL = "{token:google_app}", ATLAS_PONTE_SEGREDO_DRIVE = "{token:google_app}", ATLAS_PONTE_SEGREDO_AGENDA = "{token:google_app}", ATLAS_PONTE_SEGREDO_DOCS = "{token:google_app}", ATLAS_PONTE_SEGREDO_PLANILHAS = "{token:google_app}" }
+prefixo = "google"
+tempo_maximo = 170

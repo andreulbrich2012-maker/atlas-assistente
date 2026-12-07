@@ -1,0 +1,67 @@
+nome = "vendas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para vendedores e pequenos negócios: clientes, retornos com data (o que vence hoje), registro de vendas, meta do mês com quanto falta e quanto vender por dia útil, e orçamentos numerados com itens, desconto e validade, salvos em arquivo. Orçamento aceito vira venda. Tudo fica no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["vendedor", "pequeno negócio"]
+exemplos = [
+  "vendi trezentos e cinquenta reais para a Dona Maria",
+  "quanto falta para bater a meta do mês?",
+  "me lembra de ligar para o Carlos na quinta sobre o sofá",
+  "faz um orçamento para a Padaria Sol: dez caixas a vinte e cinco reais, com cinco por cento de desconto",
+  "a Padaria Sol aceitou o orçamento",
+]
+
+[[configuracoes]]
+chave = "meta_mensal"
+tipo = "numero"
+titulo = "Meta de vendas do mês (R$)"
+ajuda = "Deixe 0 se não tem meta."
+minimo = 0
+maximo = 100000000
+passo = 100
+padrao = 0
+
+[[configuracoes]]
+chave = "dias_trabalho"
+tipo = "escolha"
+titulo = "Dias em que você vende"
+ajuda = "Para calcular quanto precisa vender por dia até o fim do mês. Feriados nacionais não contam."
+opcoes = [
+  {valor = "seg_sex", titulo = "Segunda a sexta"},
+  {valor = "seg_sab", titulo = "Segunda a sábado"},
+  {valor = "todos", titulo = "Todos os dias"},
+]
+padrao = "seg_sex"
+
+[[configuracoes]]
+chave = "validade_orcamento"
+tipo = "numero"
+titulo = "Validade padrão do orçamento (dias)"
+minimo = 1
+maximo = 90
+padrao = 7
+
+[[configuracoes]]
+chave = "empresa"
+tipo = "texto"
+titulo = "Nome da empresa nos orçamentos"
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "condicoes"
+tipo = "texto"
+titulo = "Condições no fim do orçamento"
+ajuda = "Forma de pagamento, entrega, garantia..."
+dica = "Pix ou cartão em até 3x. Entrega em 5 dias úteis."
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "avisar_retornos"
+tipo = "liga_desliga"
+titulo = "Mostrar os retornos do dia"
+ajuda = "Uma vez por dia, na ilha, quando você chama o Atlas (sem falar em voz alta)."
+padrao = true

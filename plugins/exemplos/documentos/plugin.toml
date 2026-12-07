@@ -1,0 +1,23 @@
+nome = "documentos"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Documentos (PDF, Word, LibreOffice, texto): acha o arquivo pelo nome, lê em voz alta aos pouquinhos, resume e acha uma informação dentro dele, dizendo a página."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "abre o PDF da apostila de história",
+  "lê para mim a página 3",
+  "continua lendo",
+  "resume esse documento",
+  "em que parte fala da data de entrega?",
+]
+
+[[configuracoes]]
+chave = "pastas"
+tipo = "texto"
+titulo = "Pastas extras para procurar (separadas por vírgula)"
+ajuda = "O Atlas já procura em Documentos, Downloads e Área de Trabalho."
+dica = "~/Escola, ~/Trabalho"
+maximo = 300
+padrao = ""

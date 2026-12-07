@@ -1,0 +1,33 @@
+nome = "motorista"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para motorista de aplicativo e entregador: anota os ganhos por corrida ou por app, resumo do dia e da semana com reais por quilômetro e por hora, abastecimentos com consumo e custo por quilômetro, etanol ou gasolina, turno com aviso de pausa e rota com várias paradas no Google Maps. Tudo fica no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["motorista", "entregador"]
+exemplos = [
+  "ganhei 32 reais numa corrida de 14 quilômetros no Uber",
+  "quanto eu fiz hoje?",
+  "abasteci 35 litros por 210 reais, o hodômetro está em 45320",
+  "etanol a 3,99 e gasolina a 5,89, qual compensa?",
+  "começa o turno",
+]
+
+[[configuracoes]]
+chave = "pausa_minutos"
+tipo = "numero"
+titulo = "Lembrar de pausar a cada (minutos)"
+ajuda = "Durante o turno, o Atlas avisa para você parar e descansar. Motorista profissional tem descanso obrigatório por lei (Lei 13.103/2015): confira as regras do seu caso."
+minimo = 15
+maximo = 480
+passo = 15
+padrao = 120
+
+[[configuracoes]]
+chave = "apps"
+tipo = "texto"
+titulo = "Apps em que você roda"
+ajuda = "Separados por vírgula. Ajuda a separar os ganhos no resumo."
+dica = "Uber, 99, iFood"
+maximo = 200
+padrao = ""

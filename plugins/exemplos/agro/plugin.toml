@@ -1,0 +1,84 @@
+nome = "agro"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para o produtor rural e o agrônomo: chuva acumulada e previsão de chuva na lavoura, risco de geada, janela de pulverização pelas próximas horas (Open-Meteo, grátis), caderno de campo por talhão com produto, dose e carência até a colheita, e cotações anotadas à mão. Não substitui o agrônomo, a bula nem o receituário."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["produtor rural", "agrônomo"]
+exemplos = [
+  "quanto choveu na lavoura nos últimos sete dias?",
+  "tem risco de geada esta semana?",
+  "dá para pulverizar hoje à tarde?",
+  "anota no talhão 3 aplicação de fungicida, dois litros por hectare, carência de 30 dias",
+  "quando o talhão 3 fica liberado para colher?",
+]
+
+[[configuracoes]]
+chave = "local"
+tipo = "texto"
+titulo = "Local da lavoura"
+ajuda = "Cidade com estado (\"Rio Verde, GO\") ou as coordenadas \"lat,lon\" da lavoura (mais preciso). Vazio = a cidade do seu perfil."
+dica = "-17.80,-50.92"
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "vento_max"
+tipo = "numero"
+titulo = "Pulverização: vento máximo (km/h)"
+ajuda = "Critério comum: entre 3 e 10 km/h. Confira a bula e o receituário do produto."
+minimo = 1
+maximo = 30
+padrao = 10
+
+[[configuracoes]]
+chave = "vento_min"
+tipo = "numero"
+titulo = "Pulverização: vento mínimo (km/h)"
+ajuda = "Sem vento nenhum há risco de inversão térmica e deriva."
+minimo = 0
+maximo = 10
+padrao = 3
+
+[[configuracoes]]
+chave = "temp_max"
+tipo = "numero"
+titulo = "Pulverização: temperatura máxima (°C)"
+minimo = 15
+maximo = 40
+padrao = 30
+
+[[configuracoes]]
+chave = "umidade_min"
+tipo = "numero"
+titulo = "Pulverização: umidade mínima (%)"
+minimo = 20
+maximo = 90
+padrao = 55
+
+[[configuracoes]]
+chave = "chuva_prob_max"
+tipo = "numero"
+titulo = "Pulverização: chance de chuva máxima (%)"
+ajuda = "Na hora e nas horas seguintes (veja abaixo)."
+minimo = 0
+maximo = 100
+padrao = 30
+
+[[configuracoes]]
+chave = "horas_sem_chuva"
+tipo = "numero"
+titulo = "Pulverização: horas sem chuva depois"
+ajuda = "Quantas horas sem chuva depois da aplicação. Confira o intervalo na bula."
+minimo = 0
+maximo = 12
+padrao = 2
+
+[[configuracoes]]
+chave = "geada_limiar"
+tipo = "numero"
+titulo = "Geada: avisar com mínima de até (°C)"
+ajuda = "A previsão é da temperatura a 2 m; junto ao chão costuma fazer mais frio."
+minimo = -5
+maximo = 8
+padrao = 3

@@ -1,0 +1,46 @@
+nome = "esportes"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Placar ao vivo e jogos do seu time (Brasileirão, Série B, Libertadores, Copa do Brasil, Champions, Premier League...), jogos de hoje, Fórmula 1 e aviso de gol. Usa o placar público da ESPN, grátis e sem conta."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "quanto está o jogo do meu time?",
+  "quando o meu time joga?",
+  "quais os jogos de hoje?",
+  "quem ganhou a Fórmula 1?",
+]
+
+[[configuracoes]]
+chave = "time"
+tipo = "texto"
+titulo = "Seu time"
+ajuda = "Usado quando você pergunta \"o meu time\" e para o aviso de gol."
+dica = "Ex.: Flamengo"
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "liga"
+tipo = "escolha"
+titulo = "Campeonato principal"
+opcoes = [
+  {valor = "bra.1", titulo = "Brasileirão Série A"},
+  {valor = "bra.2", titulo = "Brasileirão Série B"},
+  {valor = "bra.copa_do_brazil", titulo = "Copa do Brasil"},
+  {valor = "conmebol.libertadores", titulo = "Libertadores"},
+  {valor = "conmebol.sudamericana", titulo = "Sul-Americana"},
+  {valor = "uefa.champions", titulo = "Champions League"},
+  {valor = "eng.1", titulo = "Premier League (Inglaterra)"},
+  {valor = "esp.1", titulo = "La Liga (Espanha)"},
+  {valor = "ita.1", titulo = "Serie A (Itália)"},
+]
+padrao = "bra.1"
+
+[[configuracoes]]
+chave = "avisar_gols"
+tipo = "liga_desliga"
+titulo = "Avisar gol e fim de jogo do seu time"
+ajuda = "Só olha o placar perto da hora do jogo. De noite (22h às 7h) só mostra na ilha, sem falar."
+padrao = false

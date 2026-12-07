@@ -1,0 +1,53 @@
+nome = "zoom_meet"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Reuniões: entra no Google Meet, Zoom ou Teams pelo link, código ou pela agenda, e cria reunião nova do Meet. Com o Zoom conectado (servidor MCP oficial), também acha reuniões, gravações e resumos do Zoom."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["profissional", "estudante"]
+exemplos = ["entra na reunião abc-defg-hij",
+            "entra na minha reunião agora",
+            "cria uma reunião do Meet",
+            "qual foi o resumo da reunião de ontem no Zoom?",
+            "quais reuniões do Zoom eu tenho amanhã?"]
+
+[[configuracoes]]
+chave = "zoom"
+tipo = "liga_desliga"
+titulo = "Conectar o Zoom (resumos e gravações)"
+ajuda = "Entrar em reunião funciona sem isso. Para resumos e gravações do Zoom, ligue e siga os passos do campo de baixo."
+padrao = false
+
+[[configuracoes]]
+chave = "zoom_cliente"
+tipo = "texto"
+titulo = "Client ID do seu app do Zoom"
+ajuda = "O Zoom exige um app seu (grátis): 1) marketplace.zoom.us → Develop → Build App → General App (uso só seu). 2) Redirect URL for OAuth: http://127.0.0.1 (e adicione na allow list). 3) Scopes: os de reuniões, gravações e resumos (meeting:read, cloud_recording:read, meeting_summary:read). 4) Cole aqui o Client ID e, embaixo, o Client Secret. Depois diga \"entra na minha conta do Zoom\". A conta precisa ter permissão de desenvolvedor (em conta de empresa, o administrador libera)."
+maximo = 100
+padrao = ""
+
+[[configuracoes]]
+chave = "zoom_segredo"
+tipo = "login"
+titulo = "Client Secret do app do Zoom"
+servico = "zoom_app"
+token = true
+
+[[configuracoes]]
+chave = "zoom_endereco"
+tipo = "texto"
+titulo = "Endereço do servidor MCP do Zoom"
+ajuda = "Deixe o padrão, a não ser que o Zoom indique outro para a sua região."
+maximo = 200
+padrao = "https://zoom.us/mcp/meeting/streamable"
+
+# O servidor do Zoom é opcional: sem ele ligado, o plugin funciona só com o principal.py.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "true", "--opcional",
+        "--tempo", "40",
+        "--servidor", "{zoom_endereco}", "--id", "zoom", "--nome", "Zoom", "--se", "{zoom}",
+        "--cliente-id", "{zoom_cliente}"]
+env = { ATLAS_PONTE_SEGREDO_ZOOM = "{token:zoom_app}" }
+prefixo = "zoom"
+tempo_maximo = 170

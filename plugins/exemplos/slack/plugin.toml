@@ -1,0 +1,44 @@
+nome = "slack"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Slack pelo servidor MCP oficial: lê e procura mensagens e canais, resume o que aconteceu hoje, mostra conversas e manda mensagens (sempre pergunta antes de enviar)."
+permissoes = ["internet"]
+para = ["profissional", "desenvolvedor"]
+exemplos = ["resume o que rolou hoje no Slack",
+            "tem mensagem nova pra mim no Slack?",
+            "procura no Slack a conversa sobre o lançamento",
+            "manda no canal geral do Slack que eu chego às 10",
+            "entra na minha conta do Slack"]
+
+[[configuracoes]]
+chave = "cliente_id"
+tipo = "texto"
+titulo = "Client ID do seu app do Slack"
+dica = "1234567890.1234567890"
+ajuda = "O Slack só deixa conectar apps aprovados ou apps internos do seu espaço, então você cria um app interno (grátis): 1) api.slack.com/apps → Create New App → From scratch, escolha o seu espaço. 2) OAuth & Permissions → Redirect URLs: adicione http://127.0.0.1 . 3) Em User Token Scopes adicione: search:read, channels:history, groups:history, im:history, mpim:history, channels:read, users:read e chat:write (só se quiser mandar mensagens). 4) Ative o app para o servidor MCP do Slack (em \"Agents & AI Apps\"/MCP, se aparecer) — o administrador do espaço pode precisar aprovar. 5) Basic Information: copie o Client ID para cá e o Client Secret embaixo. Depois diga \"entra na minha conta do Slack\"."
+maximo = 100
+padrao = ""
+
+[[configuracoes]]
+chave = "segredo_app"
+tipo = "login"
+titulo = "Client Secret do app do Slack"
+servico = "slack_app"
+token = true
+ajuda = "Em Basic Information → App Credentials → Client Secret. Fica só neste PC."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não manda nada)"
+ajuda = "Ligado: o Atlas só lê e resume (nunca manda mensagem)."
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "40",
+        "--servidor", "https://mcp.slack.com/mcp", "--id", "slack", "--nome", "Slack",
+        "--cliente-id", "{cliente_id}"]
+env = { ATLAS_PONTE_SEGREDO_SLACK = "{token:slack_app}" }
+prefixo = "slack"
+tempo_maximo = 170

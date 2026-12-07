@@ -1,0 +1,36 @@
+nome = "dinheiro"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Seu dinheiro por voz: anota gastos, mostra quanto foi no mês por categoria e o quanto sobra do limite, lembra pagamentos (boleto, fatura do cartão, parcelas) antes de vencer e mostra cotações (dólar, euro, bitcoin). Só anota e mostra: nunca paga, compra ou mexe em banco."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "adulto"]
+exemplos = [
+  "gastei 35 reais no lanche",
+  "quanto eu gastei esse mês?",
+  "a fatura do cartão de 420 reais vence dia 15",
+  "quais pagamentos estão para vencer?",
+  "quanto está o dólar hoje?",
+]
+
+[[configuracoes]]
+chave = "limite_mes"
+tipo = "numero"
+titulo = "Limite de gastos por mês (R$)"
+ajuda = "0 = sem limite. Com limite, o Atlas avisa quando passar de 80% e de 100%."
+minimo = 0
+maximo = 1000000
+passo = 50
+padrao = 0
+
+[[configuracoes]]
+chave = "avisar_vencimento"
+tipo = "liga_desliga"
+titulo = "Avisar um dia antes de vencer"
+padrao = true
+
+[[configuracoes]]
+chave = "hora_aviso"
+tipo = "hora"
+titulo = "Hora do aviso de vencimento"
+padrao = "09:00"

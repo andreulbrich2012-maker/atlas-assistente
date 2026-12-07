@@ -1,0 +1,32 @@
+nome = "noticias"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "As notícias do dia em cartões e em tela cheia, lidas pelo Atlas: tecnologia e os seus assuntos, mais o que for sério na sua cidade. \"Fala mais dessa\", \"de todas\", \"só essa\" e \"pode fechar\"."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "tem notícia?",
+  "me fala mais da segunda",
+  "fala de todas",
+  "só essa",
+  "pode fechar as notícias",
+]
+
+[[configuracoes]]
+chave = "cidade"
+tipo = "texto"
+titulo = "Cidade das notícias locais"
+ajuda = "Vazio = a cidade que o Atlas já usa."
+dica = "Ex.: São Paulo"
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "assuntos"
+tipo = "texto"
+titulo = "Seus assuntos (separados por vírgula)"
+ajuda = "Buscas extras além de tecnologia. Vazio = os assuntos que o Atlas já usa."
+dica = "Ex.: Fórmula 1, astronomia, futebol"
+maximo = 200
+padrao = ""

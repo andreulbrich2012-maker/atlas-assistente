@@ -1,0 +1,41 @@
+nome = "musica_ia"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Cria músicas instrumentais e jingles curtos. Grátis no próprio PC (compositor simples, sem internet) ou com IA de verdade, até cantada, pela sua chave da ElevenLabs."
+permissoes = ["internet", "arquivos"]
+entrada = "principal:plugin"
+para = ["todos", "criador", "estudante"]
+exemplos = ["cria uma música calma para eu estudar", "faz um jingle alegre para a minha loja",
+            "inventa uma trilha épica de 30 segundos", "cria uma música misteriosa para o meu vídeo",
+            "toca a última música que você criou"]
+
+[[configuracoes]]
+chave = "servico"
+tipo = "escolha"
+titulo = "Quem compõe"
+ajuda = "No PC é grátis e funciona sem internet, mas é simples e sem voz. A ElevenLabs cria música de verdade (e cantada) com a sua chave: você paga a ElevenLabs."
+opcoes = [{valor = "local", titulo = "No meu PC (grátis)"},
+          {valor = "elevenlabs", titulo = "ElevenLabs Music (sua chave)"}]
+padrao = "local"
+
+[[configuracoes]]
+chave = "chave_elevenlabs"
+tipo = "login"
+titulo = "Chave da ElevenLabs"
+ajuda = "Só se escolher a ElevenLabs. Fica guardada só no seu PC."
+servico = "elevenlabs"
+token = true
+
+[[configuracoes]]
+chave = "tocar"
+tipo = "liga_desliga"
+titulo = "Tocar a música quando ficar pronta"
+padrao = true
+
+[[configuracoes]]
+chave = "pasta"
+tipo = "texto"
+titulo = "Pasta onde salvar"
+ajuda = "Vazio = Músicas/Atlas."
+maximo = 200
+padrao = ""

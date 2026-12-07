@@ -1,0 +1,22 @@
+nome = "jogos_voz"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Joguinhos só com a voz, sem tela: forca, adivinhar o número, charadas (o que é, o que é?), perguntas de conhecimentos gerais, par ou ímpar, cara ou coroa, sorteio e dados (inclusive d20)."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "familia", "estudante"]
+exemplos = [
+  "vamos jogar forca",
+  "me faz uma charada",
+  "pensa num número de um a cem",
+  "par ou ímpar? eu sou par, cinco",
+  "rola um dado de 20",
+]
+
+[[configuracoes]]
+chave = "nivel"
+tipo = "escolha"
+titulo = "Nível dos jogos"
+ajuda = "Vale quando você não diz o nível na hora (forca, adivinhar o número e perguntas)."
+opcoes = [{valor = "facil", titulo = "Fácil"}, {valor = "medio", titulo = "Médio"}, {valor = "dificil", titulo = "Difícil"}]
+padrao = "medio"

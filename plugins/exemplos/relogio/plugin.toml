@@ -1,0 +1,19 @@
+nome = "relogio"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Relógio Wear OS com o app do Atlas: falar com o Atlas pelo pulso, ver o próximo alarme e rodar as rotinas num toque. Manda recados para o relógio e escolhe se os avisos do Atlas vibram no pulso. O pareamento é o mesmo do celular (QR)."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "manda para o meu relógio: comprar pão",
+  "faz o relógio vibrar",
+  "o relógio está conectado?",
+]
+
+[[configuracoes]]
+chave = "avisos_no_relogio"
+tipo = "liga_desliga"
+titulo = "Avisos do Atlas vibram no relógio"
+ajuda = "Alarmes, lembretes e avisos chegam no pulso também. Desligado = só no celular."
+padrao = true

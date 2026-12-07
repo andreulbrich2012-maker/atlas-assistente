@@ -1,0 +1,14 @@
+nome = "xadrez"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Jogar xadrez contra o Atlas por voz ou com o mouse, em cinco níveis, com dica, desfazer lance e comentário dos lances interessantes."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "estudante"]
+exemplos = [
+  "vamos jogar xadrez",
+  "cavalo f3",
+  "me dá uma dica",
+  "volta esse lance",
+  "muda para o nível difícil",
+]

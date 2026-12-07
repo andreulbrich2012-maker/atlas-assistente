@@ -1,0 +1,49 @@
+nome = "games"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Videogame no PC: promoções da Steam, preço de um jogo, quais amigos da Steam estão online e jogando o quê, se um servidor de Minecraft está ligado (e quantos jogadores tem) e a versão nova do Minecraft."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "tem promoção boa na Steam?",
+  "quanto está o Terraria?",
+  "o servidor de Minecraft está ligado?",
+  "qual a versão nova do Minecraft?",
+  "quem está online na Steam?",
+]
+
+[[configuracoes]]
+chave = "servidor_minecraft"
+tipo = "texto"
+titulo = "Servidor de Minecraft"
+ajuda = "O endereço do servidor que você joga (com a porta, se tiver). Vazio = pergunta na hora."
+dica = "Ex.: meuservidor.com ou 10.0.0.10:25565"
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "preco_maximo"
+tipo = "numero"
+titulo = "Promoções até (R$)"
+ajuda = "Só conta promoção com preço até este valor. 0 = qualquer preço."
+minimo = 0
+maximo = 1000
+passo = 10
+padrao = 0
+
+[[configuracoes]]
+chave = "steam_id"
+tipo = "texto"
+titulo = "Seu SteamID (para ver os amigos online)"
+ajuda = "O número de 17 dígitos do seu perfil da Steam. Ache em steamid.io colando o link do perfil."
+maximo = 20
+padrao = ""
+
+[[configuracoes]]
+chave = "steam"
+tipo = "login"
+titulo = "Chave da Web API da Steam"
+ajuda = "Só para ver os amigos online. Grátis em steamcommunity.com/dev/apikey. Fica só no seu PC."
+servico = "steam"
+token = true

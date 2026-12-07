@@ -1,0 +1,245 @@
+{
+"data": {
+"popularTitles": {
+"edges": [
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Moana",
+"originalTitle": "Moana"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-46bee9e1-869a-4a04-a145-de2c28552866",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-46bee9e1-869a-4a04-a145-de2c28552866",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-46bee9e1-869a-4a04-a145-de2c28552866",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Moana 2",
+"originalTitle": "Moana 2"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-a21ee2fc-421e-4839-bfcc-0bf2ba815875",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-a21ee2fc-421e-4839-bfcc-0bf2ba815875",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-a21ee2fc-421e-4839-bfcc-0bf2ba815875",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Moana: Um Mar de Aventuras",
+"originalTitle": "Moana"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-e8896bfa-1052-41f7-ae2e-00255d77cf05",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-e8896bfa-1052-41f7-ae2e-00255d77cf05",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-e8896bfa-1052-41f7-ae2e-00255d77cf05",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "Zootopia 2",
+"originalTitle": "Zootopia 2"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "A Queda 2: No Limite",
+"originalTitle": "Fall 2: Deadpoint"
+},
+"offers": [
+{
+"monetizationType": "BUY",
+"presentationType": "SD",
+"standardWebURL": "https://tv.apple.com/br/movie/a-queda-2-no-limite/umc.cmc.218rhcn6hj1y3mgq63xug9i83?at=1000l3V2&ct=app_tv&itscg=30200&itsct=justwatch_tv&playableId=tvs.sbd.9001%3A6831418846",
+"package": {
+"technicalName": "itunes",
+"clearName": "Apple TV Store"
+}
+},
+{
+"monetizationType": "RENT",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.006f69d0-d897-42d6-b2e9-abef55c54e8d",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+},
+{
+"monetizationType": "BUY",
+"presentationType": "HD",
+"standardWebURL": "https://tv.apple.com/br/movie/a-queda-2-no-limite/umc.cmc.218rhcn6hj1y3mgq63xug9i83?at=1000l3V2&ct=app_tv&itscg=30200&itsct=justwatch_tv&playableId=tvs.sbd.9001%3A6831418846",
+"package": {
+"technicalName": "itunes",
+"clearName": "Apple TV Store"
+}
+},
+{
+"monetizationType": "BUY",
+"presentationType": "HD",
+"standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.006f69d0-d897-42d6-b2e9-abef55c54e8d",
+"package": {
+"technicalName": "amazon",
+"clearName": "Amazon Video"
+}
+}
+]
+}
+},
+{
+"node": {
+"objectType": "MOVIE",
+"content": {
+"title": "O Diabo Veste Prada 2",
+"originalTitle": "The Devil Wears Prada 2"
+},
+"offers": [
+{
+"monetizationType": "FLATRATE",
+"presentationType": "SD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "HD",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+},
+{
+"monetizationType": "FLATRATE",
+"presentationType": "_4K",
+"standardWebURL": "https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b",
+"package": {
+"technicalName": "disneyplus",
+"clearName": "Disney Plus"
+}
+}
+]
+}
+}
+]
+}
+}
+}

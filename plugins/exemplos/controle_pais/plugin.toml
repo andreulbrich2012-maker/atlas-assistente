@@ -1,0 +1,74 @@
+nome = "controle_pais"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Controle dos pais: limite de tempo de tela por dia, horário permitido, aviso antes de acabar (e bloqueio da tela, se os pais quiserem), lista de sites proibidos e relatório para os pais. As mudanças pedem o PIN dos pais."
+permissoes = ["controlar_pc"]
+entrada = "principal:plugin"
+para = ["pais", "familia"]
+exemplos = [
+  "quanto tempo de tela eu ainda tenho hoje?",
+  "mostra o relatório de tempo de tela da semana",
+  "libera mais meia hora, o PIN é 4321",
+  "bloqueia o site tiktok.com",
+  "destrava o controle dos pais",
+]
+
+[[configuracoes]]
+chave = "limite_semana"
+tipo = "numero"
+titulo = "Tempo de tela de segunda a sexta (minutos)"
+ajuda = "Quanto tempo o computador pode ser usado por dia. 0 = sem limite."
+minimo = 0
+maximo = 1440
+passo = 15
+padrao = 120
+
+[[configuracoes]]
+chave = "limite_fim_semana"
+tipo = "numero"
+titulo = "Tempo de tela no sábado e domingo (minutos)"
+ajuda = "0 = sem limite."
+minimo = 0
+maximo = 1440
+passo = 15
+padrao = 180
+
+[[configuracoes]]
+chave = "inicio"
+tipo = "hora"
+titulo = "Pode usar a partir de"
+padrao = "07:00"
+
+[[configuracoes]]
+chave = "fim"
+tipo = "hora"
+titulo = "Pode usar até"
+padrao = "21:30"
+
+[[configuracoes]]
+chave = "aviso_antes"
+tipo = "numero"
+titulo = "Avisar quantos minutos antes de acabar"
+minimo = 1
+maximo = 60
+padrao = 10
+
+[[configuracoes]]
+chave = "ao_acabar"
+tipo = "escolha"
+titulo = "Quando o tempo acabar"
+ajuda = "Bloquear a tela usa a permissão de controlar o computador. A tela volta a travar a cada minuto enquanto o tempo estiver esgotado."
+opcoes = [
+  {valor = "avisar", titulo = "Só avisar"},
+  {valor = "bloquear", titulo = "Avisar e bloquear a tela"},
+]
+padrao = "avisar"
+
+[[configuracoes]]
+chave = "sites_bloqueados"
+tipo = "texto"
+titulo = "Sites proibidos"
+ajuda = "Separados por vírgula. Para bloquear de verdade precisa de um adulto com senha de administrador: peça \"como bloquear os sites\" ao Atlas."
+dica = "Ex.: tiktok.com, roblox.com"
+maximo = 500
+padrao = ""

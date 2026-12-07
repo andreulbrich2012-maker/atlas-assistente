@@ -1,0 +1,35 @@
+nome = "obsidian"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Notas do Obsidian no seu PC: procura e lê notas, mostra as recentes, cria nota nova, acrescenta numa nota e anota na nota do dia (\"anota no Obsidian que...\"). Funciona sem internet e nunca apaga nada."
+permissoes = ["arquivos"]
+para = ["estudante", "desenvolvedor", "escritor"]
+exemplos = ["anota no Obsidian que preciso estudar frações",
+            "procura no Obsidian minhas notas sobre o Atlas",
+            "lê a nota Ideias do Obsidian",
+            "quais notas eu mexi por último no Obsidian?",
+            "cria uma nota no Obsidian chamada Lista de filmes"]
+
+[[configuracoes]]
+chave = "cofre"
+tipo = "texto"
+titulo = "Pasta do cofre do Obsidian"
+dica = "Ex.: /home/voce/Documentos/MeuCofre"
+ajuda = "No Obsidian: menu do cofre (canto de baixo, à esquerda) → Gerenciar cofres → o caminho aparece embaixo do nome. Cole aqui a pasta inteira. O Atlas lê os arquivos .md direto, com o Obsidian aberto ou fechado."
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não escreve nada)"
+ajuda = "Ligado: o Atlas só procura e lê as notas, nunca cria nem acrescenta."
+padrao = false
+
+# Servidor MCP local (servidor.py, nesta pasta): não existe servidor MCP oficial do Obsidian,
+# então o Atlas traz o seu, sem internet e sem instalar nada.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/servidor.py", "--cofre", "{cofre}", "--so-ler", "{so_ler}"]
+prefixo = "obsidian"
+tempo_maximo = 20

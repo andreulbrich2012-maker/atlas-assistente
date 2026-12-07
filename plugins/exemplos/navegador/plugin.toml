@@ -1,0 +1,39 @@
+nome = "navegador"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "O Chrome só do Atlas, que ele mesmo mexe: abre sites, lê a página, clica, preenche, coloca filme ou vídeo no PC e manda mensagem no WhatsApp Web. Manda direto a mensagem que você pedir (dá para ligar \"perguntar antes\" aqui), pergunta antes de comprar ou apagar e nunca digita senha."
+permissoes = ["internet", "controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos", "estudante"]
+exemplos = [
+  "abre o site da escola no navegador",
+  "lê o que tem nessa página",
+  "clica no segundo link",
+  "coloca Interestelar no computador",
+  "manda no WhatsApp para a mãe que já estou indo",
+]
+
+[[configuracoes]]
+chave = "desligar_apos_min"
+tipo = "numero"
+titulo = "Fechar o controle do Chrome depois de parado (minutos)"
+ajuda = "O Chrome do Atlas é pesado: depois desse tempo sem uso, o Atlas solta o controle dele para o PC ficar leve. Abre de novo sozinho quando precisar."
+minimo = 1
+maximo = 60
+passo = 1
+padrao = 5
+
+[[configuracoes]]
+chave = "perfil_netflix"
+tipo = "texto"
+titulo = "Perfil da Netflix"
+ajuda = "O nome do seu perfil na tela \"Quem está assistindo?\". Vazio = o primeiro."
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "perguntar_antes_de_enviar"
+tipo = "liga_desliga"
+titulo = "Perguntar antes de enviar mensagem"
+ajuda = "Desligado: quando você pede para mandar, o Atlas manda direto. Ligado: ele lê para quem vai e o texto e pergunta \"posso?\" antes."
+padrao = false

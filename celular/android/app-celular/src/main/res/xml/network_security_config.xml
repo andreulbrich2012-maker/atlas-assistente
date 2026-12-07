@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Por que HTTP em texto claro é liberado:
+  o servidor do Atlas roda no PC da casa e só fala HTTP simples, porta 8765. Ele é alcançado
+  pelo IP da rede local (faixa privada, muda com o roteador) ou pelo IP do Tailscale (100.64.0.0/10,
+  que já é um túnel criptografado WireGuard). O Android não aceita faixas de IP aqui, só nomes
+  exatos, e os endereços vêm do QR do pareamento, então não dá para listar de antemão.
+  O app só conversa com os endereços que vieram do QR/pareamento (ver Guardado.kt); nenhum outro
+  host é usado.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

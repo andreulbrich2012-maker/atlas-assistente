@@ -1,0 +1,12 @@
+# nada de build, cache ou APK no git
+build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+.idea/
+*.iml
+captures/

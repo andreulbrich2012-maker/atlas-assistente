@@ -1,0 +1,63 @@
+nome = "corretor"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para corretores de imóveis: cadastro de imóveis com busca por bairro, preço e quartos, agenda de visitas que avisa conflito de horário e simulação de financiamento SAC e PRICE. Tudo fica no PC. A simulação é só estimativa: quem decide taxa e aprovação é o banco."
+permissoes = []
+entrada = "principal:plugin"
+para = ["corretor de imóveis"]
+exemplos = [
+  "cadastra o apartamento AP12 no Batel, três quartos, noventa metros, seiscentos e cinquenta mil, venda",
+  "tem casa até quinhentos mil com pelo menos dois quartos no Portão?",
+  "marca visita no AP12 com a Carla amanhã às três da tarde",
+  "quais visitas eu tenho esta semana?",
+  "simula financiamento de seiscentos mil com cento e vinte de entrada em trinta anos",
+]
+
+[[configuracoes]]
+chave = "juros_ano"
+tipo = "numero"
+titulo = "Juros ao ano da simulação (%)"
+ajuda = "Taxa efetiva anual usada quando você não fala a taxa. Confira a taxa atual do banco do cliente."
+minimo = 0
+maximo = 40
+passo = 0.1
+padrao = 11.5
+
+[[configuracoes]]
+chave = "prazo_anos"
+tipo = "numero"
+titulo = "Prazo padrão (anos)"
+minimo = 1
+maximo = 35
+padrao = 30
+
+[[configuracoes]]
+chave = "comprometimento"
+tipo = "numero"
+titulo = "Parte da renda para a parcela (%)"
+ajuda = "Usado para estimar a renda mínima. Muitos bancos usam perto de 30%, mas confira."
+minimo = 10
+maximo = 50
+padrao = 30
+
+[[configuracoes]]
+chave = "duracao_visita"
+tipo = "numero"
+titulo = "Duração de uma visita (minutos)"
+ajuda = "Conta o deslocamento. Serve para avisar quando duas visitas se batem."
+minimo = 15
+maximo = 240
+passo = 15
+padrao = 60
+
+[[configuracoes]]
+chave = "abre"
+tipo = "hora"
+titulo = "Primeira visita do dia"
+padrao = "08:00"
+
+[[configuracoes]]
+chave = "fecha"
+tipo = "hora"
+titulo = "Última visita termina até"
+padrao = "19:00"

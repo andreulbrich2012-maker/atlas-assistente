@@ -1,0 +1,45 @@
+nome = "widgets_ilha"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Deixa a ilha útil quando o Atlas está quieto: relógio, data, temperatura e contagem regressiva (\"faltam 12 dias para as férias\"). A música que está tocando continua aparecendo sozinha."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "estudante"]
+exemplos = ["mostra o relógio na ilha", "coloca uma contagem regressiva para as férias dia 20 de dezembro",
+            "quantos dias faltam para o meu aniversário?", "tira a temperatura da ilha",
+            "para a contagem regressiva"]
+
+[[configuracoes]]
+chave = "relogio"
+tipo = "liga_desliga"
+titulo = "Relógio"
+padrao = true
+
+[[configuracoes]]
+chave = "data"
+tipo = "liga_desliga"
+titulo = "Data (ex.: sáb, 6 dez)"
+padrao = false
+
+[[configuracoes]]
+chave = "clima"
+tipo = "liga_desliga"
+titulo = "Temperatura agora"
+ajuda = "Olha a cada 30 minutos (Open-Meteo, grátis). Sem internet, some sozinha."
+padrao = true
+
+[[configuracoes]]
+chave = "cidade"
+tipo = "texto"
+titulo = "Cidade da temperatura"
+ajuda = "Vazio = a cidade do seu perfil."
+dica = "Ex.: São Paulo, SP"
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "contagem"
+tipo = "liga_desliga"
+titulo = "Contagem regressiva"
+ajuda = "Peça por voz: \"contagem regressiva para as férias dia 20 de dezembro\"."
+padrao = true

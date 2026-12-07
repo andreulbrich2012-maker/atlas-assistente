@@ -1,0 +1,14 @@
+nome = "contas_numeros"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Calculadora por voz: contas, porcentagem (desconto, aumento, quanto por cento), conversão de unidades (km, milhas, kg, litros, graus...), moedas com a cotação do dia e dividir a conta entre amigos com os 10% do garçom."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "quanto é 347 vezes 28?",
+  "quanto fica 250 reais com 15% de desconto?",
+  "quantos quilômetros são 26 milhas?",
+  "quanto é 50 dólares em reais?",
+  "divide 186 reais por 4 com os 10%",
+]

@@ -1,0 +1,29 @@
+nome = "tradutor"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Tradutor: traduz uma frase ou um texto para inglês, espanhol e outros idiomas (mostra na ilha para você ler), traduz o texto da janela que está na tela e tem o modo intérprete, em que tudo o que você fala vira tradução."
+permissoes = ["internet", "tela"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "como se diz \"onde fica o banheiro\" em inglês?",
+  "traduz isso para o espanhol: bom dia, tudo bem?",
+  "traduz o que está na tela",
+  "modo intérprete em inglês",
+  "desliga o modo intérprete",
+]
+
+[[configuracoes]]
+chave = "idioma"
+tipo = "escolha"
+titulo = "Idioma que você mais traduz"
+ajuda = "Usado quando você não diz para qual idioma."
+opcoes = [
+  {valor = "en", titulo = "Inglês"},
+  {valor = "es", titulo = "Espanhol"},
+  {valor = "fr", titulo = "Francês"},
+  {valor = "it", titulo = "Italiano"},
+  {valor = "de", titulo = "Alemão"},
+  {valor = "ja", titulo = "Japonês"},
+]
+padrao = "en"

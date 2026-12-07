@@ -1,0 +1,24 @@
+nome = "escritorio"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para escritório e reuniões: anota durante a reunião, salva a ata com resumo e tarefas (quem faz e até quando), lista as tarefas pendentes de cada pessoa e acha um horário bom para todos, mesmo com gente em outros fusos. Tudo fica no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["escritório"]
+exemplos = [
+  "anota aí: a Ana vai mandar o orçamento até sexta",
+  "a reunião acabou, faz a ata",
+  "quais tarefas estão pendentes com o Bruno?",
+  "a Ana terminou o orçamento",
+  "acha um horário de uma hora para mim, o John em Nova York e a Sofia em Lisboa",
+]
+
+[[configuracoes]]
+chave = "cidade_fuso"
+tipo = "texto"
+titulo = "Sua cidade ou fuso"
+ajuda = "Para mostrar os horários no seu fuso. Ex.: Manaus, Lisboa ou America/Sao_Paulo. Vazio usa a cidade do seu perfil (ou Brasília)."
+dica = "Curitiba"
+maximo = 60
+padrao = ""
+

@@ -1,0 +1,56 @@
+nome = "streamer"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para streamers: controla o OBS pelo WebSocket (status, trocar cena, mutar o microfone ou outra fonte, gravar, começar e parar a live) e lê o chat da Twitch sem precisar de login, com alerta opcional quando alguém fala uma palavra escolhida."
+permissoes = ["internet", "controlar_pc"]
+entrada = "principal:plugin"
+para = ["streamer"]
+exemplos = [
+  "estou ao vivo?",
+  "troca para a cena do jogo",
+  "muta o microfone",
+  "começa a gravar",
+  "o que o pessoal falou no chat?",
+]
+
+[[configuracoes]]
+chave = "endereco"
+tipo = "texto"
+titulo = "Endereço do OBS"
+ajuda = "localhost se o OBS está neste PC. No OBS: Ferramentas, Configurações do servidor WebSocket, marque Ativar."
+dica = "localhost"
+maximo = 100
+padrao = "localhost"
+
+[[configuracoes]]
+chave = "porta"
+tipo = "numero"
+titulo = "Porta do WebSocket do OBS"
+minimo = 1
+maximo = 65535
+padrao = 4455
+
+[[configuracoes]]
+chave = "senha_obs"
+tipo = "login"
+titulo = "Senha do WebSocket do OBS"
+ajuda = "A senha que aparece em Ferramentas, Configurações do servidor WebSocket, Mostrar informações de conexão. Fica só neste PC."
+servico = "obs"
+token = true
+
+[[configuracoes]]
+chave = "canal_twitch"
+tipo = "texto"
+titulo = "Canal da Twitch para ler o chat"
+ajuda = "Só o nome do canal (o que vem depois de twitch.tv/). A leitura é anônima: não precisa de login."
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "palavras_alerta"
+tipo = "texto"
+titulo = "Palavras que geram alerta"
+ajuda = "Quando alguém falar uma delas no chat, aparece na ilha. Separe por vírgula. Vazio = sem alerta."
+dica = "atlas, pergunta, ajuda"
+maximo = 300
+padrao = ""

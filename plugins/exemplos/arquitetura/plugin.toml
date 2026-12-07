@@ -1,0 +1,58 @@
+nome = "arquitetura"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para arquitetos e engenheiros: áreas de piso e parede, conversão de unidades (m², hectare, alqueire, MPa, kgf), estimativa de piso, tinta, blocos e concreto, e cronograma de obra em dias úteis. Estimativas não substituem o projeto nem o responsável técnico."
+permissoes = []
+entrada = "principal:plugin"
+para = ["arquiteto", "engenheiro"]
+exemplos = [
+  "qual a área de uma sala de 3,5 por 4,2?",
+  "quantas latas de tinta para 80 metros quadrados?",
+  "quanto cimento para 2 metros cúbicos de concreto?",
+  "converte 3 alqueires paulistas em hectares",
+  "a alvenaria da obra do Centro começa depois da fundação e leva 15 dias",
+]
+
+[[configuracoes]]
+chave = "perda"
+tipo = "numero"
+titulo = "Perda de material (%)"
+ajuda = "Quanto somar às estimativas de piso, blocos e concreto por quebra e recorte."
+minimo = 0
+maximo = 30
+passo = 1
+padrao = 10
+
+[[configuracoes]]
+chave = "rendimento_tinta"
+tipo = "numero"
+titulo = "Rendimento da tinta (m² por litro, por demão)"
+ajuda = "Veja na lata da tinta que você usa."
+minimo = 4
+maximo = 20
+passo = 1
+padrao = 10
+
+[[configuracoes]]
+chave = "pe_direito"
+tipo = "numero"
+titulo = "Pé-direito padrão (m)"
+minimo = 2
+maximo = 6
+passo = 0.1
+padrao = 2.7
+
+[[configuracoes]]
+chave = "trabalha_sabado"
+tipo = "liga_desliga"
+titulo = "Obra trabalha no sábado"
+ajuda = "Conta o sábado como dia de obra no cronograma."
+padrao = false
+
+[[configuracoes]]
+chave = "feriados_locais"
+tipo = "texto"
+titulo = "Feriados locais"
+ajuda = "Dias sem obra além dos feriados nacionais, separados por vírgula. Ex.: 29/03, 08/09."
+maximo = 300
+padrao = ""

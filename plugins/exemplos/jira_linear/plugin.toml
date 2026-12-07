@@ -1,0 +1,65 @@
+nome = "jira_linear"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Tarefas de trabalho no Jira (Atlassian) e no Linear pelos servidores MCP oficiais: minhas tarefas, sprint atual, procurar, criar e comentar tarefas, mudar status. Apagar sempre pergunta antes."
+permissoes = ["internet"]
+para = ["desenvolvedor", "profissional"]
+exemplos = ["quais são minhas tarefas no Jira?",
+            "o que falta na sprint atual?",
+            "cria uma tarefa no Linear para corrigir o login",
+            "muda a tarefa ABC-12 para feito",
+            "entra na minha conta do Linear"]
+
+[[configuracoes]]
+chave = "jira"
+tipo = "liga_desliga"
+titulo = "Jira (Atlassian)"
+padrao = true
+
+[[configuracoes]]
+chave = "jira_email"
+tipo = "texto"
+titulo = "E-mail da conta Atlassian (só para token)"
+dica = "voce@empresa.com"
+ajuda = "Só precisa se for usar token. Sem token, diga \"entra na minha conta do Jira\" e o navegador abre."
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "token_jira"
+tipo = "login"
+titulo = "Token de API da Atlassian (opcional)"
+servico = "jira"
+token = true
+ajuda = "id.atlassian.com/manage-profile/security/api-tokens → Criar token. Só funciona se o administrador da empresa liberou token no servidor MCP da Atlassian; senão use o login pelo navegador."
+
+[[configuracoes]]
+chave = "linear"
+tipo = "liga_desliga"
+titulo = "Linear"
+padrao = false
+
+[[configuracoes]]
+chave = "token_linear"
+tipo = "login"
+titulo = "Chave de API do Linear (opcional)"
+servico = "linear"
+token = true
+ajuda = "Sem chave: diga \"entra na minha conta do Linear\". Com chave: Linear → Settings → Security & access → Personal API keys → New key."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "40",
+        "--servidor", "https://mcp.atlassian.com/v2/mcp", "--id", "jira", "--nome", "Jira",
+        "--se", "{jira}", "--basico", "{jira_email}", "--oauth",
+        "--servidor", "https://mcp.linear.app/mcp", "--id", "linear", "--nome", "Linear",
+        "--se", "{linear}", "--oauth"]
+env = { ATLAS_PONTE_TOKEN_JIRA = "{token:jira}", ATLAS_PONTE_TOKEN_LINEAR = "{token:linear}" }
+prefixo = "trabalho"
+tempo_maximo = 170

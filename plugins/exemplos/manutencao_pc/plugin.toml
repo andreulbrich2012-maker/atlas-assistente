@@ -1,0 +1,39 @@
+nome = "manutencao_pc"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Cuida do PC: quanto espaço sobra e o que ocupa mais, limpar lixeira, miniaturas e restos de programas (nunca os seus arquivos), ver se tem atualização e fazer cópia de segurança das suas pastas num pendrive ou HD. Limpar e copiar sempre perguntam antes. A temperatura e o uso do PC continuam no Atlas."
+permissoes = ["arquivos", "controlar_pc", "internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "quanto espaço tem no PC?",
+  "o que está ocupando mais espaço?",
+  "limpa o lixo do PC",
+  "tem atualização para instalar?",
+  "faz o backup das minhas coisas",
+]
+
+[[configuracoes]]
+chave = "destino_backup"
+tipo = "texto"
+titulo = "Onde guardar o backup (pasta do pendrive ou HD)"
+ajuda = "Ex.: /media/seu-usuario/PENDRIVE. O Atlas cria a pasta \"Backup do Atlas\" dentro."
+dica = "/media/seu-usuario/PENDRIVE"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "pastas_backup"
+tipo = "texto"
+titulo = "Pastas para copiar (separadas por vírgula)"
+ajuda = "Vazio: Documentos, Imagens, Vídeos, Música e Área de Trabalho."
+dica = "~/Documentos, ~/Projetos"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "avisar_disco_cheio"
+tipo = "liga_desliga"
+titulo = "Avisar quando o disco estiver quase cheio"
+ajuda = "Um aviso por dia quando sobrar menos de 10%."
+padrao = true

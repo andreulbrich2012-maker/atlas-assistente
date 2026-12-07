@@ -1,0 +1,33 @@
+nome = "tarefas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Lista de tarefas por voz: anotar, ver o que falta (com prazo), concluir e apagar. Fica no PC ou no Todoist, se você ligar a sua conta."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "põe na lista: estudar para a prova de história até sexta",
+  "o que eu tenho para fazer hoje?",
+  "terminei a lição de matemática",
+  "o que tem na lista da escola?",
+  "apaga a tarefa de arrumar o quarto",
+]
+
+[[configuracoes]]
+chave = "onde"
+tipo = "escolha"
+titulo = "Onde ficam as tarefas"
+ajuda = "No Atlas, tudo fica só neste PC. No Todoist, as tarefas aparecem também no celular."
+opcoes = [
+  {valor = "atlas", titulo = "No Atlas (neste PC)"},
+  {valor = "todoist", titulo = "Todoist"},
+]
+padrao = "atlas"
+
+[[configuracoes]]
+chave = "todoist"
+tipo = "login"
+titulo = "Token do Todoist"
+ajuda = "No Todoist: Configurações → Integrações → Desenvolvedor → copie o token da API."
+servico = "todoist"
+token = true

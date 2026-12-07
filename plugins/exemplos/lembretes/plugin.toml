@@ -1,0 +1,44 @@
+nome = "lembretes"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Alarmes, despertador com palmas, timers com nome e lembretes que repetem. Tudo fica no PC e continua valendo depois de reiniciar."
+permissoes = []
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = [
+  "me acorda amanhã às sete",
+  "timer de dez minutos para a pizza",
+  "me lembra de estudar às quatro toda segunda",
+  "mais cinco minutos",
+  "quais alarmes eu tenho?",
+]
+
+[[configuracoes]]
+chave = "som"
+tipo = "escolha"
+titulo = "Som do alarme"
+ajuda = "O som que toca no despertador, nos timers e nos lembretes."
+opcoes = [
+  {valor = "classico", titulo = "Clássico (bipes duplos)"},
+  {valor = "suave", titulo = "Suave (notas mais graves)"},
+  {valor = "insistente", titulo = "Insistente (bipes rápidos)"},
+]
+padrao = "classico"
+
+[[configuracoes]]
+chave = "soneca_min"
+tipo = "numero"
+titulo = "Soneca (minutos)"
+ajuda = "Quanto o alarme espera quando você pede \"mais um pouco\" sem dizer quanto."
+minimo = 1
+maximo = 60
+passo = 1
+padrao = 5
+
+[[configuracoes]]
+chave = "ate_ouvir"
+tipo = "liga_desliga"
+titulo = "Despertador toca até eu ouvir"
+ajuda = "Ligado: o despertador só para com 3 palmas (no máximo 20 minutos). Desligado: para sozinho depois de 1 minuto."
+padrao = true

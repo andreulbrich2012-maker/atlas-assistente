@@ -1,0 +1,26 @@
+nome = "plantas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Cuida das plantas da casa: quando regar, quanto sol cada uma gosta e quando adubar. Já conhece as plantas mais comuns (suculenta, samambaia, orquídea, manjericão...) e avisa de manhã quais precisam de água."
+permissoes = []
+entrada = "principal:plugin"
+para = ["familia", "jardinagem"]
+exemplos = [
+  "cadastra minha samambaia da sala",
+  "quais plantas eu preciso regar hoje?",
+  "reguei todas as plantas",
+  "quanto sol a suculenta gosta?",
+  "adubei a orquídea",
+]
+
+[[configuracoes]]
+chave = "hora_aviso"
+tipo = "hora"
+titulo = "Avisar as regas do dia às"
+padrao = "08:00"
+
+[[configuracoes]]
+chave = "avisar"
+tipo = "liga_desliga"
+titulo = "Avisar quando for dia de regar ou adubar"
+padrao = true

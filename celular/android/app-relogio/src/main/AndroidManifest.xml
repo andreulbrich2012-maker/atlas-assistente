@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <uses-library
+            android:name="com.google.android.wearable"
+            android:required="false" />
+
+        <!-- precisa do celular (é ele quem fala com o PC) -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="false" />
+
+        <!-- Dois toques no botão de baixo (Configurações → Recursos avançados → Personalizar teclas)
+             ou a complicação "Atlas" no mostrador abrem esta tela, que já começa a ouvir -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Protocolos (Cheguei, Sair, Dormir, Festa, Ultron). exported: o tile "Atlas" abre esta
+             tela já na confirmação do protocolo tocado. -->
+        <activity
+            android:name=".ProtocolosActivity"
+            android:exported="true"
+            android:label="Protocolos"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- tile "Atlas": desliza do mostrador e tem os 5 protocolos -->
+        <service
+            android:name=".TileAtlas"
+            android:exported="true"
+            android:icon="@drawable/ic_notificacao"
+            android:label="Atlas"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview" />
+        </service>
+
+        <!-- complicação "Atlas" para o mostrador padrão da Samsung: rostinho; tocar abre já ouvindo.
+             No SUPPORTED_TYPES o tipo MONOCHROMATIC_IMAGE se escreve "ICON". -->
+        <service
+            android:name=".ComplicacaoAtlas"
+            android:exported="true"
+            android:icon="@drawable/ic_notificacao"
+            android:label="Atlas"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SMALL_IMAGE,ICON,SHORT_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
+        </service>
+
+        <!-- respostas, erros e avisos que chegam do celular -->
+        <service
+            android:name=".ServicoRelogio"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/atlas" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

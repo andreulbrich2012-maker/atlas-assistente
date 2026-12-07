@@ -1,0 +1,48 @@
+nome = "idiomas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Idiomas: conversar em inglês ou espanhol no seu nível, com correção gentil dos erros, pronúncia escrita do jeito que se fala e um caderno de vocabulário que revisa cada palavra no dia certo (repetição espaçada)."
+permissoes = []
+entrada = "principal:plugin"
+para = ["estudante"]
+exemplos = [
+  "vamos praticar inglês",
+  "como se fala obrigado em espanhol?",
+  "me ensina cinco palavras novas em inglês",
+  "revisa meu vocabulário",
+  "chega de inglês",
+]
+
+[[configuracoes]]
+chave = "idioma"
+tipo = "escolha"
+titulo = "Idioma"
+ajuda = "O idioma que você está aprendendo (dá para pedir o outro por voz)."
+opcoes = [{valor = "ingles", titulo = "Inglês"}, {valor = "espanhol", titulo = "Espanhol"}]
+padrao = "ingles"
+
+[[configuracoes]]
+chave = "nivel"
+tipo = "escolha"
+titulo = "Seu nível"
+opcoes = [
+  {valor = "iniciante", titulo = "Iniciante (frases bem curtas, sempre com tradução)"},
+  {valor = "intermediario", titulo = "Intermediário (tradução só quando precisar)"},
+  {valor = "avancado", titulo = "Avançado (só no idioma)"},
+]
+padrao = "iniciante"
+
+[[configuracoes]]
+chave = "corrigir"
+tipo = "liga_desliga"
+titulo = "Corrigir meus erros na conversa"
+ajuda = "Ligado: quando você errar, o Atlas mostra o jeito certo antes de continuar."
+padrao = true
+
+[[configuracoes]]
+chave = "por_vez"
+tipo = "numero"
+titulo = "Palavras novas por vez"
+minimo = 1
+maximo = 15
+padrao = 5

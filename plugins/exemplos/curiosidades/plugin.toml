@@ -1,0 +1,27 @@
+nome = "curiosidades"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Curiosidades (animais, espaço, corpo humano, Brasil, ciência e história), o que aconteceu neste dia na história e piadas boas para quando pedirem. Não repete até acabar a lista."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "familia", "estudante"]
+exemplos = [
+  "me conta uma curiosidade",
+  "uma curiosidade sobre o espaço",
+  "o que aconteceu hoje na história?",
+  "conta uma piada",
+]
+
+[[configuracoes]]
+chave = "fato_ao_acordar"
+tipo = "liga_desliga"
+titulo = "Curiosidade do dia na ilha"
+ajuda = "Quando você chama o Atlas pela primeira vez no dia, a ilha mostra uma curiosidade (sem falar)."
+padrao = false
+
+[[configuracoes]]
+chave = "neste_dia_internet"
+tipo = "liga_desliga"
+titulo = "Buscar \"neste dia na história\" na Wikipédia"
+ajuda = "Desligado = só as curiosidades guardadas no PC."
+padrao = true

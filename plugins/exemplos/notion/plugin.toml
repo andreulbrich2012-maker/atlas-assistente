@@ -1,0 +1,34 @@
+nome = "notion"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Notion pelo servidor MCP oficial: procura e lê páginas e bancos de dados, cria páginas e anota coisas (\"anota no Notion que...\"). Apagar e mover sempre perguntam antes."
+permissoes = ["internet"]
+para = ["todos", "estudante", "desenvolvedor"]
+exemplos = ["anota no Notion que a prova de história é sexta",
+            "procura no Notion a página do projeto",
+            "o que tem no meu banco de dados de tarefas do Notion?",
+            "cria uma página no Notion com a lista de filmes",
+            "entra na minha conta do Notion"]
+
+[[configuracoes]]
+chave = "token_notion"
+tipo = "login"
+titulo = "Token MCP do Notion (opcional)"
+servico = "notion"
+token = true
+ajuda = "Normalmente deixe vazio e diga \"entra na minha conta do Notion\": o navegador abre e você escolhe o que o Atlas pode ver. Só nos planos Business/Enterprise dá para colar um token MCP (criado pelo dono do espaço no portal de desenvolvedor do Notion)."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+ajuda = "Ligado: o Atlas só procura e lê (nada de criar ou editar páginas)."
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "40",
+        "--servidor", "https://mcp.notion.com/mcp", "--id", "notion", "--nome", "Notion", "--oauth"]
+env = { ATLAS_PONTE_TOKEN = "{token:notion}" }
+prefixo = "notion"
+tempo_maximo = 170

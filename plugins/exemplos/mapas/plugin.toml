@@ -1,0 +1,35 @@
+nome = "mapas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Mapas: onde fica um lugar, a que distância está, quanto tempo leva de carro, a pé ou de bicicleta (OpenStreetMap, grátis) e abre a rota no Google Maps com o trânsito ao vivo."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "onde fica a rodoviária?",
+  "quanto tempo leva daqui até o aeroporto de carro?",
+  "quanto tempo a pé até a praia?",
+  "abre a rota até o shopping",
+  "como está o trânsito para o centro?",
+]
+
+[[configuracoes]]
+chave = "partida"
+tipo = "texto"
+titulo = "Ponto de partida"
+ajuda = "De onde o Atlas calcula as rotas. Vazio = o centro da sua cidade (do perfil). Pode ser um bairro ou ponto conhecido; não precisa ser o seu endereço."
+dica = "Ex.: Centro, Campinas"
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "modo"
+tipo = "escolha"
+titulo = "Como você costuma ir"
+opcoes = [
+  {valor = "carro", titulo = "De carro"},
+  {valor = "a_pe", titulo = "A pé"},
+  {valor = "bicicleta", titulo = "De bicicleta"},
+  {valor = "onibus", titulo = "De ônibus (só abre o Google Maps)"},
+]
+padrao = "carro"

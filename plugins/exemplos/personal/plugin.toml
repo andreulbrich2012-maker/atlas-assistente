@@ -1,0 +1,33 @@
+nome = "personal"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para personal trainer e academia: alunos com objetivo, treinos A/B/C com séries, repetições e carga, o treino de hoje de cada aluno, avaliação física com IMC, relação cintura-quadril e evolução, aulas marcadas sem conflito de horário e mensalidades pagas ou atrasadas. Tudo fica no PC. Não substitui avaliação médica."
+permissoes = []
+entrada = "principal:plugin"
+para = ["personal trainer", "academia"]
+exemplos = [
+  "cadastra a aluna Júlia, objetivo hipertrofia, mensalidade 250 com vencimento dia 10",
+  "qual o treino da Júlia hoje?",
+  "avaliação do Marcos: 82 quilos, 1,78, cintura 90, quadril 100",
+  "marca aula com o Marcos quinta às sete da manhã",
+  "quem está com a mensalidade atrasada?",
+]
+
+[[configuracoes]]
+chave = "duracao_aula"
+tipo = "numero"
+titulo = "Duração padrão da aula (minutos)"
+minimo = 15
+maximo = 180
+passo = 5
+padrao = 60
+
+[[configuracoes]]
+chave = "intervalo"
+tipo = "numero"
+titulo = "Intervalo entre aulas (minutos)"
+ajuda = "Tempo de deslocamento ou de arrumar o espaço; entra na conta do conflito de horário."
+minimo = 0
+maximo = 120
+passo = 5
+padrao = 0

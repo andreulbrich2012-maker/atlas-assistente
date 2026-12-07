@@ -1,0 +1,44 @@
+nome = "filmes_series"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Diz onde assistir um filme ou série no Brasil (Netflix, Prime Video, Disney+, HBO Max, Globoplay...), abre no navegador, lembra em que episódio você parou para continuar a série, diz quando sai o próximo episódio e guarda a lista do que você quer ver."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "onde eu assisto The Last of Us?",
+  "coloca Divertida Mente 2 no computador",
+  "parei no episódio 5 da segunda temporada de Stranger Things",
+  "continua a série",
+  "quando sai o próximo episódio de The Last of Us?",
+]
+
+[[configuracoes]]
+chave = "netflix"
+tipo = "liga_desliga"
+titulo = "Tenho Netflix"
+padrao = true
+
+[[configuracoes]]
+chave = "prime"
+tipo = "liga_desliga"
+titulo = "Tenho Prime Video"
+padrao = false
+
+[[configuracoes]]
+chave = "disney"
+tipo = "liga_desliga"
+titulo = "Tenho Disney+"
+padrao = false
+
+[[configuracoes]]
+chave = "max"
+tipo = "liga_desliga"
+titulo = "Tenho HBO Max"
+padrao = false
+
+[[configuracoes]]
+chave = "globoplay"
+tipo = "liga_desliga"
+titulo = "Tenho Globoplay"
+padrao = false

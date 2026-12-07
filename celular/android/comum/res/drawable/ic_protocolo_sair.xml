@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sair de casa: mãozinha laranja dando tchau (luva redondinha) com dois tracinhos de balanço. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:pivotX="24" android:pivotY="30" android:rotation="-14" android:translateX="-2">
+        <!-- polegar -->
+        <path android:strokeColor="#FFB040" android:strokeWidth="6.5" android:strokeLineCap="round"
+            android:pathData="M18,31 L12,24.5" />
+        <!-- mão (luva) -->
+        <path android:fillColor="#FFB040" android:strokeColor="#FFB040" android:strokeWidth="2"
+            android:pathData="M24.5,8.5 L25.5,8.5 Q33,8.5 33,16 L33,32 Q33,41 24.5,41 L24,41 Q16,41 16,32 L16,16 Q16,8.5 24.5,8.5 Z" />
+        <!-- dedinhos -->
+        <path android:strokeColor="#B86F12" android:strokeWidth="2.2" android:strokeLineCap="round"
+            android:pathData="M21.6,10.5 L21.6,19 M27.4,10.5 L27.4,19" />
+        <!-- bochechinha na palma -->
+        <path android:fillColor="#FF9FB8" android:fillAlpha="0.8"
+            android:pathData="M21.6,31 a2.9,2 0 1,0 5.8,0 a2.9,2 0 1,0 -5.8,0 Z" />
+    </group>
+    <!-- tracinhos de balanço -->
+    <path android:strokeColor="#FFB040" android:strokeWidth="2.8" android:strokeLineCap="round"
+        android:pathData="M37.5,11.5 Q41.5,14.5 41.5,19.5 M38.5,5.5 Q45.5,9 46,17" />
+</vector>

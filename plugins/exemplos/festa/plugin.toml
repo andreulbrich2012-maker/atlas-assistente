@@ -1,0 +1,14 @@
+nome = "festa"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Modo festa: tela cheia com joguinhos para jogar com o Atlas ou com os amigos (velha, ludo, gamão, stop, cobras e escadas, pintura e mais), com níveis e revanche."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "modo festa",
+  "vamos jogar stop",
+  "revanche!",
+  "volta para os jogos",
+  "sai do modo festa",
+]

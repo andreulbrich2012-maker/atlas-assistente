@@ -1,0 +1,7 @@
+nome = "dado"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Rola dados para jogos de tabuleiro e RPG e lembra a última jogada."
+permissoes = []
+entrada = "principal:plugin"
+exemplos = ["rola um dado de 20", "joga dois dados", "quanto deu o último dado?"]

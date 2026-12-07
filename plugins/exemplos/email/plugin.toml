@@ -1,0 +1,60 @@
+nome = "email"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "E-mail (Gmail, Outlook, Yahoo, iCloud ou outro): o que chegou de importante, resumo, ler um e-mail, deixar rascunho de resposta na sua caixa e responder (o Atlas lê a resposta e pergunta antes de enviar). Lê sem marcar como lido."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "chegou algum e-mail importante?",
+  "resume meus e-mails de hoje",
+  "lê o e-mail da professora",
+  "deixa um rascunho respondendo que eu mando amanhã",
+  "responde que eu confirmo a reunião",
+]
+
+[[configuracoes]]
+chave = "provedor"
+tipo = "escolha"
+titulo = "Seu e-mail é do"
+opcoes = [
+  {valor = "gmail", titulo = "Gmail"},
+  {valor = "outlook", titulo = "Outlook / Hotmail"},
+  {valor = "yahoo", titulo = "Yahoo"},
+  {valor = "icloud", titulo = "iCloud"},
+  {valor = "outro", titulo = "Outro (escreva o servidor abaixo)"},
+]
+padrao = "gmail"
+
+[[configuracoes]]
+chave = "endereco"
+tipo = "texto"
+titulo = "Seu endereço de e-mail"
+ajuda = "Vazio = o que está no .env do Atlas (EMAIL_USUARIO)."
+dica = "voce@exemplo.com"
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "senha"
+tipo = "login"
+titulo = "Senha de app do e-mail"
+ajuda = "No Gmail: Conta Google → Segurança → Senhas de app. Nunca use a senha normal. Fica só neste PC."
+servico = "email"
+token = true
+
+[[configuracoes]]
+chave = "servidor"
+tipo = "texto"
+titulo = "Servidor IMAP (só em \"Outro\")"
+dica = "imap.exemplo.com"
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "dias"
+tipo = "numero"
+titulo = "Olhar os e-mails dos últimos (dias)"
+minimo = 1
+maximo = 14
+padrao = 2

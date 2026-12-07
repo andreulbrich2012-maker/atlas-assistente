@@ -1,0 +1,44 @@
+nome = "pets"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Cuidados com os bichos de estimação: ração, passeio, banho, remédio, vermífugo e vacinas. Lembra a hora da ração, o passeio do dia e as vacinas que estão vencendo."
+permissoes = []
+entrada = "principal:plugin"
+para = ["familia", "pets"]
+exemplos = [
+  "cadastra meu cachorro Thor",
+  "já dei ração para o Thor",
+  "a vacina V10 do Thor é dia 20 de janeiro",
+  "como estão os bichos?",
+  "levei a Mel para passear",
+]
+
+[[configuracoes]]
+chave = "horarios_racao"
+tipo = "texto"
+titulo = "Horários da ração"
+ajuda = "Separados por vírgula. O Atlas lembra se ninguém deu a ração nas 2 horas antes."
+dica = "Ex.: 07:00, 18:00"
+maximo = 60
+padrao = "07:30, 18:30"
+
+[[configuracoes]]
+chave = "hora_passeio"
+tipo = "hora"
+titulo = "Lembrar o passeio dos cachorros às"
+ajuda = "Se ninguém registrou passeio no dia até essa hora."
+padrao = "17:30"
+
+[[configuracoes]]
+chave = "dias_vacina"
+tipo = "numero"
+titulo = "Avisar das vacinas quantos dias antes"
+minimo = 1
+maximo = 60
+padrao = 7
+
+[[configuracoes]]
+chave = "lembrar"
+tipo = "liga_desliga"
+titulo = "Lembrar ração, passeio e vacinas"
+padrao = true

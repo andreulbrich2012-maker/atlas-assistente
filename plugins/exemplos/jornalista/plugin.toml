@@ -1,0 +1,41 @@
+nome = "jornalista"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para jornalistas e escritores: pautas com fontes, prazo e andamento, notas e transcrições de entrevistas ligadas à pauta, revisão objetiva de texto (tamanho, tempo de leitura, frases longas, repetições, advérbios em -mente, espaços duplos) e meta diária de palavras. Não transcreve áudio. Tudo fica no PC."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["jornalista", "escritor"]
+exemplos = [
+  "cria a pauta enchentes no litoral para sexta, fontes Defesa Civil e prefeitura",
+  "quais pautas estão atrasadas?",
+  "guarda as notas da entrevista com o secretário na pauta das enchentes",
+  "revisa o texto do arquivo materia.txt na pasta Documentos",
+  "escrevi oitocentas palavras hoje",
+]
+
+[[configuracoes]]
+chave = "meta_diaria"
+tipo = "numero"
+titulo = "Meta diária de escrita (palavras)"
+minimo = 100
+maximo = 20000
+passo = 100
+padrao = 1000
+
+[[configuracoes]]
+chave = "frase_longa"
+tipo = "numero"
+titulo = "Frase longa a partir de (palavras)"
+minimo = 15
+maximo = 80
+padrao = 35
+
+[[configuracoes]]
+chave = "leitura_ppm"
+tipo = "numero"
+titulo = "Velocidade de leitura (palavras por minuto)"
+ajuda = "Usada no tempo de leitura. Leitura silenciosa fica perto de 200 a 250; em voz alta, perto de 150."
+minimo = 80
+maximo = 400
+passo = 10
+padrao = 200

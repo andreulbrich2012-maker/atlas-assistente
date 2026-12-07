@@ -1,0 +1,51 @@
+nome = "rotina_criancas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Rotina das crianças com estrelinhas: escovar os dentes, tarefa de casa, banho, arrumar a mochila e hora de dormir. Lembra na hora certa, dá estrelinha por tarefa feita e troca as estrelas por um prêmio que os pais escolhem."
+permissoes = []
+entrada = "principal:plugin"
+para = ["pais", "familia", "criancas"]
+exemplos = [
+  "o que falta da minha rotina hoje?",
+  "já escovei os dentes",
+  "quantas estrelinhas eu tenho?",
+  "coloca ler um livro na rotina da tarde às cinco",
+  "quero trocar as estrelas pelo prêmio",
+]
+
+[[configuracoes]]
+chave = "nome_crianca"
+tipo = "texto"
+titulo = "Nome da criança"
+ajuda = "Vazio = o nome do perfil do Atlas."
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "hora_de_dormir"
+tipo = "hora"
+titulo = "Hora de dormir"
+ajuda = "O Atlas avisa 15 minutos antes e diz o que ainda falta fazer."
+padrao = "21:00"
+
+[[configuracoes]]
+chave = "lembrar"
+tipo = "liga_desliga"
+titulo = "Lembrar cada tarefa na hora dela"
+padrao = true
+
+[[configuracoes]]
+chave = "meta_estrelas"
+tipo = "numero"
+titulo = "Estrelinhas para ganhar o prêmio"
+minimo = 3
+maximo = 500
+padrao = 30
+
+[[configuracoes]]
+chave = "premio"
+tipo = "texto"
+titulo = "Prêmio"
+dica = "Ex.: um sorvete no domingo"
+maximo = 80
+padrao = "uma surpresa dos pais"

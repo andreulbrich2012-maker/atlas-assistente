@@ -1,0 +1,39 @@
+nome = "tv"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Controla a TV Roku pela rede de casa: liga e desliga, volume, abre apps e coloca o filme, série, anime ou vídeo do YouTube direto na TV. Lembra onde achou cada título para abrir na hora da próxima vez."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "coloca Naruto Shippuden na TV",
+  "liga a TV",
+  "abaixa o volume da TV",
+  "abre o YouTube na TV",
+  "pausa a TV",
+]
+
+[[configuracoes]]
+chave = "ip"
+tipo = "texto"
+titulo = "IP da TV"
+ajuda = "Vazio = o Atlas procura a Roku sozinho na rede de casa. Na TV: Configurações → Rede → Sobre."
+dica = "Ex.: 10.0.0.50"
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "streamings"
+tipo = "texto"
+titulo = "Seus streamings (na ordem)"
+ajuda = "Onde procurar filmes e séries, separados por vírgula: netflix, disney, prime."
+dica = "netflix, disney, prime"
+maximo = 60
+padrao = "netflix, disney, prime"
+
+[[configuracoes]]
+chave = "busca_rapida"
+tipo = "liga_desliga"
+titulo = "Achar o título sem abrir o navegador"
+ajuda = "Pergunta ao JustWatch (grátis, sem login) em qual streaming o título está. Desligado = sempre procura pelo Chrome do Atlas, que é mais lento."
+padrao = true

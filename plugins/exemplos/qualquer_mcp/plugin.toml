@@ -1,0 +1,61 @@
+nome = "qualquer_mcp"
+versao = "1.1.0"
+autor = "Atlas"
+descricao = "Usa qualquer servidor MCP: cole a URL (https://...) ou o comando (ex.: npx -y pacote) em Configurar e as ferramentas dele viram ferramentas do Atlas. Se o servidor pedir login, o Atlas abre o navegador para você entrar. Enviar, apagar, comprar e pagar sempre perguntam antes."
+# um comando colado roda como programa no seu PC: pode tudo o que você pode
+permissoes = ["internet", "arquivos", "controlar_pc"]
+para = ["desenvolvedor"]
+exemplos = ["entra na minha conta do servidor mcp", "o que dá para fazer com o servidor mcp?"]
+
+[[configuracoes]]
+chave = "servidor"
+tipo = "texto"
+titulo = "URL ou comando do servidor MCP"
+dica = "https://mcp.exemplo.com/mcp   ou   npx -y @empresa/servidor-mcp"
+ajuda = "Prefira a URL oficial da empresa (https). Um comando roda como programa no seu PC: só cole comandos de quem você confia."
+maximo = 400
+padrao = ""
+
+[[configuracoes]]
+chave = "nome_servico"
+tipo = "texto"
+titulo = "Nome do serviço"
+dica = "Ex.: Trello"
+ajuda = "Só para o Atlas falar direito (\"entrei na sua conta do Trello\")."
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "chave_acesso"
+tipo = "login"
+titulo = "Token de acesso (se o servidor pedir)"
+servico = "servidor"
+token = true
+ajuda = "Se o servidor usa token: cole aqui (vai como Authorization: Bearer). Se ele usa login, deixe vazio e diga \"entra na minha conta\": o navegador abre. Fica só neste PC."
+
+[[configuracoes]]
+chave = "variavel_token"
+tipo = "texto"
+titulo = "Variável do token (só para comando)"
+dica = "Ex.: NOTION_TOKEN"
+ajuda = "Quando o servidor é um comando, o token vai nesta variável de ambiente. Vazio = não manda."
+maximo = 60
+padrao = ""
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+ajuda = "Ligado: o Atlas só usa as ferramentas de consulta do servidor (nada de criar, enviar ou apagar)."
+padrao = false
+
+# A ponte (ponte.py, nesta pasta) faz o login OAuth com registro automático, renova o token,
+# guarda tudo só neste PC (pasta de dados do plugin) e explica os erros em português.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "60",
+        "--servidor", "{servidor}", "--id", "mcp", "--nome", "{nome_servico}",
+        "--token-env", "{variavel_token}", "--oauth"]
+env = { ATLAS_PONTE_TOKEN = "{token:servidor}" }
+prefixo = "mcp"
+tempo_maximo = 170

@@ -1,0 +1,22 @@
+nome = "quiz_filmes"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Quiz de filmes, séries e músicas por voz: o Atlas dá dicas, da mais difícil para a mais fácil, ou mostra emojis na ilha, e você adivinha. Quanto menos dicas, mais pontos."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "quiz de filmes",
+  "adivinha a série",
+  "quiz de emoji de filme",
+  "outra dica",
+  "é o Rei Leão?",
+]
+
+[[configuracoes]]
+chave = "rodadas"
+tipo = "numero"
+titulo = "Rodadas por quiz"
+minimo = 3
+maximo = 15
+padrao = 5

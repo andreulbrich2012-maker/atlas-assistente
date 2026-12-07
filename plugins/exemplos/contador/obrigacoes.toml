@@ -1,0 +1,90 @@
+# Obrigações que o plugin Contador põe no calendário. CONFIRA SEMPRE NA RECEITA: prazos mudam.
+#
+# Para mudar sem perder na atualização, copie este arquivo para a pasta de dados do plugin
+# (~/.atlas/plugins_dados/contador/obrigacoes.toml): se existir lá, o plugin usa aquele.
+#
+# Campos:
+#   nome      como aparece e como se marca "entregue"
+#   dia       dia do mês do vencimento (ou use dia_util = N para "N-ésimo dia útil")
+#   meses     só nestes meses (vazio = todo mês)
+#   ajuste    "prorroga" (dia sem expediente -> próximo dia útil), "antecipa" (-> dia útil
+#             anterior) ou "nenhum"
+#   regimes   mei, simples, presumido, real (quais clientes têm esta obrigação)
+#   funcionarios  true = só para quem tem empregado
+#   nota      lembrete curto
+
+[[obrigacao]]
+nome = "DAS-MEI"
+dia = 20
+ajuste = "prorroga"
+regimes = ["mei"]
+nota = "Guia mensal do MEI."
+
+[[obrigacao]]
+nome = "PGDAS-D"
+dia = 20
+ajuste = "prorroga"
+regimes = ["simples"]
+nota = "Apuração mensal do Simples Nacional."
+
+[[obrigacao]]
+nome = "DAS do Simples"
+dia = 20
+ajuste = "prorroga"
+regimes = ["simples"]
+nota = "Guia mensal do Simples Nacional."
+
+[[obrigacao]]
+nome = "FGTS Digital"
+dia = 20
+ajuste = "antecipa"
+regimes = ["mei", "simples", "presumido", "real"]
+funcionarios = true
+nota = "Guia do FGTS da competência anterior."
+
+[[obrigacao]]
+nome = "DCTFWeb"
+dia = 15
+ajuste = "antecipa"
+regimes = ["simples", "presumido", "real"]
+funcionarios = true
+nota = "Confira se o cliente tem fatos geradores no mês."
+
+[[obrigacao]]
+nome = "Salários"
+dia_util = 5
+regimes = ["mei", "simples", "presumido", "real"]
+funcionarios = true
+nota = "Pagamento até o 5º dia útil (CLT art. 459)."
+
+[[obrigacao]]
+nome = "13º salário, 1ª parcela"
+dia = 30
+meses = [11]
+ajuste = "antecipa"
+regimes = ["mei", "simples", "presumido", "real"]
+funcionarios = true
+
+[[obrigacao]]
+nome = "13º salário, 2ª parcela"
+dia = 20
+meses = [12]
+ajuste = "antecipa"
+regimes = ["mei", "simples", "presumido", "real"]
+funcionarios = true
+
+[[obrigacao]]
+nome = "DEFIS"
+dia = 31
+meses = [3]
+ajuste = "nenhum"
+regimes = ["simples"]
+nota = "Declaração anual do Simples."
+
+[[obrigacao]]
+nome = "DASN-SIMEI"
+dia = 31
+meses = [5]
+ajuste = "nenhum"
+regimes = ["mei"]
+nota = "Declaração anual do MEI."

@@ -1,0 +1,53 @@
+nome = "controle_pc"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Controle do PC por voz: abrir e fechar programas e sites, mexer nas janelas, volume, print explicado (o que tem na tela), ditar texto num campo e copiar e colar."
+permissoes = ["controlar_pc", "tela", "internet"]
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = [
+  "abre o Spotify",
+  "joga o Chrome para o outro monitor",
+  "abaixa o volume",
+  "o que é isso na minha tela?",
+  "copia esse endereço para mim",
+]
+
+[[configuracoes]]
+chave = "apps_favoritos"
+tipo = "texto"
+titulo = "Apps favoritos"
+ajuda = "Apelidos seus para programas, separados por ponto e vírgula: o que você fala = o nome do programa."
+dica = "jogo = steam; música = spotify; editor = code"
+maximo = 400
+padrao = ""
+
+[[configuracoes]]
+chave = "sites_favoritos"
+tipo = "texto"
+titulo = "Sites favoritos"
+ajuda = "Apelidos para sites, separados por ponto e vírgula: o que você fala = o endereço."
+dica = "escola = portal.minhaescola.com.br; notícias = g1.globo.com"
+maximo = 400
+padrao = ""
+
+[[configuracoes]]
+chave = "passo_volume"
+tipo = "numero"
+titulo = "Quanto o volume sobe ou desce"
+ajuda = "Por cento, quando você só diz \"sobe o volume\"."
+minimo = 2
+maximo = 30
+passo = 1
+padrao = 10
+
+[[configuracoes]]
+chave = "volume_maximo"
+tipo = "numero"
+titulo = "Volume máximo por voz"
+ajuda = "Para proteger os ouvidos: pedindo por voz, o volume não passa disto."
+minimo = 10
+maximo = 100
+passo = 5
+padrao = 100

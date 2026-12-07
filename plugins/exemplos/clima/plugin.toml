@@ -1,0 +1,33 @@
+nome = "clima"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Clima agora, hoje e nos próximos dias, chuva chegando, nascer e pôr do sol e fase da lua (Open-Meteo, grátis)."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = ["como está o tempo?", "vai chover hoje?", "e amanhã, vai fazer calor?",
+            "que horas o sol se põe?", "qual a fase da lua?"]
+
+[[configuracoes]]
+chave = "cidade"
+tipo = "texto"
+titulo = "Cidade"
+ajuda = "Vazio = a cidade do seu perfil. Para não confundir, escreva o estado: \"Campinas, SP\"."
+dica = "Ex.: São Paulo, SP"
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "unidade"
+tipo = "escolha"
+titulo = "Temperatura em"
+opcoes = [{valor = "c", titulo = "Celsius (°C)"}, {valor = "f", titulo = "Fahrenheit (°F)"}]
+padrao = "c"
+
+[[configuracoes]]
+chave = "avisar_chuva"
+tipo = "liga_desliga"
+titulo = "Avisar quando a chuva estiver chegando"
+ajuda = "Olha a previsão a cada 30 minutos. De noite (22h às 7h) só mostra na ilha, sem falar."
+padrao = true

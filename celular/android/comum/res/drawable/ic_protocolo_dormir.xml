@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dormir: lua lilás dormindo (olhinho fechado e bochecha) com "z" e estrelinha. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <!-- lua -->
+    <path android:fillColor="#AAB4FF" android:strokeColor="#AAB4FF" android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:pathData="M22.06,11 A15,15 0 1,0 36.55,29.64 A12,12 0 0,1 22.06,11 Z" />
+    <!-- bochecha -->
+    <path android:fillColor="#FF9FB8" android:fillAlpha="0.85"
+        android:pathData="M12.6,32.2 a2.4,1.6 0 1,0 4.8,0 a2.4,1.6 0 1,0 -4.8,0 Z" />
+    <!-- olhinho fechado + boquinha -->
+    <path android:strokeColor="#1B1B22" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:pathData="M11.5,26.5 Q14.2,29.2 16.9,26.5 M20,32.6 Q21.6,34 23.2,32.6" />
+    <!-- z -->
+    <path android:strokeColor="#AAB4FF" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M33.5,6.5 L40,6.5 L33.5,13 L40,13" />
+    <!-- estrelinha -->
+    <path android:fillColor="#FFE38A"
+        android:pathData="M41.5,20 Q42.2,23.3 45.5,24 Q42.2,24.7 41.5,28 Q40.8,24.7 37.5,24 Q40.8,23.3 41.5,20 Z" />
+</vector>

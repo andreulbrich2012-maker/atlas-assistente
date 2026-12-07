@@ -1,0 +1,23 @@
+nome = "design_foto"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para designers e fotógrafos: paleta de cores a partir de uma cor (complementar, análoga, tríade, monocromática), contraste entre duas cores pela regra WCAG, tamanhos certos para cada rede social, organizar fotos de uma pasta em ano/mês pela data da foto (primeiro simula) e achar fotos duplicadas."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["designer", "fotógrafo"]
+exemplos = [
+  "monta uma paleta a partir do azul marinho",
+  "o texto branco no fundo laranja passa no contraste?",
+  "qual o tamanho do story do Instagram?",
+  "organiza as fotos da pasta Imagens por mês",
+  "tem foto repetida na pasta do casamento?",
+]
+
+[[configuracoes]]
+chave = "pasta_fotos"
+tipo = "texto"
+titulo = "Pasta de fotos padrão"
+ajuda = "Usada quando você não diz a pasta. Ex.: ~/Imagens ou ~/Fotos/Clientes."
+dica = "~/Imagens"
+maximo = 200
+padrao = "~/Imagens"

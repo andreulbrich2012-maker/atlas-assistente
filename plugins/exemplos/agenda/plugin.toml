@@ -1,0 +1,53 @@
+nome = "agenda"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Agenda do Atlas: compromissos com hora, duração, lugar e repetição, guardados no PC, com aviso antes. Pode ler a agenda do Google, Outlook ou Apple por um endereço .ics."
+permissoes = ["internet", "arquivos"]
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = [
+  "marca dentista sexta às duas da tarde no shopping",
+  "o que eu tenho hoje?",
+  "e amanhã?",
+  "passa o treino para as cinco",
+  "desmarca o dentista",
+]
+
+[[configuracoes]]
+chave = "aviso_min"
+tipo = "numero"
+titulo = "Avisar antes (minutos)"
+ajuda = "Quanto tempo antes de cada compromisso o Atlas avisa na ilha e fala. 0 = não avisa."
+minimo = 0
+maximo = 180
+passo = 5
+padrao = 15
+
+[[configuracoes]]
+chave = "duracao_min"
+tipo = "numero"
+titulo = "Duração padrão (minutos)"
+ajuda = "Quanto dura um compromisso quando você não diz. Serve para avisar quando dois batem."
+minimo = 0
+maximo = 600
+passo = 15
+padrao = 60
+
+[[configuracoes]]
+chave = "agenda_de_fora"
+tipo = "texto"
+titulo = "Agenda de fora (.ics) — só leitura"
+ajuda = "Cole o endereço .ics da sua agenda. Google: Configurações da agenda → Endereço secreto no formato iCal. Outlook: Calendário → Publicar → link ICS. Apple: iCloud → Calendário → Calendário público. O Atlas só LÊ: o que você marcar por voz fica só no PC. Vazio = não sincroniza."
+dica = "https://calendar.google.com/calendar/ical/.../basic.ics"
+maximo = 1000
+padrao = ""
+
+[[configuracoes]]
+chave = "sincronizar_min"
+tipo = "numero"
+titulo = "Ler a agenda de fora a cada (minutos)"
+minimo = 15
+maximo = 1440
+passo = 15
+padrao = 30

@@ -1,0 +1,28 @@
+nome = "sons_atlas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Troca os sonzinhos do Atlas (quando ele acorda, quando dorme e quando termina uma ação) por outros pacotes: bolhas, sino, robô, 8 bits, suave ou silencioso, ou por um som seu. O som do alarme fica no plugin Lembretes."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = ["muda seus sons para o pacote de bolhas", "deixa seus sons de robô", "toca o som de acordar",
+            "fica sem fazer barulho quando acordar", "volta os sons normais"]
+
+[[configuracoes]]
+chave = "pacote"
+tipo = "escolha"
+titulo = "Pacote de sons"
+opcoes = [{valor = "padrao", titulo = "Padrão"}, {valor = "bolhas", titulo = "Bolhas"},
+          {valor = "sino", titulo = "Sino"}, {valor = "robo", titulo = "Robô"},
+          {valor = "8bits", titulo = "8 bits (videogame)"}, {valor = "suave", titulo = "Suave"},
+          {valor = "silencioso", titulo = "Silencioso"}]
+padrao = "padrao"
+
+[[configuracoes]]
+chave = "arquivo_acordar"
+tipo = "texto"
+titulo = "Som seu para quando ele acorda (opcional)"
+ajuda = "Caminho de um áudio curto (até 3 s): .wav, .mp3 ou .ogg. Vazio = o do pacote."
+dica = "Ex.: ~/Música/meu_som.mp3"
+maximo = 300
+padrao = ""

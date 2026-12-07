@@ -1,0 +1,25 @@
+nome = "compras"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Compras: lista de compras por voz (mercado, farmácia, papelaria...), abre a comparação de preço de um produto e guarda os códigos de rastreio para ver onde está a entrega. Nunca compra nada sozinho."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "adulto"]
+exemplos = [
+  "põe leite, pão e ovos na lista do mercado",
+  "o que tem na lista de compras?",
+  "já comprei o leite",
+  "compara o preço do fone JBL Tune 520",
+  "onde está a minha encomenda?",
+]
+
+[[configuracoes]]
+chave = "comparador"
+tipo = "escolha"
+titulo = "Onde comparar preços"
+opcoes = [
+  {valor = "google", titulo = "Google Shopping"},
+  {valor = "buscape", titulo = "Buscapé"},
+  {valor = "zoom", titulo = "Zoom"},
+]
+padrao = "google"

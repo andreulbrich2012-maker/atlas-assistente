@@ -1,0 +1,34 @@
+nome = "contas_casa"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Contas da casa (luz, água, internet, gás, aluguel, condomínio...): anota valor e vencimento, avisa antes de vencer e diz quanto cada conta subiu ou desceu. Só anota: nunca paga nada."
+permissoes = []
+entrada = "principal:plugin"
+para = ["familia", "adulto"]
+exemplos = [
+  "a conta de luz veio 182 reais e vence dia 10",
+  "quais contas faltam pagar?",
+  "já paguei a internet",
+  "quanto subiu a conta de água?",
+  "quanto deu de contas esse mês?",
+]
+
+[[configuracoes]]
+chave = "dias_antes"
+tipo = "numero"
+titulo = "Avisar quantos dias antes de vencer"
+minimo = 0
+maximo = 15
+padrao = 3
+
+[[configuracoes]]
+chave = "hora_aviso"
+tipo = "hora"
+titulo = "Avisar às"
+padrao = "09:00"
+
+[[configuracoes]]
+chave = "avisar"
+tipo = "liga_desliga"
+titulo = "Avisar as contas que vão vencer"
+padrao = true

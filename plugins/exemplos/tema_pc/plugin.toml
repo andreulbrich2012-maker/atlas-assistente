@@ -1,0 +1,25 @@
+nome = "tema_pc"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Muda as cores do sistema (modo claro ou escuro e cor de destaque) para a paleta da gotinha ou outra, e volta ao tema de antes quando você quiser. Só Linux com GNOME, sem senha."
+permissoes = ["controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = ["muda o tema do PC para as cores da gotinha", "deixa o computador no modo escuro",
+            "coloca o tema oceano no PC", "volta o tema do PC como era antes", "deixa o PC com tema claro"]
+
+[[configuracoes]]
+chave = "paleta"
+tipo = "escolha"
+titulo = "Paleta preferida"
+ajuda = "A que entra quando você só fala \"muda o tema\"."
+opcoes = [{valor = "gotinha", titulo = "Gotinha (escuro e rosa)"}, {valor = "estudo", titulo = "Modo estudo (escuro e vermelho)"},
+          {valor = "ceu", titulo = "Céu (claro e azul)"}, {valor = "noite", titulo = "Noite (escuro e roxo)"},
+          {valor = "floresta", titulo = "Floresta (claro e verde)"}, {valor = "sol", titulo = "Sol (claro e laranja)"}]
+padrao = "gotinha"
+
+[[configuracoes]]
+chave = "voltar_ao_desligar"
+tipo = "liga_desliga"
+titulo = "Voltar ao tema de antes ao desligar o plugin"
+padrao = true

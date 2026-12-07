@@ -1,0 +1,18 @@
+nome = "muse"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Muse, o agente da Meta: o Atlas passa pedidos para o Muse pela web (muse.ai), no Chrome do Atlas, e traz a resposta. Você entra na sua conta da Meta uma vez, direto no site."
+permissoes = ["internet", "controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "pede pro Muse pesquisar o melhor notebook até 3 mil",
+  "fala pro Muse organizar minha semana",
+]
+
+[[configuracoes]]
+chave = "conta"
+tipo = "login"
+titulo = "Conta da Meta"
+ajuda = "Abre o Muse no Chrome do Atlas. Entre com a sua conta da Meta (Facebook ou Instagram)."
+site = "https://muse.ai"

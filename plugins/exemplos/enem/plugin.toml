@@ -1,0 +1,39 @@
+nome = "enem"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "ENEM e vestibular: quantos dias faltam para a prova, como é o ENEM, o que mais cai em cada área e simulados de múltipla escolha com placar e os assuntos que precisa revisar."
+permissoes = []
+entrada = "principal:plugin"
+para = ["estudante"]
+exemplos = [
+  "quantos dias faltam para o ENEM?",
+  "o que mais cai em matemática no ENEM?",
+  "faz um simulado de ciências da natureza",
+  "a resposta é a letra C",
+  "como estou indo nos simulados?",
+]
+
+[[configuracoes]]
+chave = "data_enem"
+tipo = "texto"
+titulo = "Data do 1º dia do ENEM"
+ajuda = "No formato AAAA-MM-DD. O INEP divulga no edital (normalmente a prova é em novembro)."
+dica = "2027-11-07"
+maximo = 10
+padrao = ""
+
+[[configuracoes]]
+chave = "vestibulares"
+tipo = "texto"
+titulo = "Outros vestibulares"
+ajuda = "Nome e data, separados por ponto e vírgula. Ex.: Fuvest 2027-11-21; Unicamp 2027-10-24"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "questoes"
+tipo = "numero"
+titulo = "Questões por simulado"
+minimo = 3
+maximo = 20
+padrao = 5

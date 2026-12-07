@@ -1,0 +1,27 @@
+nome = "acessibilidade"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Deixa o PC mais fácil de ver e de usar: letras e cursor maiores, alto contraste, lupa, leitor de tela (Orca), teclas de aderência e o modo só voz, em que o Atlas descreve tudo falando. Desligar o plugin volta tudo como era. Só Linux com GNOME, sem senha."
+permissoes = ["controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "aumenta as letras do PC",
+  "liga a lupa",
+  "põe alto contraste",
+  "liga o modo só voz",
+  "volta a tela ao normal",
+]
+
+[[configuracoes]]
+chave = "so_voz"
+tipo = "liga_desliga"
+titulo = "Modo só voz"
+ajuda = "O Atlas descreve tudo falando e nunca diz \"olha na tela\"."
+padrao = false
+
+[[configuracoes]]
+chave = "voltar_ao_desligar"
+tipo = "liga_desliga"
+titulo = "Desligar o plugin volta a tela como era"
+padrao = true

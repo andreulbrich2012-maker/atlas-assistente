@@ -1,0 +1,43 @@
+nome = "apple_icloud"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Agenda e Lembretes do iCloud (Apple, os mesmos do iPhone): mostra compromissos e lembretes pendentes, cria lembrete e marca compromisso. Fotos e iCloud Drive a Apple não deixa outros apps acessarem."
+permissoes = ["internet"]
+para = ["todos", "familia"]
+exemplos = ["o que tem na minha agenda do iPhone amanhã?",
+            "quais lembretes eu tenho no iCloud?",
+            "cria um lembrete no iPhone para comprar pão",
+            "marca no iCloud dentista sexta às 15h",
+            "o que eu tenho hoje na agenda da Apple?"]
+
+[[configuracoes]]
+chave = "apple_id"
+tipo = "texto"
+titulo = "E-mail do Apple ID"
+dica = "voce@icloud.com"
+ajuda = "O e-mail que você usa para entrar no iPhone/iCloud."
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "senha_app"
+tipo = "login"
+titulo = "Senha de app do iCloud"
+servico = "icloud"
+token = true
+ajuda = "NÃO é a sua senha normal. Crie uma só para o Atlas: appleid.apple.com → Iniciar sessão e segurança → Senhas específicas de app → +, dê o nome \"Atlas\" e cole aqui a senha que aparece (xxxx-xxxx-xxxx-xxxx). Precisa ter a verificação em duas etapas ligada. Fica só neste PC e dá para apagar lá quando quiser."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não cria nada)"
+padrao = false
+
+# Não existe servidor MCP oficial da Apple: este servidor local (servidor.py) fala CalDAV
+# direto com o iCloud, só com a biblioteca padrão do Python.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/servidor.py", "--usuario", "{apple_id}", "--so-ler", "{so_ler}"]
+env = { ATLAS_ICLOUD_SENHA = "{token:icloud}" }
+prefixo = "icloud"
+tempo_maximo = 30

@@ -1,0 +1,26 @@
+# Segredos: nunca vão para o Git
+.env
+.env.*
+!.env.exemplo
+ApiKeys.txt
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Modelos e arquivos grandes baixados pelo instalar.sh
+modelos/*.onnx
+!modelos/ei_atlas.onnx
+modelos/*.tflite
+hud/web/vendor/
+
+# Áudio temporário e logs
+*.wav
+*.mp3
+logs/
+.claude/
+
+# Pacote gerado e caches
+dist/
+.pytest_cache/

@@ -1,0 +1,68 @@
+nome = "cameras"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Mostra ao vivo a câmera da porta, do quintal ou da garagem numa janelinha embaixo da ilha (câmeras IP com RTSP ou HTTP). Só mostra: nunca grava, nunca tira foto e fecha sozinha."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["familia", "pets"]
+exemplos = [
+  "mostra a câmera da porta",
+  "quem está no portão?",
+  "deixa eu ver o quintal",
+  "fecha a câmera",
+]
+
+[[configuracoes]]
+chave = "camera1_nome"
+tipo = "texto"
+titulo = "Câmera 1: nome"
+dica = "porta"
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "camera1_endereco"
+tipo = "texto"
+titulo = "Câmera 1: endereço"
+ajuda = "O link RTSP ou HTTP da câmera, na rede de casa. Procure \"RTSP\" no manual ou no app da câmera."
+dica = "rtsp://usuario:senha@10.0.0.40:554/stream1"
+maximo = 400
+padrao = ""
+
+[[configuracoes]]
+chave = "camera2_nome"
+tipo = "texto"
+titulo = "Câmera 2: nome"
+dica = "quintal"
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "camera2_endereco"
+tipo = "texto"
+titulo = "Câmera 2: endereço"
+maximo = 400
+padrao = ""
+
+[[configuracoes]]
+chave = "camera3_nome"
+tipo = "texto"
+titulo = "Câmera 3: nome"
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "camera3_endereco"
+tipo = "texto"
+titulo = "Câmera 3: endereço"
+maximo = 400
+padrao = ""
+
+[[configuracoes]]
+chave = "fechar_apos_s"
+tipo = "numero"
+titulo = "Fechar a câmera depois de (segundos)"
+minimo = 10
+maximo = 600
+passo = 10
+padrao = 60

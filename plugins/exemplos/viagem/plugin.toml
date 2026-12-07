@@ -1,0 +1,45 @@
+nome = "viagem"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Viagem: prepara a viagem com a lista da mala (pelo clima e pelos dias), os documentos que precisa, a previsão do tempo no destino, quanto falta para ir e a diferença de fuso horário. E vigia o preço da passagem: avisa quando baixar ou quando aparecer promoção para onde você quer ir (nunca compra)."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "vou para Recife dia 20 por 4 dias",
+  "o que eu levo na mala?",
+  "já pus o casaco e o carregador na mala",
+  "como vai estar o tempo em Recife?",
+  "que horas são em Tóquio?",
+  "me avisa quando a passagem pra Salvador em julho ficar barata",
+]
+
+[[configuracoes]]
+chave = "menor_de_idade"
+tipo = "liga_desliga"
+titulo = "Viajo sendo menor de idade"
+ajuda = "Inclui na lista de documentos a autorização de viagem quando for sem os pais."
+padrao = false
+
+[[configuracoes]]
+chave = "sair_de"
+tipo = "texto"
+titulo = "Cidade ou aeroporto de onde você sai"
+ajuda = "Para olhar o preço das passagens. Vazio = a sua cidade."
+dica = "São Paulo"
+padrao = ""
+
+[[configuracoes]]
+chave = "destinos_sonho"
+tipo = "texto"
+titulo = "Lugares que você quer conhecer"
+ajuda = "Separados por vírgula. O Atlas avisa quando aparecer promoção de passagem para eles."
+dica = "Salvador, Lisboa"
+padrao = ""
+
+[[configuracoes]]
+chave = "avisar_promocoes"
+tipo = "liga_desliga"
+titulo = "Avisar promoções de passagem"
+ajuda = "Olha o Melhores Destinos a cada 3 horas (de dia) e só avisa das que são para os seus destinos."
+padrao = true

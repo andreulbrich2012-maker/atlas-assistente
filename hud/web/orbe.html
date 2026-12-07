@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Orbe do Atlas</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  body.fundo { background: #000; }   /* ?fundo=1: para ver no navegador */
+  canvas { display: block; }
+</style>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).get("fundo")) document.body.className = "fundo";</script>
+<script type="module" src="orbe.js"></script>
+</body>
+</html>

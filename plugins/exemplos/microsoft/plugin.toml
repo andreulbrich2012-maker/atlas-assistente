@@ -1,0 +1,43 @@
+nome = "microsoft"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Microsoft 365 de trabalho ou escola pelo servidor MCP oficial (Work IQ): e-mails do Outlook, agenda, conversas do Teams e arquivos do OneDrive, Word e Excel. Enviar e apagar sempre perguntam antes."
+permissoes = ["internet"]
+para = ["profissional", "estudante"]
+exemplos = ["chegou e-mail importante no Outlook?",
+            "o que eu tenho de reunião amanhã no Outlook?",
+            "resume o que falaram no Teams hoje",
+            "acha no OneDrive a planilha do orçamento",
+            "entra na minha conta da Microsoft"]
+
+[[configuracoes]]
+chave = "cliente_id"
+tipo = "texto"
+titulo = "ID do aplicativo (Microsoft Entra)"
+dica = "00000000-0000-0000-0000-000000000000"
+ajuda = "Só funciona com conta de trabalho ou escola que tem Microsoft 365 Copilot e o Work IQ ligado pelo administrador. Passos: 1) entra.microsoft.com → Registros de aplicativo → Novo registro (contas só desta organização). 2) Autenticação → Adicionar plataforma → Aplicativos móveis e da área de trabalho → URI http://127.0.0.1 e ligue \"Permitir fluxos de cliente público\". 3) Permissões de API → adicione Work IQ (WorkIQAgent.Ask) e peça ao administrador para consentir. 4) Cole aqui o ID do aplicativo (cliente). Para conta pessoal (Outlook.com/Hotmail), use o plugin Agenda com o link .ics."
+maximo = 60
+padrao = ""
+
+[[configuracoes]]
+chave = "endereco"
+tipo = "texto"
+titulo = "Endereço do servidor MCP"
+ajuda = "Deixe o padrão, a não ser que o administrador passe outro."
+maximo = 200
+padrao = "https://workiq.svc.cloud.microsoft/mcp"
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "60",
+        "--servidor", "{endereco}", "--id", "microsoft", "--nome", "Microsoft",
+        "--cliente-id", "{cliente_id}",
+        "--escopos", "api://workiq.svc.cloud.microsoft/WorkIQAgent.Ask offline_access"]
+prefixo = "microsoft"
+tempo_maximo = 170

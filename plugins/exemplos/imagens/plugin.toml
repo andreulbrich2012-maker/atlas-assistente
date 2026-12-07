@@ -1,0 +1,50 @@
+nome = "imagens"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Cria desenhos e imagens por voz com IA (Pollinations, grátis e sem chave, ou a sua chave da OpenAI) e edita fotos (preto e branco, clarear, girar, recortar, diminuir)."
+permissoes = ["internet", "arquivos"]
+entrada = "principal:plugin"
+para = ["todos", "estudante", "criador"]
+exemplos = ["desenha um dragão azul voando sobre a praia", "cria uma imagem de um gato astronauta",
+            "faz um logo para minha loja de bolos", "deixa essa foto em preto e branco",
+            "gira a última imagem para a direita"]
+
+[[configuracoes]]
+chave = "servico"
+tipo = "escolha"
+titulo = "Quem desenha"
+ajuda = "Pollinations é grátis e não precisa de conta. A OpenAI usa a sua chave (você paga a OpenAI)."
+opcoes = [{valor = "pollinations", titulo = "Pollinations (grátis)"},
+          {valor = "openai", titulo = "OpenAI (sua chave)"}]
+padrao = "pollinations"
+
+[[configuracoes]]
+chave = "chave_openai"
+tipo = "login"
+titulo = "Chave da OpenAI"
+ajuda = "Só se escolher a OpenAI. Fica guardada só no seu PC."
+servico = "openai_imagens"
+token = true
+
+[[configuracoes]]
+chave = "formato"
+tipo = "escolha"
+titulo = "Formato padrão"
+opcoes = [{valor = "quadrada", titulo = "Quadrada"}, {valor = "paisagem", titulo = "Deitada (tela)"},
+          {valor = "retrato", titulo = "Em pé (celular)"}]
+padrao = "quadrada"
+
+[[configuracoes]]
+chave = "abrir"
+tipo = "liga_desliga"
+titulo = "Abrir a imagem quando ficar pronta"
+padrao = true
+
+[[configuracoes]]
+chave = "pasta"
+tipo = "texto"
+titulo = "Pasta onde salvar"
+ajuda = "Vazio = Imagens/Atlas."
+dica = "Ex.: ~/Imagens/Criações"
+maximo = 200
+padrao = ""

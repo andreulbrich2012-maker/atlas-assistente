@@ -1,0 +1,22 @@
+nome = "visual"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "O visual do bonequinho: escolher o acessório que ele usa (os que a amizade já liberou) e trocar o nome do assistente (Jarvis, Sexta-feira ou o que você quiser)."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "coloca o boné no bonequinho",
+  "quais acessórios eu já tenho?",
+  "agora você se chama Jarvis",
+  "volta a se chamar Atlas",
+]
+
+[[configuracoes]]
+chave = "nome"
+tipo = "texto"
+titulo = "Nome do assistente"
+ajuda = "Vazio = Atlas. O nome muda no jeito de falar e nos textos; a palavra para chamar (\"Ei, Atlas\") continua a mesma."
+dica = "Ex.: Jarvis"
+maximo = 30
+padrao = ""

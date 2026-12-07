@@ -1,0 +1,47 @@
+nome = "oficina"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para oficinas e técnicos (mecânico, eletricista, técnico de equipamentos): ordens de serviço numeradas com status, serviços e peças com valor e total, estoque de peças com mínimo, revisões e retornos que vencem e a OS pronta para imprimir. Tudo fica no PC."
+permissoes = []
+entrada = "principal:plugin"
+para = ["mecânico", "eletricista", "técnico"]
+exemplos = [
+  "abre uma OS para o Carlos, Gol 2015 placa ABC1D23, barulho na suspensão",
+  "coloca na OS 3 troca de pastilha, mão de obra 120 reais e um jogo de pastilhas de 180",
+  "a OS do Carlos está pronta",
+  "quais ordens estão em serviço?",
+  "quais revisões vencem este mês?",
+]
+
+[[configuracoes]]
+chave = "oficina"
+tipo = "texto"
+titulo = "Nome da oficina"
+ajuda = "Aparece no cabeçalho da OS impressa."
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "contato"
+tipo = "texto"
+titulo = "Telefone ou endereço da oficina"
+ajuda = "Opcional, sai no cabeçalho da OS impressa."
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "garantia"
+tipo = "texto"
+titulo = "Texto de garantia"
+ajuda = "Sai no rodapé da OS impressa. Confira o que vale para o seu serviço (o CDC dá 90 dias para serviço durável)."
+maximo = 200
+padrao = "Garantia de 90 dias para serviços e peças, conforme o Código de Defesa do Consumidor."
+
+[[configuracoes]]
+chave = "revisao_dias"
+tipo = "numero"
+titulo = "Retorno padrão (dias)"
+ajuda = "Quando você não diz a data da próxima revisão ao entregar, o Atlas sugere esta."
+minimo = 0
+maximo = 730
+padrao = 180

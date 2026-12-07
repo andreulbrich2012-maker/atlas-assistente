@@ -1,0 +1,61 @@
+nome = "saude"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Saúde e rotina: lembra de beber água, da postura e de alongar enquanto você usa o PC, avisa a hora dos remédios, anota o sono e mostra como foi o dia. Fica tudo só no PC. O Atlas não é médico: não diagnostica nem muda remédio."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "adulto"]
+exemplos = [
+  "bebi dois copos de água",
+  "me lembra do remédio de alergia às oito da manhã",
+  "tomei o remédio",
+  "fui dormir às onze e acordei às sete",
+  "me passa um alongamento rápido",
+]
+
+[[configuracoes]]
+chave = "meta_agua"
+tipo = "numero"
+titulo = "Copos de água por dia"
+minimo = 1
+maximo = 20
+padrao = 8
+
+[[configuracoes]]
+chave = "lembrar_agua"
+tipo = "numero"
+titulo = "Lembrar de beber água a cada (minutos)"
+ajuda = "0 = não lembrar."
+minimo = 0
+maximo = 240
+passo = 15
+padrao = 60
+
+[[configuracoes]]
+chave = "lembrar_postura"
+tipo = "numero"
+titulo = "Lembrar da postura e de alongar a cada (minutos)"
+ajuda = "0 = não lembrar."
+minimo = 0
+maximo = 240
+passo = 15
+padrao = 50
+
+[[configuracoes]]
+chave = "inicio"
+tipo = "hora"
+titulo = "Lembretes a partir de"
+padrao = "08:00"
+
+[[configuracoes]]
+chave = "fim"
+tipo = "hora"
+titulo = "Lembretes até"
+padrao = "22:00"
+
+[[configuracoes]]
+chave = "falar"
+tipo = "liga_desliga"
+titulo = "Falar os lembretes de água e postura"
+ajuda = "Desligado: só aparecem na ilha. Os de remédio o Atlas sempre fala."
+padrao = false

@@ -1,0 +1,14 @@
+nome = "modo_estudo"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Modo estudo (Ultron): o Atlas fica vermelho e sério, cria flashcards de qualquer assunto, faz quiz de múltipla escolha dentro do joguinho do mapinha e revisa os cards no dia certo (repetição espaçada)."
+permissoes = []
+entrada = "principal:plugin"
+para = ["estudante"]
+exemplos = [
+  "vamos estudar biologia celular",
+  "modo Ultron",
+  "revisa meus flashcards",
+  "deixa eu jogar",
+  "acabou o estudo",
+]

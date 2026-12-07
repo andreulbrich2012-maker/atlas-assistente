@@ -1,0 +1,49 @@
+nome = "restaurante"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para restaurantes e cozinha profissional: pedidos por mesa com andamento (anotado, preparando, pronto, entregue), estoque com mínimo e aviso do que está acabando, fichas técnicas com custo por porção e preço sugerido por margem ou markup, e baixa no estoque quando o pedido é entregue. Tudo fica no PC. O preço sugerido não conta impostos nem taxas: confira."
+permissoes = []
+entrada = "principal:plugin"
+para = ["restaurante", "cozinheiro"]
+exemplos = [
+  "anota na mesa cinco dois x-salada e um suco de laranja",
+  "o pedido da mesa cinco está pronto",
+  "chegaram dez quilos de farinha por cinquenta reais",
+  "o que está acabando no estoque?",
+  "quanto custa a porção do strogonoff e por quanto eu vendo?",
+]
+
+[[configuracoes]]
+chave = "metodo"
+tipo = "escolha"
+titulo = "Como sugerir o preço"
+opcoes = [
+  {valor = "margem", titulo = "Margem sobre o preço (custo dos ingredientes como parte do preço)"},
+  {valor = "markup", titulo = "Markup (custo vezes um número)"},
+]
+padrao = "margem"
+
+[[configuracoes]]
+chave = "margem"
+tipo = "numero"
+titulo = "Margem (%)"
+ajuda = "Quanto do preço sobra depois dos ingredientes. 70% quer dizer que os ingredientes são 30% do preço."
+minimo = 5
+maximo = 95
+padrao = 70
+
+[[configuracoes]]
+chave = "markup"
+tipo = "numero"
+titulo = "Markup (vezes o custo)"
+minimo = 1
+maximo = 10
+passo = 0.1
+padrao = 3.0
+
+[[configuracoes]]
+chave = "baixa_estoque"
+tipo = "liga_desliga"
+titulo = "Dar baixa no estoque quando o pedido é entregue"
+ajuda = "Só para os pratos que têm ficha técnica e ingredientes cadastrados no estoque."
+padrao = true

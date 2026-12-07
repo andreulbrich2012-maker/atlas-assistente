@@ -1,0 +1,47 @@
+nome = "mensagens"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "WhatsApp, Telegram e Discord: lê e resume as mensagens e responde. Com o WhatsApp conectado no Chrome do Atlas, olha as conversas não lidas na hora e envia o que você pedir; Telegram e Discord vêm das notificações do celular (app do Atlas) e ele abre a conversa com o texto pronto."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "quem me mandou mensagem no WhatsApp?",
+  "resume as mensagens do grupo da escola",
+  "responde a Ana que eu chego às oito",
+  "abre o Discord",
+  "o que o Pedro falou no Telegram?",
+]
+
+[[configuracoes]]
+chave = "whatsapp"
+tipo = "liga_desliga"
+titulo = "WhatsApp"
+ajuda = "Ler e responder mensagens do WhatsApp."
+padrao = true
+
+[[configuracoes]]
+chave = "telegram"
+tipo = "liga_desliga"
+titulo = "Telegram"
+padrao = true
+
+[[configuracoes]]
+chave = "discord"
+tipo = "liga_desliga"
+titulo = "Discord"
+padrao = true
+
+[[configuracoes]]
+chave = "ler_conteudo"
+tipo = "liga_desliga"
+titulo = "Ler o texto das mensagens"
+ajuda = "Desligado: o Atlas só diz quem mandou e quantas, sem ler o que está escrito."
+padrao = true
+
+[[configuracoes]]
+chave = "perguntar_antes_de_enviar"
+tipo = "liga_desliga"
+titulo = "Perguntar antes de enviar mensagem"
+ajuda = "Desligado: quando você pede para mandar, o Atlas manda direto. Ligado: ele lê para quem vai e o texto e pergunta \"posso?\" antes."
+padrao = false

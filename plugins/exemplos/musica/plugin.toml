@@ -1,0 +1,46 @@
+nome = "musica"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Toca música no YouTube Music, YouTube ou Spotify, rádios do Brasil ao vivo, podcasts e sons para focar e dormir (chuva, ruído branco). Pausar e pular continuam no controle de mídia do Atlas."
+permissoes = ["internet", "controlar_pc"]
+entrada = "principal:plugin"
+para = ["todos"]
+exemplos = [
+  "toca Legião Urbana",
+  "coloca a rádio Atlântida",
+  "toca o último episódio do Nerdcast",
+  "som de chuva para dormir por meia hora",
+  "para o som",
+]
+
+[[configuracoes]]
+chave = "servico"
+tipo = "escolha"
+titulo = "Onde tocar música"
+ajuda = "YouTube Music e YouTube começam a tocar sozinhos no navegador. No Spotify o Atlas abre a busca (o Spotify não deixa tocar sem a conta Premium ligada)."
+opcoes = [
+  {valor = "youtube_music", titulo = "YouTube Music"},
+  {valor = "youtube", titulo = "YouTube"},
+  {valor = "spotify", titulo = "Spotify"},
+]
+padrao = "youtube_music"
+
+[[configuracoes]]
+chave = "volume"
+tipo = "numero"
+titulo = "Volume das rádios, podcasts e sons (%)"
+ajuda = "O volume que o Atlas usa no que ele mesmo toca. O volume do PC não muda."
+minimo = 10
+maximo = 100
+passo = 5
+padrao = 70
+
+[[configuracoes]]
+chave = "minutos_dormir"
+tipo = "numero"
+titulo = "Sons para dormir param depois de (minutos)"
+ajuda = "Quando você pede um som para dormir sem dizer até quando."
+minimo = 5
+maximo = 240
+passo = 5
+padrao = 45

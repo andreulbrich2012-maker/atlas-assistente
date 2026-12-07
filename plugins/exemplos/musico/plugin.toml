@@ -1,0 +1,52 @@
+nome = "musico"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Pacote de trabalho para músicos: transpõe cifras, mostra campo harmônico e notas de acordes, metrônomo com acento no primeiro tempo, nota de referência (Lá 440 ou a nota de uma corda), afinador pelo microfone, repertório com tom e andamento e ensaios marcados. Funciona sem internet."
+permissoes = ["microfone"]
+entrada = "principal:plugin"
+para = ["músico"]
+exemplos = [
+  "transpõe essa cifra dois tons acima",
+  "qual o campo harmônico de mi menor?",
+  "liga o metrônomo a noventa e seis em três por quatro",
+  "afina meu violão, vou tocar a quinta corda",
+  "marca ensaio sábado às duas da tarde no estúdio",
+]
+
+[[configuracoes]]
+chave = "instrumento"
+tipo = "escolha"
+titulo = "Instrumento do afinador"
+ajuda = "Quais cordas o afinador e a nota de referência conhecem."
+opcoes = [
+  {valor = "violao", titulo = "Violão ou guitarra (E A D G B E)"},
+  {valor = "baixo", titulo = "Baixo de 4 cordas (E A D G)"},
+  {valor = "cavaquinho", titulo = "Cavaquinho (D G B D)"},
+  {valor = "ukulele", titulo = "Ukulele (G C E A)"},
+]
+padrao = "violao"
+
+[[configuracoes]]
+chave = "la_referencia"
+tipo = "numero"
+titulo = "Lá de referência (Hz)"
+minimo = 415
+maximo = 466
+padrao = 440
+
+[[configuracoes]]
+chave = "volume"
+tipo = "numero"
+titulo = "Volume do metrônomo e da nota (%)"
+minimo = 5
+maximo = 100
+passo = 5
+padrao = 60
+
+[[configuracoes]]
+chave = "metronomo_minutos"
+tipo = "numero"
+titulo = "Desligar o metrônomo sozinho depois de (minutos)"
+minimo = 1
+maximo = 180
+padrao = 30

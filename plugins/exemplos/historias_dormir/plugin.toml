@@ -1,0 +1,49 @@
+nome = "historias_dormir"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Histórias para dormir inventadas na hora, calmas e sem sustos, com o nome da criança e as coisas de que ela gosta. Nunca repete a mesma combinação e pode continuar a história de ontem."
+permissoes = []
+entrada = "principal:plugin"
+para = ["pais", "familia", "criancas"]
+exemplos = [
+  "conta uma história para dormir",
+  "conta uma história de dinossauro",
+  "continua a história de ontem",
+  "uma história bem curtinha, por favor",
+  "conta uma história com a minha gata Mel",
+]
+
+[[configuracoes]]
+chave = "nome_crianca"
+tipo = "texto"
+titulo = "Nome da criança"
+ajuda = "Vazio = o nome do perfil do Atlas."
+maximo = 40
+padrao = ""
+
+[[configuracoes]]
+chave = "idade"
+tipo = "numero"
+titulo = "Idade da criança"
+ajuda = "Muda as palavras e o tamanho das frases."
+minimo = 2
+maximo = 14
+padrao = 6
+
+[[configuracoes]]
+chave = "favoritos"
+tipo = "texto"
+titulo = "Coisas de que a criança gosta"
+dica = "Ex.: dinossauros, futebol, a gata Mel"
+maximo = 120
+padrao = ""
+
+[[configuracoes]]
+chave = "tamanho"
+tipo = "escolha"
+titulo = "Tamanho da história"
+opcoes = [
+  {valor = "curta", titulo = "Curta (1 minuto)"},
+  {valor = "media", titulo = "Média (2 a 3 minutos)"},
+]
+padrao = "media"

@@ -1,0 +1,68 @@
+nome = "github_gitlab"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "GitHub e GitLab pelos servidores MCP oficiais: issues, pull requests e merge requests, repositórios, CI (Actions e pipelines) e avisos. Criar, comentar, fazer merge ou apagar sempre perguntam antes."
+permissoes = ["internet"]
+para = ["desenvolvedor"]
+exemplos = ["tem alguma issue nova no meu repositório do GitHub?",
+            "como está o CI do Atlas no GitHub?",
+            "quais pull requests estão esperando revisão?",
+            "lista os merge requests abertos no GitLab",
+            "quais avisos eu tenho no GitHub?"]
+
+[[configuracoes]]
+chave = "github"
+tipo = "liga_desliga"
+titulo = "GitHub"
+padrao = true
+
+[[configuracoes]]
+chave = "token_github"
+tipo = "login"
+titulo = "Token do GitHub"
+servico = "github"
+token = true
+ajuda = "github.com/settings/personal-access-tokens → Generate new token (fine-grained). Escolha os repositórios e dê acesso de leitura a Contents, Issues, Pull requests, Actions e Metadata (e escrita só no que quiser que o Atlas mude). Cole aqui. Fica só neste PC."
+
+[[configuracoes]]
+chave = "gitlab"
+tipo = "liga_desliga"
+titulo = "GitLab"
+padrao = false
+
+[[configuracoes]]
+chave = "gitlab_endereco"
+tipo = "texto"
+titulo = "Endereço do GitLab"
+dica = "https://gitlab.com"
+ajuda = "Só mude se a sua empresa ou escola tem um GitLab próprio. O MCP precisa estar liberado no grupo (GitLab 18.5 ou mais novo)."
+maximo = 200
+padrao = "https://gitlab.com"
+
+[[configuracoes]]
+chave = "token_gitlab"
+tipo = "login"
+titulo = "Token do GitLab (opcional)"
+servico = "gitlab"
+token = true
+ajuda = "Sem token: diga \"entra na minha conta do GitLab\" e o navegador abre. Com token: GitLab → Preferências → Personal access tokens → token fine-grained com o recurso \"MCP tool\" (Execute). Token antigo (legado) não funciona."
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ler (não muda nada)"
+ajuda = "Ligado: o Atlas só consulta (nada de criar issue, comentar ou fazer merge)."
+padrao = false
+
+# GitHub: servidor remoto oficial (aceita token pessoal; o login OAuth exige app próprio).
+# GitLab: servidor oficial da instância (/api/v4/mcp), com login no navegador ou token.
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "40",
+        "--servidor", "https://api.githubcopilot.com/mcp/", "--id", "github", "--nome", "GitHub",
+        "--se", "{github}", "--ajuda-token", "Crie em github.com/settings/personal-access-tokens.",
+        "--servidor", "{gitlab_endereco}/api/v4/mcp", "--id", "gitlab", "--nome", "GitLab",
+        "--se", "{gitlab}", "--oauth"]
+env = { ATLAS_PONTE_TOKEN_GITHUB = "{token:github}", ATLAS_PONTE_TOKEN_GITLAB = "{token:gitlab}" }
+prefixo = "git"
+tempo_maximo = 170

@@ -1,0 +1,14 @@
+nome = "escola"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Escola: notas do boletim, aulas, provas, trabalhos e o conteúdo que o professor programou, lidos do portal da escola e do livro digital. Avisa de prova e trabalho e ajuda a começar os trabalhos."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+para = ["estudante"]
+exemplos = [
+  "como estão minhas notas de matemática?",
+  "o que tem amanhã na escola?",
+  "tenho prova essa semana?",
+  "o que deve cair na prova de história?",
+  "quais trabalhos estão pendentes?",
+]

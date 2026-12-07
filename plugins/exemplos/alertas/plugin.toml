@@ -1,0 +1,49 @@
+nome = "alertas"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Alertas oficiais para a sua cidade: tempo severo e calor (INMET) e terremotos (USGS). Avisa sozinho e nunca repete."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = ["tem algum alerta?", "tem alerta de tempestade aqui?",
+            "teve algum terremoto perto?", "tem aviso da Defesa Civil?"]
+
+[[configuracoes]]
+chave = "cidade"
+tipo = "texto"
+titulo = "Cidade"
+ajuda = "Vazio = a cidade do seu perfil. Escreva o estado para não confundir: \"Campinas, SP\"."
+dica = "Ex.: São Paulo, SP"
+maximo = 80
+padrao = ""
+
+[[configuracoes]]
+chave = "tempo_severo"
+tipo = "liga_desliga"
+titulo = "Tempo severo"
+ajuda = "Chuva forte, tempestade, vendaval, granizo, geada e frio (INMET)."
+padrao = true
+
+[[configuracoes]]
+chave = "calor"
+tipo = "liga_desliga"
+titulo = "Calor e ar seco"
+ajuda = "Onda de calor e baixa umidade (INMET)."
+padrao = true
+
+[[configuracoes]]
+chave = "terremoto"
+tipo = "liga_desliga"
+titulo = "Terremotos"
+ajuda = "Tremores sentidos perto da cidade ou muito fortes na região (USGS)."
+padrao = true
+
+[[configuracoes]]
+chave = "de_noite"
+tipo = "escolha"
+titulo = "De noite (22h às 7h)"
+opcoes = [{valor = "graves", titulo = "Falar só alerta laranja ou vermelho"},
+          {valor = "todos", titulo = "Falar todos os alertas"},
+          {valor = "nenhum", titulo = "Nunca falar; só mostrar na ilha"}]
+padrao = "graves"

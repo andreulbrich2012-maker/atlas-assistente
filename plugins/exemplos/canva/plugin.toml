@@ -1,0 +1,25 @@
+nome = "canva"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Canva pelo servidor MCP oficial: cria designs (post, convite, apresentação, cartaz), procura e abre seus designs, redimensiona e exporta em PDF ou imagem. Publicar e apagar sempre perguntam antes."
+permissoes = ["internet"]
+para = ["criador", "estudante", "todos"]
+exemplos = ["cria um convite de aniversário no Canva",
+            "faz um post para o Instagram no Canva sobre a feira de ciências",
+            "procura no Canva a apresentação de geografia",
+            "exporta em PDF o meu cartaz do Canva",
+            "entra na minha conta do Canva"]
+
+[[configuracoes]]
+chave = "so_ler"
+tipo = "liga_desliga"
+titulo = "Só ver (não cria nem muda nada)"
+ajuda = "Para entrar: ligue o plugin e diga \"entra na minha conta do Canva\"; o navegador abre na página do Canva. Atenção: o Canva só libera o servidor MCP para apps aprovados por ele. Se ele não aceitar o Atlas, o Atlas avisa e ainda não dá para usar."
+padrao = false
+
+[mcp]
+comando = "{python}"
+args = ["{pasta}/../qualquer_mcp/ponte.py", "--dados", "{dados}", "--so-ler", "{so_ler}", "--tempo", "60",
+        "--servidor", "https://mcp.canva.com/mcp", "--id", "canva", "--nome", "Canva", "--oauth"]
+prefixo = "canva"
+tempo_maximo = 170

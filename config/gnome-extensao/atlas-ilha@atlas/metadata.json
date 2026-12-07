@@ -1,0 +1,9 @@
+{
+  "uuid": "atlas-ilha@atlas",
+  "name": "Atlas — ilha",
+  "description": "Conta ao Atlas (pelo D-Bus com.atlas.Ilha) quais monitores estão em tela cheia e quais janelas estão abertas, e deixa ele focar, minimizar, maximizar, pôr em tela cheia, mover e fechar janelas; mostra o \"mouse do Atlas\" (uma gotinha só visual que vai aonde ele vai clicar).",
+  "shell-version": [
+    "50"
+  ],
+  "version": 3
+}

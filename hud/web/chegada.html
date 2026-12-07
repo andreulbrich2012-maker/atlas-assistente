@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chegada do Atlas</title>
+<style>
+  :root {
+    --ambar: #F29A1E;
+    --ouro: #E8B14A;
+    --ouro-claro: #FFC468;
+    --nucleo: #FFF0C8;
+    --linha: rgba(232, 177, 74, 0.55);
+    --linha-fraca: rgba(232, 177, 74, 0.22);
+    --fundo-painel: rgba(40, 24, 4, 0.55);
+    --mono: "Fira Code", "DejaVu Sans Mono", monospace;
+    --texto: "Inter", "DejaVu Sans", sans-serif;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: none; }
+  body { color: var(--ouro); font-family: var(--texto); transition: opacity 1.2s ease; }
+  body.saindo { opacity: 0; }
+  canvas { position: fixed; inset: 0; display: block; z-index: 1; }
+
+  /* fundo: pontinhos e vinheta (estáticos) */
+  #grade { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 2s ease;
+    background:
+      radial-gradient(ellipse at center, rgba(242,154,30,0.10) 0%, rgba(0,0,0,0) 55%),
+      radial-gradient(rgba(232,177,74,0.16) 1px, transparent 1.4px) 0 0 / 32px 32px; }
+  #grade.ligada { opacity: 1; }
+  /* clarão da batida (só a opacidade muda: barato) */
+  #flash { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at var(--fx, 50%) 55%, rgba(255,196,104,0.55), rgba(242,154,30,0.12) 45%, transparent 75%); }
+
+  /* palco: 1920x1080, escalado para caber na tela */
+  #palco { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; z-index: 2;
+    transform-origin: 0 0; pointer-events: none; }
+
+  /* varredura do começo */
+  #varredura { position: fixed; left: 0; right: 0; height: 3px; top: -10px; z-index: 3; opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--ouro-claro), transparent);
+    box-shadow: 0 0 24px 6px rgba(242,154,30,0.45); }
+  #varredura.ativa { animation: varrer 1.1s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes varrer { 0% { top: -10px; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+  /* anéis 2D em volta do orbe */
+  #aneis { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+  #aneis .anel { transform-origin: 960px 540px; opacity: 0; transition: opacity 1s ease; }
+  #aneis .anel.ligado { opacity: 1; }
+  #aneis .gira { transform-origin: 960px 540px; animation: girar 40s linear infinite; }
+  #aneis .gira.ao-contrario { animation-duration: 28s; animation-direction: reverse; }
+  #aneis .gira.rapido { animation-duration: 14s; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .onda { fill: none; stroke: var(--ouro-claro); stroke-width: 2; opacity: 0; }
+  .onda.ativa { animation: onda 1.6s ease-out forwards; }
+  @keyframes onda { 0% { r: 120; opacity: 0.9; stroke-width: 4; } 100% { r: 900; opacity: 0; stroke-width: 1; } }
+
+  /* linhas que ligam o orbe aos painéis */
+  .ligacao { fill: none; stroke: var(--linha); stroke-width: 1.2; stroke-dasharray: 900; stroke-dashoffset: 900; }
+  .ligacao.ligada { transition: stroke-dashoffset 0.9s ease-out; stroke-dashoffset: 0; }
+  .ponta { fill: var(--ouro-claro); opacity: 0; transition: opacity .3s ease .7s; }
+  .ponta.ligada { opacity: 1; }
+
+  /* títulos do topo */
+  #topo { position: absolute; left: 0; right: 0; top: 34px; text-align: center; opacity: 0;
+    transition: opacity 1.2s ease; }
+  #topo.ligado { opacity: 1; }
+  #topo .marca { font-size: 15px; letter-spacing: 0.9em; color: var(--ouro-claro); font-weight: 600; padding-left: .9em; }
+  #topo .sub { margin-top: 8px; font-size: 11px; letter-spacing: 0.45em; color: var(--ouro); opacity: .75; }
+
+  /* painéis */
+  .painel { position: absolute; width: 430px; box-sizing: border-box; padding: 16px 20px 18px;
+    background: var(--fundo-painel); border: 1px solid var(--linha-fraca);
+    opacity: 0; clip-path: inset(0 100% 0 0); }
+  .painel.ligado { animation: abrir 0.7s cubic-bezier(.2,.8,.2,1) forwards, piscar 0.5s steps(1) 1; }
+  .painel.ligado.pulsoA { animation: abrir 0.7s cubic-bezier(.2,.8,.2,1) forwards, pulsoA 0.35s ease-out 1; }
+  .painel.ligado.pulsoB { animation: abrir 0.7s cubic-bezier(.2,.8,.2,1) forwards, pulsoB 0.35s ease-out 1; }
+  @keyframes abrir { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
+  @keyframes piscar { 0% { filter: brightness(2.2); } 20% { filter: brightness(.6); } 40% { filter: brightness(1.6); } 60% { filter: none; } }
+  @keyframes pulsoA { 0% { border-color: var(--ouro-claro); box-shadow: 0 0 26px rgba(242,154,30,.55); } 100% { border-color: var(--linha-fraca); box-shadow: none; } }
+  @keyframes pulsoB { 0% { border-color: var(--ouro-claro); box-shadow: 0 0 26px rgba(242,154,30,.55); } 100% { border-color: var(--linha-fraca); box-shadow: none; } }
+  .painel::before, .painel::after { content: ""; position: absolute; width: 16px; height: 16px;
+    border: 2px solid var(--ouro-claro); }
+  .painel::before { left: -2px; top: -2px; border-right: none; border-bottom: none; }
+  .painel::after { right: -2px; bottom: -2px; border-left: none; border-top: none; }
+  .cabeca { display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; letter-spacing: 0.32em; color: var(--ouro-claro); font-weight: 600;
+    padding-bottom: 9px; margin-bottom: 12px; border-bottom: 1px solid var(--linha-fraca); }
+  .cabeca .cod { font-family: var(--mono); letter-spacing: 0.1em; opacity: .6; font-weight: 400; }
+  .grande { font-family: var(--mono); font-size: 74px; line-height: 1; color: var(--nucleo);
+    text-shadow: 0 0 18px rgba(242,154,30,0.7); letter-spacing: 0.02em; }
+  .grande small { font-size: 30px; color: var(--ouro); text-shadow: none; margin-left: 6px; }
+  .linha-info { margin-top: 10px; font-size: 13px; letter-spacing: 0.22em; color: var(--ouro); }
+  .regua { margin-top: 12px; height: 10px; background:
+    repeating-linear-gradient(90deg, var(--linha) 0 1px, transparent 1px 10px) bottom / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--ouro-claro) 0 1px, transparent 1px 50px) bottom / 100% 10px no-repeat; opacity: .7; }
+
+  .medida { margin: 4px 0 14px; }
+  .medida .rotulo { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 0.28em; }
+  .medida .valor { font-family: var(--mono); font-size: 26px; color: var(--nucleo); letter-spacing: 0;
+    text-shadow: 0 0 12px rgba(242,154,30,0.6); }
+  .medida .valor small { font-size: 14px; color: var(--ouro); text-shadow: none; }
+  .barra { position: relative; height: 8px; margin-top: 6px; border: 1px solid var(--linha-fraca);
+    background: repeating-linear-gradient(90deg, rgba(232,177,74,.10) 0 6px, transparent 6px 8px); }
+  .barra i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: repeating-linear-gradient(90deg, var(--ambar) 0 6px, transparent 6px 8px);
+    box-shadow: 0 0 10px rgba(242,154,30,.6); }
+  .barra.quente i { background: repeating-linear-gradient(90deg, #FF6B4A 0 6px, transparent 6px 8px); }
+
+  .evento { display: grid; grid-template-columns: 118px 1fr; gap: 12px; padding: 9px 0;
+    border-bottom: 1px dashed var(--linha-fraca); opacity: 0; transform: translateX(14px);
+    transition: opacity .4s ease, transform .4s ease; }
+  .evento.ligado { opacity: 1; transform: none; }
+  .evento:last-child { border-bottom: none; }
+  .evento .quando { font-family: var(--mono); font-size: 14px; color: var(--nucleo); }
+  .evento .tipo { font-size: 10px; letter-spacing: 0.3em; color: var(--ouro); opacity: .8; margin-top: 3px; }
+  .evento .texto { font-size: 15px; letter-spacing: 0.08em; color: var(--ouro-claro);
+    text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: center; }
+  .vazio { font-size: 13px; letter-spacing: 0.22em; color: var(--ouro); opacity: .8; padding: 10px 0; }
+
+  #log { font-family: var(--mono); font-size: 14px; line-height: 1.75; color: var(--ouro); white-space: pre; }
+  #log .ok { color: var(--nucleo); }
+  #log .alerta { color: #FF8A5C; }
+  .cursor { display: inline-block; width: 8px; height: 15px; background: var(--ouro-claro);
+    vertical-align: -2px; margin-left: 6px; animation: piscaCursor 1s steps(1) infinite; }
+  @keyframes piscaCursor { 50% { opacity: 0; } }
+
+  .par { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 0.26em;
+    padding: 7px 0; border-bottom: 1px dashed var(--linha-fraca); }
+  .par:last-child { border-bottom: none; }
+  .par b { font-family: var(--mono); font-weight: 400; color: var(--nucleo); letter-spacing: 0.06em; font-size: 14px; }
+
+  /* SISTEMAS ONLINE */
+  #online { position: absolute; left: 0; right: 0; top: 946px; text-align: center; opacity: 0; }
+  #online.ligado { animation: chegarOnline 1.2s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes chegarOnline { 0% { opacity: 0; letter-spacing: 1.6em; } 30% { opacity: 1; } 100% { opacity: 1; letter-spacing: 0.6em; } }
+  #online .texto { display: inline-block; font-size: 34px; font-weight: 600; color: var(--nucleo);
+    letter-spacing: inherit; padding-left: 0.6em;
+    text-shadow: 0 0 22px rgba(242,154,30,0.9), 0 0 4px rgba(255,240,200,.8); }
+  #online .traco { display: inline-block; vertical-align: middle; width: 90px; height: 1px; margin: 0 20px;
+    background: linear-gradient(90deg, transparent, var(--ouro-claro)); }
+  #online .traco.dir { background: linear-gradient(90deg, var(--ouro-claro), transparent); }
+  #online .bemvindo { margin-top: 12px; font-size: 13px; letter-spacing: 0.5em; color: var(--ouro); padding-left: .5em; }
+
+  /* inicialização (monitor lateral) */
+  #grande { position: absolute; left: 0; right: 0; top: 300px; text-align: center; display: none; }
+  #titulo { opacity: 0; transition: opacity .8s ease; }
+  #titulo.ligado { opacity: 1; }
+  #titulo .marca { font-size: 150px; font-weight: 700; letter-spacing: 0.32em; padding-left: .32em; color: var(--nucleo);
+    text-shadow: 0 0 40px rgba(242,154,30,.75), 0 0 6px rgba(255,240,200,.8); line-height: 1; }
+  #titulo .sub { margin-top: 22px; font-size: 16px; letter-spacing: 0.7em; padding-left: .7em; color: var(--ouro-claro); }
+  #boot { position: absolute; left: 460px; width: 1000px; top: 580px; display: none; opacity: 0; transition: opacity .5s ease; }
+  #boot.ligado { opacity: 1; }
+  #etapas { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 13px; letter-spacing: .18em; }
+  #etapas span { color: rgba(232,177,74,.35); transition: color .25s ease, text-shadow .25s ease; }
+  #etapas span::before { content: "□ "; }
+  #etapas span.ok { color: var(--nucleo); text-shadow: 0 0 10px rgba(242,154,30,.8); }
+  #etapas span.ok::before { content: "■ "; color: var(--ambar); }
+  #boot .trilho { position: relative; height: 1px; margin-top: 16px; background: var(--linha-fraca); }
+  #boot-barra { position: absolute; left: 0; right: 0; top: -1px; height: 3px; transform-origin: left; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--ambar), var(--nucleo)); box-shadow: 0 0 12px rgba(242,154,30,.8); }
+  #boot .rodape { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; letter-spacing: .32em; color: var(--ouro); }
+  #boot .rodape b { font-family: var(--mono); font-weight: 400; color: var(--nucleo); letter-spacing: .1em; font-size: 14px; }
+  #boot.pronto #boot-estado::after { content: "SISTEMAS ONLINE"; color: var(--nucleo); }
+  #boot:not(.pronto) #boot-estado::after { content: "INICIALIZANDO"; }
+
+  /* sinal de áudio (monitor lateral): barras finas na batida */
+  #sinal { position: absolute; left: 460px; width: 1000px; top: 770px; display: none; }
+  #sinal .rotulo { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .32em; color: var(--ouro);
+    border-bottom: 1px solid var(--linha-fraca); padding-bottom: 8px; }
+  #equalizador { display: flex; height: 110px; margin-top: 10px; gap: 4px; align-items: flex-end; opacity: 0; transition: opacity .6s ease; }
+  #equalizador.ligado { opacity: 1; }
+  #equalizador i { flex: 1; height: 100%; transform-origin: bottom; transform: scaleY(.04); will-change: transform;
+    background: linear-gradient(0deg, var(--ambar), var(--ouro-claro)); opacity: .85; }
+  #telemetria { position: absolute; left: 0; right: 0; top: 960px; text-align: center; display: none; opacity: 0;
+    font-family: var(--mono); font-size: 15px; letter-spacing: .14em; color: var(--ouro-claro); transition: opacity .6s ease; }
+  #telemetria.ligado { opacity: 1; }
+
+  /* réguas que se desenham de ponta a ponta do palco (os dois monitores) */
+  #reguas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; clip-path: inset(0 100% 0 0);
+    transition: clip-path .7s linear; }
+  #reguas.ligado { clip-path: inset(0 0 0 0); }
+
+  /* cada monitor mostra a sua parte do palco */
+  .papel-principal #p-hora, .papel-principal #p-fora,
+  .papel-principal #lig-hora, .papel-principal #lig-fora,
+  .papel-principal #pt-hora, .papel-principal #pt-fora { display: none; }
+  .papel-principal #topo,
+  .papel-lateral #aneis, .papel-lateral #topo, .papel-lateral #online,
+  .papel-lateral #p-sistema, .papel-lateral #p-agenda, .papel-lateral #p-log, .papel-lateral #p-sessao { display: none; }
+  .papel-lateral #grande, .papel-lateral #boot, .papel-lateral #sinal,
+  .papel-lateral #telemetria { display: block; }
+  .papel-lateral #p-hora { top: 80px !important; }
+  .papel-lateral #p-fora { top: 80px !important; }
+</style>
+</head>
+<body>
+<div id="grade"></div>
+<div id="varredura"></div>
+<div id="flash"></div>
+<div id="palco">
+  <svg id="aneis" viewBox="0 0 1920 1080">
+    <g class="anel" id="anel1"><g class="gira">
+      <circle cx="960" cy="540" r="352" fill="none" stroke="rgba(232,177,74,.35)" stroke-width="1" stroke-dasharray="2 7"/>
+      <path d="M 960 168 A 372 372 0 0 1 1300 390" fill="none" stroke="#E8B14A" stroke-width="2" opacity=".8"/>
+      <path d="M 960 912 A 372 372 0 0 1 620 690" fill="none" stroke="#E8B14A" stroke-width="2" opacity=".8"/>
+    </g></g>
+    <g class="anel" id="anel2"><g class="gira ao-contrario">
+      <circle cx="960" cy="540" r="400" fill="none" stroke="rgba(242,154,30,.5)" stroke-width="6" stroke-dasharray="1 13"/>
+      <path d="M 1360 540 A 400 400 0 0 1 1243 823" fill="none" stroke="#F29A1E" stroke-width="1.5"/>
+      <path d="M 560 540 A 400 400 0 0 1 677 257" fill="none" stroke="#F29A1E" stroke-width="1.5"/>
+    </g></g>
+    <g class="anel" id="anel3"><g class="gira rapido">
+      <circle cx="960" cy="540" r="318" fill="none" stroke="rgba(255,196,104,.55)" stroke-width="1" stroke-dasharray="60 30 8 30"/>
+    </g></g>
+    <g class="anel" id="mira">
+      <line x1="960" y1="96" x2="960" y2="126" stroke="#FFC468" stroke-width="1.5"/>
+      <line x1="516" y1="540" x2="546" y2="540" stroke="#FFC468" stroke-width="1.5"/>
+      <line x1="1374" y1="540" x2="1404" y2="540" stroke="#FFC468" stroke-width="1.5"/>
+    </g>
+    <circle class="onda" id="onda1" cx="960" cy="540" r="120"/>
+    <circle class="onda" id="onda2" cx="960" cy="540" r="120"/>
+    <!-- ligações orbe -> painéis -->
+    <polyline class="ligacao" id="lig-hora" points="700,300 590,190 512,190"/>
+    <polyline class="ligacao" id="lig-fora" points="1220,300 1330,190 1408,190"/>
+    <polyline class="ligacao" id="lig-sistema" points="606,540 560,540 560,520 512,520"/>
+    <polyline class="ligacao" id="lig-agenda" points="1314,540 1360,540 1360,520 1408,520"/>
+    <polyline class="ligacao" id="lig-log" points="700,780 590,860 512,860"/>
+    <polyline class="ligacao" id="lig-sessao" points="1220,780 1330,860 1408,860"/>
+    <circle class="ponta" id="pt-hora" cx="512" cy="190" r="3.5"/>
+    <circle class="ponta" id="pt-fora" cx="1408" cy="190" r="3.5"/>
+    <circle class="ponta" id="pt-sistema" cx="512" cy="520" r="3.5"/>
+    <circle class="ponta" id="pt-agenda" cx="1408" cy="520" r="3.5"/>
+    <circle class="ponta" id="pt-log" cx="512" cy="860" r="3.5"/>
+    <circle class="ponta" id="pt-sessao" cx="1408" cy="860" r="3.5"/>
+  </svg>
+
+  <div id="topo">
+    <div class="marca">ATLAS</div>
+    <div class="sub">PROTOCOLO DE CHEGADA</div>
+  </div>
+
+  <svg id="reguas" viewBox="0 0 1920 1080">
+    <line x1="0" y1="16" x2="1920" y2="16" stroke="rgba(232,177,74,.45)" stroke-width="1"/>
+    <line x1="0" y1="20" x2="1920" y2="20" stroke="rgba(232,177,74,.4)" stroke-width="8" stroke-dasharray="1 19"/>
+    <line x1="0" y1="22" x2="1920" y2="22" stroke="#FFC468" stroke-width="12" stroke-dasharray="1 99"/>
+    <line x1="0" y1="1064" x2="1920" y2="1064" stroke="rgba(232,177,74,.45)" stroke-width="1"/>
+    <line x1="0" y1="1060" x2="1920" y2="1060" stroke="rgba(232,177,74,.4)" stroke-width="8" stroke-dasharray="1 19"/>
+    <line x1="0" y1="1058" x2="1920" y2="1058" stroke="#FFC468" stroke-width="12" stroke-dasharray="1 99"/>
+  </svg>
+
+  <div id="grande">
+    <div id="titulo"><div class="marca">ATLAS</div><div class="sub">PROTOCOLO DE CHEGADA</div></div>
+  </div>
+  <div id="boot">
+    <div id="etapas"></div>
+    <div class="trilho"><div id="boot-barra"></div></div>
+    <div class="rodape"><span id="boot-estado"></span><b id="boot-pct">000%</b></div>
+  </div>
+  <div id="sinal">
+    <div class="rotulo"><span>SINAL DE ÁUDIO</span><span>94 BPM</span></div>
+    <div id="equalizador"></div>
+  </div>
+  <div id="telemetria"></div>
+
+  <div class="painel" id="p-hora" style="left:80px; top:110px">
+    <div class="cabeca"><span>HORA LOCAL</span><span class="cod">01</span></div>
+    <div class="grande"><span id="hora">00:00</span><small id="seg">00</small></div>
+    <div class="linha-info" id="data"></div>
+    <div class="regua"></div>
+  </div>
+
+  <div class="painel" id="p-fora" style="left:1410px; top:110px">
+    <div class="cabeca"><span>TEMPO FORA</span><span class="cod">02</span></div>
+    <div class="grande" id="fora">00:00:00</div>
+    <div class="linha-info" id="fora-texto"></div>
+    <div class="regua"></div>
+  </div>
+
+  <div class="painel" id="p-sistema" style="left:80px; top:392px">
+    <div class="cabeca"><span>SISTEMA</span><span class="cod">03</span></div>
+    <div class="medida"><div class="rotulo"><span>CPU</span><span class="valor"><span id="cpu">0</span><small> %</small></span></div>
+      <div class="barra"><i id="b-cpu"></i></div></div>
+    <div class="medida"><div class="rotulo"><span>MEMÓRIA</span><span class="valor"><span id="ram">0</span><small> %</small></span></div>
+      <div class="barra"><i id="b-ram"></i></div></div>
+    <div class="medida" style="margin-bottom:2px"><div class="rotulo"><span>TEMPERATURA</span><span class="valor"><span id="temp">0</span><small> °C</small></span></div>
+      <div class="barra" id="barra-temp"><i id="b-temp"></i></div></div>
+  </div>
+
+  <div class="painel" id="p-agenda" style="left:1410px; top:392px">
+    <div class="cabeca"><span>PRÓXIMOS EVENTOS</span><span class="cod">04</span></div>
+    <div id="eventos"></div>
+  </div>
+
+  <div class="painel" id="p-log" style="left:80px; top:740px">
+    <div class="cabeca"><span>DIAGNÓSTICO</span><span class="cod">05</span></div>
+    <div id="log"></div>
+  </div>
+
+  <div class="painel" id="p-sessao" style="left:1410px; top:740px">
+    <div class="cabeca"><span>SESSÃO</span><span class="cod">06</span></div>
+    <div class="par"><span>USUÁRIO</span><b id="usuario">—</b></div>
+    <div class="par"><span>LOCAL</span><b>CASA</b></div>
+    <div class="par"><span>PC LIGADO HÁ</span><b id="uptime">—</b></div>
+    <div class="par"><span>SAIU ÀS</span><b id="saiu">—</b></div>
+  </div>
+
+  <div id="online">
+    <span class="traco"></span><span class="texto">SISTEMAS ONLINE</span><span class="traco dir"></span>
+    <div class="bemvindo" id="bemvindo">BEM-VINDO DE VOLTA</div>
+  </div>
+</div>
+<script type="module" src="chegada.js"></script>
+</body>
+</html>

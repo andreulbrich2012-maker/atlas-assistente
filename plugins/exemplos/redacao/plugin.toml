@@ -1,0 +1,31 @@
+nome = "redacao"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Redação: corrige no modelo do ENEM, com nota de 0 a 200 em cada uma das 5 competências (total até 1000), aponta o que melhorar, guarda o histórico das notas e sorteia temas de anos anteriores para treinar."
+permissoes = ["arquivos"]
+entrada = "principal:plugin"
+para = ["estudante"]
+exemplos = [
+  "corrige minha redação",
+  "corrige a redação que está nos documentos",
+  "me dá um tema de redação para treinar",
+  "qual foi o tema do ENEM de 2019?",
+  "como estão minhas notas de redação?",
+]
+
+[[configuracoes]]
+chave = "pasta"
+tipo = "texto"
+titulo = "Pasta das redações"
+ajuda = "Onde procurar a redação mais nova (arquivo com \"reda\" no nome: .txt, .docx, .odt ou .md). Vazio = Documentos, Downloads e Área de Trabalho."
+dica = "~/Documentos/Redações"
+maximo = 300
+padrao = ""
+
+[[configuracoes]]
+chave = "rigor"
+tipo = "escolha"
+titulo = "Rigor da correção"
+ajuda = "ENEM: corrige como a banca. Treino: mesma régua, mas os comentários começam pelo que ficou bom."
+opcoes = [{valor = "enem", titulo = "Como a banca do ENEM"}, {valor = "treino", titulo = "Treino (mais incentivo)"}]
+padrao = "enem"

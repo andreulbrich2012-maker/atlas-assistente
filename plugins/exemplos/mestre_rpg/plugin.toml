@@ -1,0 +1,34 @@
+nome = "mestre_rpg"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "O Atlas vira mestre de RPG: narra aventuras por voz, rola dados com modificador e vantagem (2d6+3, d20), guarda as fichas dos personagens (vida, atributos, itens) e lembra onde a história parou."
+permissoes = []
+entrada = "principal:plugin"
+para = ["todos", "familia"]
+exemplos = [
+  "vamos jogar RPG",
+  "cria minha ficha: Tuca, elfa arqueira",
+  "rola um d20 com vantagem mais 3",
+  "minha personagem levou 4 de dano",
+  "continua a aventura de ontem",
+]
+
+[[configuracoes]]
+chave = "estilo"
+tipo = "escolha"
+titulo = "Estilo das aventuras"
+opcoes = [
+  {valor = "fantasia", titulo = "Fantasia (dragões, magia, masmorras)"},
+  {valor = "ficcao", titulo = "Ficção científica (naves, robôs, planetas)"},
+  {valor = "misterio", titulo = "Mistério (detetive, cidade, pistas)"},
+  {valor = "terror_leve", titulo = "Terror leve (sustos sem nada pesado)"},
+]
+padrao = "fantasia"
+
+[[configuracoes]]
+chave = "tamanho"
+tipo = "escolha"
+titulo = "Tamanho da narração"
+ajuda = "Quanto o mestre fala de cada vez, antes de perguntar o que você faz."
+opcoes = [{valor = "curta", titulo = "Curta (2 ou 3 frases)"}, {valor = "media", titulo = "Média (até 5 frases)"}]
+padrao = "curta"

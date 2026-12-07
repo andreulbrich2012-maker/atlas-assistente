@@ -1,0 +1,32 @@
+# Bibliotecas Python do Atlas (lista do doc "Atlas — Plano completo").
+# O Silero VAD vem dentro do openwakeword (versão onnx, sem PyTorch).
+# O openwakeword é instalado à parte pelo instalar.sh (sem dependências),
+# porque ele exige o tflite-runtime, que não existe para o Python novo; usamos o onnxruntime.
+anthropic
+groq
+edge-tts
+sounddevice
+numpy
+PySide6
+apscheduler
+psutil
+send2trash
+mss
+fastapi
+uvicorn
+qrcode
+python-multipart     # upload do áudio do celular (/api/falar)
+websockets           # /api/eventos (avisos para o celular/relógio)
+python-dotenv
+# dependências do openwakeword (modo onnx)
+onnxruntime
+scipy
+scikit-learn
+tqdm
+requests
+chess
+# Opcionais, instalados por config/instalar_local.sh (rodam no PC, sem internet):
+#   piper-tts        voz Piper, reserva automática da voz (o instalar.sh já instala)
+#   faster-whisper   ouvido local (só se a pessoa escolher "No seu PC")
+# OpenAI, Gemini e Groq (cérebro, ouvido e voz) falam por HTTP com o httpx, que já vem com o
+# anthropic: nenhum pacote a mais.
