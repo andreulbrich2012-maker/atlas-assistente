@@ -393,6 +393,21 @@ class JanelaAjustes(QWidget):
         self.aviso.hide()
         direita.addSpacing(8)
         direita.addWidget(self.aviso)
+
+        # ---- versão nova (procurada a cada hora pelo plugin de atualizações)
+        self.faixa_versao = QFrame()
+        self.faixa_versao.setObjectName("faixa")
+        h = QHBoxLayout(self.faixa_versao)
+        h.setContentsMargins(14, 8, 8, 8)
+        self.texto_versao = _rotulo("", "aviso")
+        h.addWidget(self.texto_versao, 1)
+        self.botao_atualizar = QPushButton("Atualizar")
+        self.botao_atualizar.setCursor(Qt.PointingHandCursor)
+        self.botao_atualizar.clicked.connect(self.atualizar_atlas)
+        h.addWidget(self.botao_atualizar)
+        self.faixa_versao.hide()
+        self._resultado_atualizacao = None        # (ok, mensagem) quando a instalação acaba
+        direita.addWidget(self.faixa_versao)
         tudo.addLayout(direita, 1)
 
         self.lateral.escolheu.connect(self._ir)
@@ -1509,8 +1524,45 @@ class JanelaAjustes(QWidget):
         self.com_o_pc.setChecked(bool(e["com_o_pc"]))
         self.com_o_pc.blockSignals(False)
         self.atualizar_gastos()
+        self._mostrar_versao_nova()
         if getattr(self, "pagina_atual", "") == "plugins":
             self._status_plugins()
+
+    # ---------- versão nova do Atlas
+    def _mostrar_versao_nova(self):
+        from config import atualizacao
+        if self._resultado_atualizacao is not None:
+            ok, msg = self._resultado_atualizacao
+            self._resultado_atualizacao = None
+            self.texto_versao.setText(msg)
+            self.botao_atualizar.setEnabled(not ok)
+            self.botao_atualizar.setText("Tentar de novo")
+            return
+        if not self.botao_atualizar.isEnabled():       # instalando: não mexe no texto
+            return
+        nova = atualizacao.nova_disponivel() if atualizacao.pode_atualizar() else None
+        if nova:
+            self.texto_versao.setText(f"Versão nova do Atlas: {nova['versao']} "
+                                      f"(esta é a {atualizacao.versao_atual()}).")
+        self.faixa_versao.setVisible(bool(nova))
+
+    def atualizar_atlas(self):
+        import threading
+        from config import atualizacao
+        nova = atualizacao.nova_disponivel()
+        if not nova:
+            return
+        self.botao_atualizar.setEnabled(False)
+        self.texto_versao.setText(f"Baixando a versão {nova['versao']}… Quando a janela "
+                                  "pedir, digite a sua senha do computador.")
+
+        def trabalhar():
+            ok, msg = atualizacao.instalar(nova)
+            if ok:
+                atualizacao.reiniciar_atualizado()
+            self._resultado_atualizacao = (ok, msg)
+
+        threading.Thread(target=trabalhar, name="atlas-atualizar", daemon=True).start()
 
     # ---------- ações
     def _rodar_systemctl(self, cmd: list[str]):

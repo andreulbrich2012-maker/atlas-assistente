@@ -1,0 +1,13 @@
+nome = "atualizacoes"
+versao = "1.0.0"
+autor = "Atlas"
+descricao = "Procura versão nova do Atlas a cada hora. Quando tem, mostra na ilha e nos Ajustes; diga \"atualiza o Atlas\" ou aperte Atualizar. O Ubuntu pede a sua senha para instalar e o Atlas reinicia sozinho, com a memória e as preferências iguais."
+permissoes = ["internet"]
+entrada = "principal:plugin"
+obrigatorio = true
+para = ["todos"]
+exemplos = [
+  "atualiza o Atlas",
+  "tem versão nova do Atlas?",
+  "qual é a versão do Atlas?",
+]

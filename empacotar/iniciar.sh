@@ -3,7 +3,10 @@
 # Na primeira vez (ou depois de atualizar o pacote) prepara o Atlas na pasta da pessoa
 # (~/.local/share/atlas-assistente), sem senha, com uma barrinha de progresso. Depois abre os
 # Ajustes; no primeiro uso eles começam pelo configurador ("Vamos começar").
+# Com --atualizar (chamado pelo próprio Atlas depois de instalar a versão nova): prepara a
+# versão nova e reinicia o serviço, sem abrir os Ajustes.
 set -uo pipefail
+MODO="${1:-}"
 ORIGEM=/usr/share/atlas-assistente
 APP="$HOME/.local/share/atlas-assistente"
 LOG="$HOME/.local/share/atlas-assistente-instalacao.log"
@@ -37,6 +40,13 @@ if precisa_preparar; then
       --text="Não deu para preparar o Atlas. Confira a internet e abra de novo.\n\nDetalhes em:\n$LOG" 2>/dev/null
     exit 1
   fi
+fi
+
+if [ "$MODO" = "--atualizar" ]; then
+  systemctl --user restart app-com.atlas.Atlas.service 2>/dev/null \
+    || systemctl --user restart atlas.service 2>/dev/null || true
+  notify-send -i com.atlas.Atlas "Atlas" "Atualizado para a versão $(cat "$APP/VERSAO")." 2>/dev/null || true
+  exit 0
 fi
 
 exec "$APP/atlas.sh" ajustes

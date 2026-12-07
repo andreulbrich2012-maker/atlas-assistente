@@ -23,6 +23,7 @@ PLUGINS = {
     "alertas": ("dia", "Alertas", "🚨"), "lembretes": ("dia", "Lembretes e alarmes", "⏰"),
     "agenda": ("dia", "Agenda do Atlas", "📅"), "clima": ("dia", "Clima", "🌤"),
     "rotinas": ("dia", "Rotinas do dia", "🌅"), "controle_pc": ("dia", "Controle do PC", "🖥"),
+    "atualizacoes": ("dia", "Atualizações do Atlas", "⬆️"),
     # aparelhos
     "navegador": ("aparelhos", "Navegador do Atlas", "🌐"), "tv": ("aparelhos", "TV", "📺"),
     "celular": ("aparelhos", "Celular", "📱"), "relogio": ("aparelhos", "Relógio", "⌚"),

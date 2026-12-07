@@ -339,3 +339,19 @@ def test_plugins_pesquisa_filtros_e_obrigatorios_fora_da_lista(pasta_temporaria,
     esperar(10)
     assert not j.cartoes_plugin["musica_falsa"].isHidden()
     j.close()
+
+
+def test_versao_nova_aparece_com_botao_atualizar(pasta_temporaria, monkeypatch):
+    from config import atualizacao
+    j = _janela_ligada()
+    j.atualizar()
+    assert j.faixa_versao.isHidden()                         # sem versão nova: nada
+    monkeypatch.setattr(atualizacao, "pode_atualizar", lambda: True)
+    monkeypatch.setattr(atualizacao, "versao_atual", lambda: "0.1.1")
+    monkeypatch.setattr(atualizacao, "nova_disponivel", lambda: {"versao": "0.2.0", "deb": "x"})
+    j.atualizar()
+    assert not j.faixa_versao.isHidden() and "0.2.0" in j.texto_versao.text()
+    j._resultado_atualizacao = (False, "A instalação foi cancelada.")
+    j.atualizar()
+    assert "cancelada" in j.texto_versao.text() and j.botao_atualizar.isEnabled()
+    j.close()
