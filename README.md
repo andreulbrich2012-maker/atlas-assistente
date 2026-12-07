@@ -32,6 +32,19 @@ powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 Não pede senha de administrador. O que já funciona e o que ainda falta testar está em
 [docs/windows.md](docs/windows.md).
 
+## Instalar (Mac, beta testing)
+
+A versão do Mac é nova e ainda está em teste (macOS 13 ou mais novo). Baixe o zip, extraia,
+abra a pasta no Terminal e rode:
+
+```bash
+./instalar_mac.sh
+```
+
+Não pede senha. Na primeira vez o macOS pede as permissões de Microfone, Acessibilidade,
+Monitoramento de Entrada e Gravação de Tela. O que já funciona e o que falta testar está em
+[docs/mac.md](docs/mac.md).
+
 ## Primeiro uso
 
 Na primeira vez abre o configurador ("Vamos começar"): você diz seu nome e sua idade, escolhe a

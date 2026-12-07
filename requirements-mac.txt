@@ -1,0 +1,9 @@
+# Só no Mac (o instalar_mac.sh instala junto com o requirements.txt).
+# Janelas, monitores e tela travada (Quartz) e ler a tela e clicar em botões (Acessibilidade)
+pyobjc-framework-Quartz
+pyobjc-framework-ApplicationServices
+pyobjc-framework-Cocoa
+# Teclas do Atlas (precisa da permissão "Monitoramento de Entrada")
+pynput
+# Nome "atlas" no Monitor de Atividade
+setproctitle

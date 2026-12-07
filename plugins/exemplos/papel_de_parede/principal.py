@@ -197,8 +197,8 @@ def clima_agora() -> str:
 
 
 def disponivel() -> str | None:
-    if not sys.platform.startswith(("linux", "win")):
-        return "O papel de parede vivo só funciona no Linux com GNOME e no Windows."
+    if not sys.platform.startswith(("linux", "win", "darwin")):
+        return "O papel de parede vivo só funciona no Linux com GNOME, no Windows e no Mac."
     if not gsettings("get", FUNDO, "picture-uri")[0]:
         return "O papel de parede vivo só funciona no GNOME."
     return None

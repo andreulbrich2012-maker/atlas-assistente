@@ -1,7 +1,7 @@
-"""Coisas do sistema para plugins, iguais no Linux e no Windows (licença MIT, como o SDK).
+"""Coisas do sistema para plugins, iguais no Linux, no Windows e no Mac (licença MIT, como o SDK).
 
 Use isto em vez de chamar xdg-open, xdg-user-dir, gio trash ou nice direto: assim o plugin
-funciona nos dois sistemas sem mudar nada.
+funciona nos três sistemas sem mudar nada.
 
     from atlas_sdk import sistema
     sistema.abrir("https://...")              # navegador, arquivo ou pasta no programa padrão
@@ -12,7 +12,8 @@ funciona nos dois sistemas sem mudar nada.
     sistema.gsettings("get", "org.gnome.desktop.interface", "color-scheme")
                                                # tema, fundo, acessibilidade (no Windows também)
 
-Por baixo chama a camada plataforma/ do Atlas (plataforma/linux e plataforma/windows).
+Por baixo chama a camada plataforma/ do Atlas (plataforma/linux, plataforma/windows e
+plataforma/mac).
 """
 from __future__ import annotations
 
@@ -21,8 +22,9 @@ from pathlib import Path
 
 WINDOWS = sys.platform == "win32"
 LINUX = sys.platform.startswith("linux")
+MAC = sys.platform == "darwin"
 
-__all__ = ["WINDOWS", "LINUX", "abrir", "pasta", "lixeira", "esvaziar_lixeira",
+__all__ = ["WINDOWS", "LINUX", "MAC", "abrir", "pasta", "lixeira", "esvaziar_lixeira",
            "prioridade_baixa", "fila_pesada", "destacado", "gsettings", "travar_tela", "tela_travada",
            "segundos_parado"]
 

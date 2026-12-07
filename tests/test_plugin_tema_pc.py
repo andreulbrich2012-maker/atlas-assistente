@@ -51,7 +51,7 @@ def test_fora_do_gnome(amb, monkeypatch):
     monkeypatch.setattr(amb.m, "gsettings", lambda *a: (False, ""))
     r = amb.rodar("mudar_tema_pc", paleta="gotinha")
     assert not r.ok and "GNOME" in r.mensagem
-    monkeypatch.setattr(amb.m.sys, "platform", "darwin")          # Windows agora vale; Mac não
+    monkeypatch.setattr(amb.m.sys, "platform", "freebsd")         # Windows e Mac valem; outros não
     assert "Linux" in amb.rodar("mudar_tema_pc").mensagem
 
 

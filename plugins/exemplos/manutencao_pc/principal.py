@@ -24,6 +24,8 @@ from atlas_sdk import Plugin, Resultado, sistema
 
 if sistema.WINDOWS:
     from . import windows as so
+elif sistema.MAC:
+    from . import mac as so
 else:
     from . import linux as so
 

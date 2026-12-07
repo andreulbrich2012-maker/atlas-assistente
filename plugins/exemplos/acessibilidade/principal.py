@@ -76,8 +76,8 @@ def mudar(recurso: str, valor) -> bool:
 
 
 def disponivel() -> str | None:
-    if not sys.platform.startswith(("linux", "win")):
-        return "Isso só funciona no Linux e no Windows por enquanto."
+    if not sys.platform.startswith(("linux", "win", "darwin")):
+        return "Isso só funciona no Linux, no Windows e no Mac por enquanto."
     if ler("letras") is None:
         return "Isso só funciona no GNOME."
     return None

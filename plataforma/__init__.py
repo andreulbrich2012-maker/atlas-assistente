@@ -1,4 +1,4 @@
-"""Camada de plataforma: tudo o que muda entre Linux, Windows (e, depois, Mac) mora aqui.
+"""Camada de plataforma: tudo o que muda entre Linux, Windows e Mac mora aqui.
 
 O resto do Atlas nunca chama um comando do sistema (gsettings, wpctl, systemctl,
 notify-send, xdg-open, /proc...) direto: chama a interface desta pasta, que repassa para a
@@ -7,6 +7,7 @@ implementação do sistema em que está rodando.
   plataforma/<area>.py           a interface (funções com docstring, iguais nos sistemas)
   plataforma/linux/<area>.py     o código de antes, só mudado de lugar
   plataforma/windows/<area>.py   o mesmo para o Windows
+  plataforma/mac/<area>.py       o mesmo para o macOS
 
 Áreas: sistema (abrir, notificar, pastas, lixeira, processos, CPU/memória, rede), audio
 (volume e música tocando), energia (travar, suspender, desligar), atalhos (tecla Home e o
@@ -18,8 +19,8 @@ scanner).
 
 Plugins usam atlas_sdk.sistema (MIT), que chama esta camada.
 
-Conferência: tests/test_plataforma.py olha se as duas implementações têm todas as funções
-da interface (sem importar a do outro sistema).
+Conferência: tests/test_plataforma.py olha se as três implementações têm todas as funções
+da interface (sem importar a dos outros sistemas).
 """
 import importlib
 import sys
@@ -33,9 +34,9 @@ else:
 
 WINDOWS = SISTEMA == "windows"
 LINUX = SISTEMA == "linux"
+MAC = SISTEMA == "mac"
 
-# o Mac usa a do Linux até ganhar a sua (a maior parte só avisa que não tem)
-PASTA = "windows" if WINDOWS else "linux"
+PASTA = SISTEMA
 
 
 def implementacao(area: str):

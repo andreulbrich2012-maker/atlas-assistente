@@ -35,8 +35,8 @@ def gsettings(*args: str) -> tuple[bool, str]:
 
 def disponivel() -> str | None:
     """None se dá para mudar o tema; senão a frase explicando por quê não."""
-    if not sys.platform.startswith(("linux", "win")):
-        return "Trocar o tema do PC só funciona no Linux e no Windows."
+    if not sys.platform.startswith(("linux", "win", "darwin")):
+        return "Trocar o tema do PC só funciona no Linux, no Windows e no Mac."
     ok, _ = gsettings("get", INTERFACE, "color-scheme")
     if not ok:
         return "Trocar o tema só funciona no GNOME."
