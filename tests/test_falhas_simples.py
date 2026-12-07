@@ -71,7 +71,7 @@ def _sem_notify(monkeypatch):
 
     def falta(*a, **k):
         raise FileNotFoundError("notify-send")
-    monkeypatch.setattr(principal.subprocess, "run", falta)
+    monkeypatch.setattr(principal.plat_sistema, "notificar", falta)
     return principal
 
 
@@ -115,13 +115,14 @@ def test_bom_dia_sem_voz_volta_a_dormir(monkeypatch):
 # ---------- tecla Home: fora do GNOME e com erro num comando ----------
 def test_atalho_fora_do_gnome_nao_derruba(monkeypatch):
     from ouvido import atalho
-    monkeypatch.setattr(atalho, "_gs", lambda *a: "")      # sem o esquema: saída vazia
-    atalho.instalar_atalho_gnome()                          # antes: SyntaxError e o Atlas não ligava
+    from plataforma.linux import atalhos as gnome
+    monkeypatch.setattr(gnome, "_gs", lambda *a: "")       # sem o esquema: saída vazia
+    atalho.instalar_atalhos()                               # antes: SyntaxError e o Atlas não ligava
 
     def travou(*a):
         raise subprocess.TimeoutExpired("gsettings", 5)
-    monkeypatch.setattr(atalho, "_gs", travou)
-    atalho.instalar_atalho_gnome()
+    monkeypatch.setattr(gnome, "_gs", travou)
+    atalho.instalar_atalhos()
 
 
 def test_servidor_do_atalho_sobrevive_a_um_erro(tmp_path, monkeypatch):
@@ -161,7 +162,8 @@ def test_outro_pc_nao_mexe_no_som_nem_avisa(monkeypatch):
     def rodar(cmd, tempo=5.0):
         cmds.append(cmd)
         return subprocess.CompletedProcess(cmd, 0, "[]" if cmd[0] == "pw-dump" else "", "")
-    monkeypatch.setattr(d, "rodar", rodar)
+    from plataforma.linux import diagnostico as dl
+    monkeypatch.setattr(dl, "rodar", rodar)
     religou = []
     x = d.Diagnostico(pid=1, religar_microfone=lambda: religou.append(1),
                       segundos_sem_som=lambda: 1.0)

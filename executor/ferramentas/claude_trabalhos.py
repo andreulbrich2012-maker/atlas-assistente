@@ -14,7 +14,7 @@ COMO A SESSÃO NOVA É ABERTA (escolha e porquê, testado em dez/2026 com o CLI 
   claude -p --output-format stream-json --verbose --session-id <uuid> -n <título>
          --permission-mode auto --permission-prompts none [--remote-control <título>]
          [--append-system-prompt <instruções>] -- <tarefa>
-  rodado DESTACADO (start_new_session) com cwd = pasta da tarefa, saída num log .jsonl.
+  rodado DESTACADO (sem prender o Atlas) com cwd = pasta da tarefa, saída num log .jsonl.
   - `claude --bg` seria o ideal (aparece no `claude agents`, dá para `attach`), mas recusa
     pasta que nunca passou pelo "trust" ("Workspace not trusted. Run `claude` in ... once"),
     e o Atlas não deve mexer no ~/.claude.json para confiar pastas sozinho.
@@ -62,6 +62,8 @@ from typing import Callable, Optional
 from executor.contrato import Ferramenta, Nivel, Resultado
 from executor.ferramentas import claude_sessoes as cs
 from executor.ferramentas._comum import normalizar
+import plataforma
+from plataforma import sistema as plat_sistema
 
 log = logging.getLogger("atlas.claude_trabalhos")
 
@@ -99,7 +101,8 @@ def _ajuste(nome: str, padrao):
 
 
 def _cli() -> str:
-    return str(_ajuste("CLAUDE_CLI", Path.home() / ".local/bin/claude"))
+    padrao = Path.home() / ".local/bin" / ("claude.exe" if plataforma.WINDOWS else "claude")
+    return str(_ajuste("CLAUDE_CLI", padrao))
 
 
 def _pasta_trabalhos() -> Path:
@@ -205,8 +208,9 @@ def instrucoes(pasta: Path, tarefa: str, escolar: bool) -> str:
 
 def montar_comando(prompt: str, sessao_id: str, titulo: str, sistema: str = "",
                    retomar: bool = False) -> list:
-    cmd = ["nice", "-n", str(NICE), _cli(), "-p", "--output-format", "stream-json", "--verbose",
-           "--permission-mode", _permissao(), "--permission-prompts", "none", "-n", titulo]
+    cmd = plat_sistema.prioridade_baixa([_cli()], NICE)
+    cmd += ["-p", "--output-format", "stream-json", "--verbose",
+            "--permission-mode", _permissao(), "--permission-prompts", "none", "-n", titulo]
     cmd += ["--resume", sessao_id] if retomar else ["--session-id", sessao_id]
     if _ajuste("CLAUDE_REMOTE", True):
         cmd += ["--remote-control", titulo]
@@ -317,9 +321,8 @@ def silencio(agora: Optional[datetime] = None) -> bool:
 
 def _notificar(texto: str):
     try:
-        subprocess.run(["notify-send", "--app-name=Atlas", "Claude", texto], check=False,
-                       timeout=5, stdin=subprocess.DEVNULL, capture_output=True)
-    except (OSError, subprocess.SubprocessError):
+        plat_sistema.notificar("Claude", texto)
+    except Exception:      # noqa: BLE001
         pass
 
 
@@ -338,9 +341,7 @@ def avisar(texto: str, falar: bool = True):
 def _vivo(pid) -> bool:
     try:
         pid = int(pid)
-        os.kill(pid, 0)
-        cmd = Path(f"/proc/{pid}/cmdline").read_bytes()
-        return b"claude" in cmd
+        return plat_sistema.pid_vivo(pid) and "claude" in plat_sistema.linha_de_comando(pid)
     except (TypeError, ValueError, OSError):
         return False
 
@@ -352,8 +353,8 @@ def _ambiente() -> dict:
     for chave in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL"):
         env.pop(chave, None)          # a key do .env é do Haiku: as tarefas vão pela assinatura
     caminho = str(Path(_cli()).parent)
-    if caminho not in env.get("PATH", "").split(":"):
-        env["PATH"] = caminho + ":" + env.get("PATH", "/usr/bin:/bin")
+    if caminho not in env.get("PATH", "").split(os.pathsep):
+        env["PATH"] = caminho + os.pathsep + env.get("PATH", os.defpath)
     return env
 
 
@@ -362,8 +363,7 @@ def _lancar(cmd: list, pasta: Path, log_path: Path) -> subprocess.Popen:
     erro = open(log_path.with_suffix(".err"), "ab")
     try:
         return subprocess.Popen(cmd, cwd=str(pasta), stdin=subprocess.DEVNULL, stdout=saida,
-                                stderr=erro, start_new_session=True, close_fds=True,
-                                env=_ambiente())
+                                stderr=erro, env=_ambiente(), **plat_sistema.opcoes_destacado())
     finally:
         saida.close()
         erro.close()
@@ -414,10 +414,7 @@ def abrir_no_app(sessao_id: str) -> bool:
     if not re.fullmatch(r"[0-9a-fA-F-]{36}", sessao_id or ""):
         return False
     try:
-        subprocess.Popen(["xdg-open", f"claude://resume?session={sessao_id}"],
-                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
-        return True
+        return plat_sistema.abrir(f"claude://resume?session={sessao_id}")
     except OSError:
         return False
 

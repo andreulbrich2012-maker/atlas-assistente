@@ -63,7 +63,7 @@ def test_resources_casa_o_servico_com_o_desktop():
 
 # ----------------------------------------------------------------- .desktop e ícone
 def test_desktop():
-    from hud.ajustes import instalar
+    from plataforma.linux import instalar_app as instalar
     texto = instalar.desktop("/home/fulano/Atlas")
     cp = configparser.ConfigParser(interpolation=None, strict=True)
     cp.optionxform = str
@@ -79,7 +79,7 @@ def test_desktop():
 
 
 def test_desktop_valido_e_instalado(tmp_path):
-    from hud.ajustes import instalar
+    from plataforma.linux import instalar_app as instalar
     casa = tmp_path / "casa"
     arqs = instalar.instalar(casa, pasta=RAIZ)
     desktop = casa / ".local/share/applications/com.atlas.Atlas.desktop"
@@ -146,7 +146,8 @@ def test_scripts_de_instalacao_sintaxe():
 # ----------------------------------------------------------------- serviço (sem systemd)
 def test_resumo_do_servico(tmp_path):
     from hud.ajustes import servico
-    props = servico.interpretar_show(
+    from plataforma.linux.servico import interpretar_show
+    props = interpretar_show(
         "LoadState=loaded\nActiveState=active\nSubState=running\nUnitFileState=enabled\n"
         "MemoryCurrent=395313152\nCPUUsageNSec=29909000000\n")
     log = tmp_path / "atlas.log"

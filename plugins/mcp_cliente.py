@@ -18,11 +18,14 @@ import itertools
 import json
 import logging
 import os
+import shutil
 import subprocess
 import threading
 import urllib.error
 import urllib.request
 from typing import Optional
+
+from plataforma import sistema as plat_sistema
 
 log = logging.getLogger("atlas.plugins.mcp")
 
@@ -101,11 +104,13 @@ class ClienteStdio(_Base):
         super().__init__(tempo)
         ambiente = dict(os.environ)
         ambiente.update({str(k): str(v) for k, v in (env or {}).items()})
+        # shutil.which acha também o npx.cmd/uvx.exe do Windows (o Popen sozinho não acha .cmd)
+        programa = shutil.which(comando, path=ambiente.get("PATH")) or comando
         try:
             self.proc = subprocess.Popen(
-                [comando, *[str(a) for a in (args or [])]], stdin=subprocess.PIPE,
+                [programa, *[str(a) for a in (args or [])]], stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd, env=ambiente,
-                start_new_session=True)
+                **plat_sistema.opcoes_destacado())
         except OSError as e:
             raise ErroMCP(f"não consegui rodar {comando}: {e.strerror or e}") from e
         self._esperando: dict = {}

@@ -1,7 +1,7 @@
 nome = "acessibilidade"
 versao = "1.0.0"
 autor = "Atlas"
-descricao = "Deixa o PC mais fácil de ver e de usar: letras e cursor maiores, alto contraste, lupa, leitor de tela (Orca), teclas de aderência e o modo só voz, em que o Atlas descreve tudo falando. Desligar o plugin volta tudo como era. Só Linux com GNOME, sem senha."
+descricao = "Deixa o PC mais fácil de ver e de usar: letras e cursor maiores, alto contraste, lupa, leitor de tela, teclas de aderência e o modo só voz, em que o Atlas descreve tudo falando. Desligar o plugin volta tudo como era. Linux com GNOME ou Windows, sem senha."
 permissoes = ["controlar_pc"]
 entrada = "principal:plugin"
 para = ["todos"]

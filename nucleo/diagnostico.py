@@ -26,161 +26,34 @@ A cadeia mic_limpo/mic_sem_chiado é uma montagem opcional do PipeWire (arquivos
 ~/.config/pipewire). Em outro PC, sem esses arquivos, só o nível do microfone é conferido:
 antes ele avisava "meu microfone está com problema" em todo PC e reabria o microfone a cada
 5 min (cortando a fala de quem estivesse falando).
+
+O microfone e a ilha dependem do sistema: a cadeia do PipeWire e a extensão do GNOME moram em
+plataforma/linux/diagnostico.py; no Windows (plataforma/windows/diagnostico.py) só o nível do
+microfone é conferido e a ilha não precisa de extensão.
 """
-import json
 import logging
 import os
-import re
-import subprocess
 import threading
 import time
-from dataclasses import dataclass, field
+
+from plataforma import diagnostico as plat_diag
+from plataforma import sistema as plat_sistema
+from plataforma.diagnostico import Item  # noqa: F401 — o resto do Atlas pega daqui
 
 log = logging.getLogger("atlas.diagnostico")
 
 PRIMEIRA_VEZ = 20.0
 INTERVALO = 5 * 60.0
 MUDO_DEPOIS = 10 * 60.0         # s com o microfone em zero absoluto = mic mudo
-
-PLACA = "alsa_input.pci-0000_00_1f.3.analog-stereo"
-CARTAO = "alsa_card.pci-0000_00_1f.3"
-PERFIL_CERTO = "output:analog-stereo+input:analog-stereo"
-LIMPO, CAP_LIMPO = "mic_limpo", "capture.mic_limpo"
-SEM_CHIADO, CAP_SEM_CHIADO = "mic_sem_chiado", "capture.mic_sem_chiado"
-EXTENSAO = "atlas-ilha@atlas"
-DBUS_ILHA = "com.atlas.Ilha"
 PORTA_CELULAR = 8765
 
 
-@dataclass
-class Item:
-    nome: str                 # "microfone", "ilha", "tv", "celular"
-    ok: bool | None           # None = não se aplica (ex.: nenhuma TV guardada)
-    detalhe: str              # curto, em português
-    consertos: list = field(default_factory=list)   # o que foi feito para consertar
-    aviso: str = ""           # frase curta para falar se continuar quebrado
-    falar: bool = True        # False: só no relatório (ex.: TV desligada)
-
-
-def rodar(cmd, tempo=5.0):
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=tempo)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return subprocess.CompletedProcess(cmd, 1, "", str(e))
-
-
-# ---------- leitura do grafo do PipeWire ----------
-class Grafo:
-    """Fotografia do pw-dump: nós, portas, ligações, aparelhos e o microfone padrão."""
-
-    def __init__(self, objetos: list):
-        self.nos, self.portas, self.ligacoes, self.aparelhos, self.clientes = {}, {}, [], {}, {}
-        self.padrao = None
-        for o in objetos:
-            tipo = str(o.get("type", "")).split(":")[-1]
-            info = o.get("info") or {}
-            props = info.get("props") or {}
-            if tipo == "Node":
-                self.nos[o["id"]] = props
-            elif tipo == "Port":
-                self.portas[o["id"]] = props
-            elif tipo == "Link":
-                self.ligacoes.append({"id": o["id"], "saida_no": info.get("output-node-id"),
-                                      "saida_porta": info.get("output-port-id"),
-                                      "entrada_no": info.get("input-node-id"),
-                                      "entrada_porta": info.get("input-port-id")})
-            elif tipo == "Device":
-                self.aparelhos[o["id"]] = {"props": props, "params": info.get("params") or {}}
-            elif tipo == "Client":
-                self.clientes[o["id"]] = props
-            elif tipo == "Metadata":
-                for m in o.get("metadata") or []:
-                    if m.get("key") == "default.audio.source":
-                        valor = m.get("value")
-                        if isinstance(valor, str):
-                            try:
-                                valor = json.loads(valor)
-                            except ValueError:
-                                valor = {"name": valor}
-                        self.padrao = (valor or {}).get("name")
-
-    @classmethod
-    def ler(cls):
-        r = rodar(["pw-dump"], 8)
-        if r.returncode != 0 or not r.stdout.strip():
-            return None
-        try:
-            return cls(json.loads(r.stdout))
-        except ValueError:
-            return None
-
-    def no(self, nome):
-        for i, p in self.nos.items():
-            if p.get("node.name") == nome:
-                return i
-        return None
-
-    def nome(self, no_id):
-        return (self.nos.get(no_id) or {}).get("node.name")
-
-    def entradas(self, no_id):
-        """Ligações que chegam neste nó."""
-        return [l for l in self.ligacoes if l["entrada_no"] == no_id]
-
-    def portas_de(self, no_id, direcao):
-        return sorted((p.get("port.name") for p in self.portas.values()
-                       if str(p.get("node.id")) == str(no_id) and p.get("port.direction") == direcao
-                       and p.get("port.name")), key=str)
-
-    def streams_do_processo(self, pid):
-        """Nós de captura de áudio deste processo (o stream do microfone do Atlas)."""
-        clientes = {i for i, p in self.clientes.items()
-                    if str(p.get("application.process.id")) == str(pid)}
-        return [i for i, p in self.nos.items()
-                if p.get("media.class") == "Stream/Input/Audio"
-                and (p.get("client.id") in clientes or str(p.get("client.id")) in map(str, clientes))]
-
-    def cartao(self):
-        for i, a in self.aparelhos.items():
-            if a["props"].get("device.name") == CARTAO:
-                return i, a
-        return None, None
-
-
 def cadeia_configurada(pasta=None) -> bool:
-    """Este PC tem a montagem mic_limpo/mic_sem_chiado nos arquivos do PipeWire?"""
-    if pasta is None:
-        base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-        pasta = os.path.join(base, "pipewire")
-    for sub in ("filter-chain.conf.d", "pipewire.conf.d"):
-        try:
-            nomes = os.listdir(os.path.join(pasta, sub))
-        except OSError:
-            continue
-        for nome in nomes:
-            if not nome.endswith(".conf"):
-                continue
-            try:
-                with open(os.path.join(pasta, sub, nome), encoding="utf-8", errors="ignore") as f:
-                    texto = f.read()
-            except OSError:
-                continue
-            if LIMPO in texto or SEM_CHIADO in texto:
-                return True
-    return False
+    """Este PC tem a montagem mic_limpo/mic_sem_chiado (montagem opcional, só no Linux)?"""
+    return plat_diag.cadeia_configurada(pasta)
 
 
 # ---------- o diagnóstico ----------
-def _tela_bloqueada() -> bool:
-    try:
-        r = rodar(["gdbus", "call", "--session", "--dest", "org.gnome.ScreenSaver",
-                   "--object-path", "/org/gnome/ScreenSaver",
-                   "--method", "org.gnome.ScreenSaver.GetActive"])
-        return "true" in (r.stdout or "")
-    except Exception:
-        return False
-
-
 class Diagnostico:
     def __init__(self, religar_microfone=None, segundos_sem_som=None, celular_ok=None,
                  religar_celular=None, avisar=None, pid=None):
@@ -202,6 +75,7 @@ class Diagnostico:
         self._trava = threading.Lock()
         self.esperar = time.sleep        # os testes trocam
         self.tem_cadeia = cadeia_configurada   # a montagem opcional do PipeWire (os testes trocam)
+        self.notificar = plat_sistema.notificar  # os testes trocam
 
     # ----- laço -----
     def iniciar(self):
@@ -244,101 +118,22 @@ class Diagnostico:
                 continue
             self.avisados.add(it.nome)
             texto = it.aviso or f"Problema com {it.nome}."
-            rodar(["notify-send", "--app-name=Atlas", "Atlas: " + it.nome, it.detalhe])
+            try:
+                self.notificar("Atlas: " + it.nome, it.detalhe)
+            except Exception:
+                log.exception("notificar")
             if self.avisar:
                 try:
                     self.avisar(texto)
                 except Exception:
                     log.exception("avisar")
 
-    # ----- microfone -----
+    # ----- microfone e ilha: dependem do sistema (plataforma/<sistema>/diagnostico.py) -----
     def microfone(self, consertar=True) -> Item:
-        consertos = []
-        g = Grafo.ler()
-        if g is None:
-            return Item("microfone", False, "o PipeWire não respondeu", aviso=
-                        "Não consigo falar com o som do PC; o microfone pode não estar funcionando.")
-        if not self.tem_cadeia():
-            return self._microfone_simples(consertar)
+        return plat_diag.microfone(self, consertar)
 
-        # 1) a placa no perfil certo (não "stereo-fallback")
-        if g.no(PLACA) is None and consertar:
-            cid, cartao = g.cartao()
-            perfil = _indice_perfil(cartao)
-            if cid is not None and perfil is not None:
-                rodar(["wpctl", "set-profile", str(cid), str(perfil)])
-                consertos.append("perfil da placa de volta para analog-stereo")
-                self.esperar(2.0)
-                rodar(["systemctl", "--user", "restart", "filter-chain"])
-                consertos.append("reiniciei o filter-chain")
-                self.esperar(3.0)
-                g = Grafo.ler() or g
-
-        # 2) o filter-chain de pé (mic_limpo)
-        if (g.no(LIMPO) is None or g.no(CAP_LIMPO) is None) and consertar:
-            ativo = rodar(["systemctl", "--user", "is-active", "filter-chain"]).stdout.strip()
-            acao = "restart" if ativo == "active" else "start"
-            rodar(["systemctl", "--user", acao, "filter-chain"], 15)
-            consertos.append(f"{'reiniciei' if acao == 'restart' else 'liguei'} o filter-chain")
-            self.esperar(3.0)
-            g = Grafo.ler() or g
-
-        # 3) ligações: placa -> mic_limpo -> mic_sem_chiado
-        mudou = False
-        if consertar:
-            mudou |= self._ligar_certo(g, PLACA, CAP_LIMPO, consertos)
-            mudou |= self._ligar_certo(g, LIMPO, CAP_SEM_CHIADO, consertos)
-            if g.no(SEM_CHIADO) is not None and g.padrao != SEM_CHIADO:
-                rodar(["wpctl", "set-default", str(g.no(SEM_CHIADO))])
-                consertos.append("mic_sem_chiado de volta como microfone padrão")
-                mudou = True
-            if mudou:
-                self.esperar(1.0)
-                g = Grafo.ler() or g
-
-        # 4) o Atlas lendo do mic_sem_chiado
-        streams = g.streams_do_processo(self.pid)
-        if consertar and not self._atlas_ok(g, streams) and self.religar_microfone:
-            self.religar_microfone()
-            consertos.append("reabri o microfone do Atlas")
-            self.esperar(2.0)
-            g = Grafo.ler() or g
-            streams = g.streams_do_processo(self.pid)
-        if consertar and not self._atlas_ok(g, streams) and streams:
-            for s in streams:
-                if self._ligar_certo(g, SEM_CHIADO, g.nome(s), consertos, no_entrada=s):
-                    mudou = True
-            self.esperar(1.0)
-            g = Grafo.ler() or g
-            streams = g.streams_do_processo(self.pid)
-
-        # 5) nível: zero absoluto por muito tempo
-        mudo = self.segundos_sem_som() if self.segundos_sem_som else None
-        if mudo is not None and mudo > MUDO_DEPOIS and consertar and self.religar_microfone:
-            self.religar_microfone()
-            consertos.append(f"microfone mudo há {mudo / 60:.0f} min: reabri")
-            mudo = None                 # a próxima conferência diz se voltou
-
-        # resultado
-        problemas = []
-        if g.no(PLACA) is None:
-            problemas.append("a placa de som não aparece como analog-stereo")
-        if g.no(LIMPO) is None:
-            problemas.append("o filtro mic_limpo não está de pé")
-        elif not self._vem_de(g, CAP_LIMPO, PLACA):
-            problemas.append("o mic_limpo não está recebendo da placa")
-        if g.no(SEM_CHIADO) is None:
-            problemas.append("o mic_sem_chiado não existe")
-        elif not self._vem_de(g, CAP_SEM_CHIADO, LIMPO):
-            problemas.append("o mic_sem_chiado não está recebendo do mic_limpo")
-        if streams and not self._atlas_ok(g, streams):
-            problemas.append("o Atlas não está lendo do mic_sem_chiado")
-        if mudo is not None and mudo > MUDO_DEPOIS:
-            problemas.append(f"o microfone está mudo há {mudo / 60:.0f} minutos")
-        if problemas:
-            return Item("microfone", False, "; ".join(problemas), consertos,
-                        aviso="Meu microfone está com problema; pode ser que eu não te ouça direito.")
-        return Item("microfone", True, "placa -> mic_limpo -> mic_sem_chiado -> Atlas", consertos)
+    def ilha(self, consertar=True) -> Item:
+        return plat_diag.ilha(self, consertar)
 
     def _microfone_simples(self, consertar=True) -> Item:
         """PC sem a cadeia opcional: só confere se o microfone manda som de verdade."""
@@ -352,63 +147,6 @@ class Diagnostico:
             return Item("microfone", False, f"o microfone está mudo há {mudo / 60:.0f} minutos",
                         aviso="Meu microfone está com problema; pode ser que eu não te ouça direito.")
         return Item("microfone", True, "microfone mandando som", consertos)
-
-    @staticmethod
-    def _vem_de(g, no_entrada, no_saida):
-        i, o = g.no(no_entrada), g.no(no_saida)
-        if i is None or o is None:
-            return False
-        origens = {l["saida_no"] for l in g.entradas(i)}
-        return origens == {o}
-
-    def _atlas_ok(self, g, streams):
-        if not streams:
-            return True            # sem stream (ou ALSA sem pid): não dá para conferir
-        o = g.no(SEM_CHIADO)
-        return o is not None and all({l["saida_no"] for l in g.entradas(s)} == {o} for s in streams)
-
-    def _ligar_certo(self, g, saida, entrada, consertos, no_entrada=None) -> bool:
-        """Faz `entrada` receber só de `saida`: desfaz o resto e liga o que falta."""
-        o = g.no(saida)
-        i = no_entrada if no_entrada is not None else g.no(entrada)
-        if o is None or i is None:
-            return False
-        mexeu = False
-        for l in g.entradas(i):
-            if l["saida_no"] != o:
-                rodar(["pw-link", "-d", str(l["id"])])
-                consertos.append(f"desliguei {g.nome(l['saida_no'])} -> {g.nome(i)}")
-                mexeu = True
-        if not any(l["saida_no"] == o for l in g.entradas(i)):
-            outs, ins = g.portas_de(o, "out"), g.portas_de(i, "in")
-            nome_o, nome_i = g.nome(o), g.nome(i)
-            pares = list(zip(outs, ins)) if len(outs) == len(ins) else \
-                [(outs[0], p) for p in ins] if len(outs) == 1 else [(p, ins[0]) for p in outs[:1]]
-            for po, pi in pares:
-                rodar(["pw-link", f"{nome_o}:{po}", f"{nome_i}:{pi}"])
-            if pares:
-                consertos.append(f"liguei {nome_o} -> {nome_i}")
-                mexeu = True
-        return mexeu
-
-    # ----- extensão do GNOME (a ilha) -----
-    def ilha(self, consertar=True) -> Item:
-        if _no_dbus(DBUS_ILHA):
-            return Item("ilha", True, "extensão respondendo no D-Bus")
-        if _tela_bloqueada():               # na tela de senha o GNOME desliga as extensões
-            return Item("ilha", True, "tela bloqueada: a extensão volta ao desbloquear")
-        consertos = []
-        if consertar:
-            info = rodar(["gnome-extensions", "info", EXTENSAO]).stdout
-            estado = re.search(r"(?:State|Estado):\s*(\w+)", info)
-            if not estado or estado.group(1).upper() != "ACTIVE":
-                rodar(["gnome-extensions", "enable", EXTENSAO])
-                consertos.append("liguei a extensão da ilha")
-                self.esperar(2.0)
-                if _no_dbus(DBUS_ILHA):
-                    return Item("ilha", True, "extensão respondendo no D-Bus", consertos)
-        return Item("ilha", False, "a extensão da ilha não responde no D-Bus", consertos,
-                    aviso="A ilha do topo não está respondendo. Talvez precise sair e entrar na sessão.")
 
     # ----- TV -----
     def tv(self, consertar=True) -> Item:
@@ -463,24 +201,6 @@ class Diagnostico:
                 texto += "; consertei: " + ", ".join(it.consertos)
             partes.append(texto)
         return "\n".join(partes)
-
-
-def _indice_perfil(cartao):
-    if not cartao:
-        return None
-    perfis = cartao["params"].get("EnumProfile") or []
-    for nome in (PERFIL_CERTO, "input:analog-stereo"):
-        for p in perfis:
-            if p.get("name") == nome and p.get("available") != "no":
-                return p.get("index")
-    return None
-
-
-def _no_dbus(nome) -> bool:
-    r = rodar(["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
-               "--object-path", "/org/freedesktop/DBus",
-               "--method", "org.freedesktop.DBus.NameHasOwner", nome], 4)
-    return r.returncode == 0 and "true" in r.stdout
 
 
 def _roku_responde(endereco) -> bool:

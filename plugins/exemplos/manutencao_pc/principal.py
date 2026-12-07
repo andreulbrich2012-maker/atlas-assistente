@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plugin oficial Manutenção do PC (Linux).
+"""Plugin oficial Manutenção do PC (Linux e Windows; o que muda fica em linux.py e windows.py).
 
 - Espaço: quanto sobra no disco e as pastas da casa que mais ocupam (du com tempo limite).
 - Limpar: só coisas que o sistema refaz sozinho: lixeira, miniaturas, cache do pip/npm/loja de
   apps e "uv cache prune". NUNCA mexe nos arquivos do usuário nem em modelos baixados
   (huggingface etc.). Sempre com confirmação.
-- Atualizações: só CONTA (apt list --upgradable, flatpak, snap) e abre a loja de apps; instalar
-  pede senha, e o Atlas nunca digita senha.
-- Backup: rsync das pastas escolhidas para o pendrive/HD configurado, em segundo plano, com
+- Atualizações: só CONTA (Linux: apt, flatpak, snap; Windows: winget) e abre a loja de apps /
+  o Windows Update; instalar pede senha, e o Atlas nunca digita senha.
+- Backup: rsync (Linux) ou robocopy (Windows) das pastas escolhidas para o pendrive/HD configurado, em segundo plano, com
   aviso no fim. Copia e atualiza; não apaga nada no destino. Com confirmação.
 - A temperatura e o uso de CPU/memória já são do Atlas (ver_temperatura, ver_uso_pc).
 """
@@ -20,16 +20,19 @@ import threading
 import time
 from pathlib import Path
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
+
+if sistema.WINDOWS:
+    from . import windows as so
+else:
+    from . import linux as so
 
 plugin = Plugin()
 
 PASTAS_PADRAO = ["Documentos", "Imagens", "Vídeos", "Música", "Área de Trabalho",
                  "Documents", "Pictures", "Videos", "Music", "Desktop"]
 # (nome falado, caminho relativo à casa) — só caches que os programas refazem sozinhos
-CACHES = [("miniaturas", ".cache/thumbnails"), ("cache do pip", ".cache/pip"),
-          ("cache do npm", ".npm/_cacache"), ("cache do yarn", ".cache/yarn"),
-          ("cache da loja de apps", ".cache/gnome-software")]
+CACHES = so.CACHES
 
 
 def casa() -> Path:
@@ -49,7 +52,7 @@ def rodar(cmd: list, tempo: float = 20) -> tuple[int, str]:
 def abrir(cmd: list):
     try:
         subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
+                         stderr=subprocess.DEVNULL, **sistema.destacado())
     except OSError:
         pass
 
@@ -73,8 +76,8 @@ def gb(n: float) -> str:
     return f"{max(1, round(n / 1024))} KB" if n else "nada"
 
 
-def lixeira() -> Path:
-    return casa() / ".local" / "share" / "Trash"
+def tamanho_lixeira() -> int:
+    return so.tamanho_lixeira(casa(), tamanho)
 
 
 # ------------------------------------------------------------------ espaço
@@ -90,18 +93,12 @@ def espaco_em_disco(detalhar: bool = False) -> Resultado:
     msg = f"Sobram {gb(uso.free)} de {gb(uso.total)} ({livre_pct}% livre)."
     if livre_pct < 10:
         msg += " Está quase cheio."
-    limpavel = sum(tamanho(casa() / c) for _, c in CACHES) + tamanho(lixeira())
+    limpavel = sum(tamanho(casa() / c) for _, c in CACHES) + tamanho_lixeira()
     if limpavel > 50 * 1024 ** 2:
         msg += f" Dá para limpar uns {gb(limpavel)} sem perder nada seu."
     dados = {"livre": uso.free, "total": uso.total, "limpavel": limpavel}
     if detalhar:
-        cod, saida = rodar(["du", "-sx", "--block-size=1", *[
-            str(p) for p in casa().iterdir() if not p.is_symlink()]], tempo=30)
-        maiores = []
-        for linha in saida.splitlines():
-            n, _, caminho = linha.partition("\t")
-            if n.isdigit():
-                maiores.append((int(n), Path(caminho).name))
+        maiores = so.maiores_pastas(casa(), rodar, tamanho)
         maiores.sort(reverse=True)
         if maiores:
             dados["maiores"] = maiores[:5]
@@ -135,12 +132,9 @@ def _apagar_conteudo(pasta: Path) -> int:
 def limpar_espaco(o_que: str = "tudo") -> Resultado:
     liberado, feito = 0, []
     if o_que in ("tudo", "lixeira"):
-        antes = tamanho(lixeira())
-        cod, _ = rodar(["gio", "trash", "--empty"], tempo=60)
-        if cod != 0:
-            for sub in ("files", "info"):
-                _apagar_conteudo(lixeira() / sub)
-        liberado += max(0, antes - tamanho(lixeira()))
+        antes = tamanho_lixeira()
+        so.esvaziar_lixeira(casa(), rodar, _apagar_conteudo)
+        liberado += max(0, antes - tamanho_lixeira())
         feito.append("lixeira")
     if o_que in ("tudo", "restos"):
         for nome, rel in CACHES:
@@ -158,20 +152,7 @@ def limpar_espaco(o_que: str = "tudo") -> Resultado:
 
 # ------------------------------------------------------------------ atualizações
 def _contar_atualizacoes() -> dict:
-    contas = {}
-    if shutil.which("apt"):
-        cod, saida = rodar(["apt", "list", "--upgradable"], tempo=30)
-        if cod == 0:
-            contas["sistema"] = sum(1 for l in saida.splitlines() if "/" in l and "[" in l)
-    if shutil.which("flatpak"):
-        cod, saida = rodar(["flatpak", "remote-ls", "--updates", "--columns=application"], tempo=30)
-        if cod == 0:
-            contas["flatpak"] = len([l for l in saida.splitlines() if l.strip()])
-    if shutil.which("snap"):
-        cod, saida = rodar(["snap", "refresh", "--list"], tempo=30)
-        if cod == 0:
-            contas["snap"] = max(0, len([l for l in saida.splitlines() if l.strip()]) - 1)
-    return contas
+    return so.contar_atualizacoes(rodar)
 
 
 @plugin.ferramenta(
@@ -184,11 +165,11 @@ def ver_atualizacoes(abrir_loja: bool = False) -> Resultado:
     if not contas:
         return Resultado(False, "Não consegui ver as atualizações neste PC.")
     total = sum(contas.values())
-    if abrir_loja and shutil.which("gnome-software"):
-        abrir(["gnome-software", "--mode=updates"])
+    if abrir_loja:
+        so.abrir_loja(abrir)
     if not total:
         return Resultado(True, "Está tudo atualizado.", dados=contas, verificado=True)
-    nomes = {"sistema": "do sistema", "flatpak": "de apps Flatpak", "snap": "de apps Snap"}
+    nomes = so.NOMES_ATUALIZACOES
     partes = [f"{n} {nomes[k]}" for k, n in contas.items() if n]
     msg = (f"Tem {total} atualizações: " if total > 1 else "Tem 1 atualização: ") + ", ".join(partes) + "."
     msg += " Abri a loja para instalar; ela vai pedir sua senha." if abrir_loja else \
@@ -212,9 +193,7 @@ def _pastas_backup() -> list[Path]:
 def _copiar(pastas: list[Path], alvo: Path):
     erros = 0
     for p in pastas:
-        cod, _ = rodar(["nice", "-n", "19", "rsync", "-a", "--update", "--exclude=.cache",
-                        str(p) + "/", str(alvo / p.name) + "/"], tempo=6 * 3600)
-        erros += cod != 0
+        erros += not so.copiar_pasta(rodar, p, alvo)
     _backup["rodando"] = False
     _backup["ultimo"] = time.strftime("%d/%m às %H:%M")
     (plugin.pasta / "ultimo_backup.txt").write_text(_backup["ultimo"], encoding="utf-8")
@@ -250,8 +229,8 @@ def fazer_backup(so_ver: bool = False) -> Resultado:
     destino = Path(os.path.expanduser(destino))
     if not destino.is_dir():
         return Resultado(False, "Não achei o pendrive ou HD do backup. Ele está conectado?")
-    if not shutil.which("rsync"):
-        return Resultado(False, "Falta o programa rsync para copiar.")
+    if not so.tem_copiador():
+        return Resultado(False, so.FALTA_COPIADOR)
     pastas = _pastas_backup()
     if not pastas:
         return Resultado(False, "Não achei as pastas para copiar.")

@@ -211,13 +211,13 @@ def test_uso_pc():
 
 
 def test_temperatura():
-    from executor.ferramentas import sistema
     falsa = pasta_temp()
     for i, (tipo, mili) in enumerate([("acpitz", 27800), ("x86_pkg_temp", 91000)]):
         (falsa / f"thermal_zone{i}").mkdir()
         (falsa / f"thermal_zone{i}" / "type").write_text(tipo)
         (falsa / f"thermal_zone{i}" / "temp").write_text(str(mili))
-    assert sistema.ler_temperaturas(falsa) == {"acpitz": 27.8, "x86_pkg_temp": 91.0}
+    from plataforma.linux import sistema as linux
+    assert linux.temperaturas(falsa) == {"acpitz": 27.8, "x86_pkg_temp": 91.0}
     res = Registro(pasta_dados=pasta_temp()).executar("ver_temperatura")
     assert res.ok or "Não consegui" in res.mensagem
 
@@ -275,7 +275,8 @@ def test_achar_app():
     assert apps.achar_app("discórdi", lista)[0]["id"] == "com.discordapp.Discord"
     assert apps.achar_app("navegador", lista)[0]["id"] == "firefox"
     assert apps.achar_app("photoshop", lista)[0] is None
-    assert apps._binario(lista[[a["id"] for a in lista].index("firefox")]) == "firefox"
+    from plataforma.linux.apps import _binario
+    assert _binario(lista[[a["id"] for a in lista].index("firefox")]) == "firefox"
     # os apps de verdade deste PC são lidos sem erro
     assert isinstance(apps.listar_apps(), list)
 

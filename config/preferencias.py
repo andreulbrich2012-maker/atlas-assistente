@@ -11,6 +11,8 @@ Ficam em <DADOS>/preferencias.json:
                     de hud/miniapps/mapinha/acessorios.py ("lacinho", "bone", ...)
   ferias            {"modo": "auto"|"ferias"|"aulas", "ate": "AAAA-MM-DD"} (escola/ferias.py)
   rotina_noite      o que a rotina da madrugada faz e quando (tempo/noite.py)
+  teclas            {"acordar": "Home", "privado": "<Super><Shift>m"}: teclas do Atlas
+                    escolhidas nos Ajustes (formato do GTK; plataforma/atalhos.py)
   plugins           {"<nome>": {"ligado": true, "permissoes": [...aceitas], "config": {...}}}
                     (plugins/carregador.py; logins ficam fora, em plugins_tokens.json)
 
@@ -28,7 +30,7 @@ PADRAO = {"palavra_ativacao": True, "orbe": "nunca"}
 # lidas à parte com extra() (ler() continua devolvendo só o que a central mostra)
 EXTRAS = {"aviso_agenda_min": 10, "silencio": {"inicio": "23:30", "fim": "07:00"},
           "acessorio": "auto", "ferias": {"modo": "auto", "ate": None},
-          "rotina_noite": {}, "plugins": {},
+          "rotina_noite": {}, "plugins": {}, "teclas": {},
           # configurador do primeiro uso (config/primeiro_uso.py)
           "cerebro": {"modo": "chaves"}, "perfil": {"nome": "", "idade": None, "cidade": ""}, "voz": None,
           "configurado": False,
@@ -77,6 +79,10 @@ def extra(nome: str):
         ok = isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 24 * 60
     elif nome == "silencio":
         ok = v is None or _horario_ok(v)
+    elif nome == "teclas":
+        from plataforma.atalhos import tecla_valida
+        ok = isinstance(v, dict) and all(k in ("acordar", "privado") and tecla_valida(t)
+                                         for k, t in v.items())
     elif nome == "acessorio":
         import re
         ok = isinstance(v, str) and bool(re.fullmatch(r"[a-z_]{1,30}", v))

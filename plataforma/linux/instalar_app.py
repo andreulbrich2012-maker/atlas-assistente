@@ -4,7 +4,7 @@
   ~/.local/share/icons/hicolor/scalable/apps/atlas.svg
 
 Sem Qt e sem tocar no serviço (isso é com o config/aplicar_app.sh). Chamado pelo instalar.sh:
-  .venv/bin/python -m hud.ajustes.instalar [--casa PASTA]
+  .venv/bin/python -m plataforma.linux.instalar_app [--casa PASTA]
 """
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from hud.ajustes.servico import ID_APP
+from plataforma.servico import ID_APP
 
-RAIZ = Path(__file__).resolve().parent.parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 ICONE = RAIZ / "config" / "app" / "atlas.svg"
 
 

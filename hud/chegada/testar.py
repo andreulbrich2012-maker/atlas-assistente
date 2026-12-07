@@ -15,7 +15,6 @@ No fim mostra quanto de CPU o Atlas gastou durante e depois da animação e se s
 algum processo do QtWebEngine.
 """
 import argparse
-import os
 import sys
 import tempfile
 import time
@@ -27,35 +26,18 @@ from PySide6.QtWidgets import QApplication
 from config import ajustes
 from hud.chegada.controle import ControleChegada
 
-TIQUES = os.sysconf("SC_CLK_TCK")
-
-
-# ---------------- medidas ----------------
-def _processos():
-    """{pid: (ppid, nome, tiques de CPU)} de todos os processos."""
-    tabela = {}
-    for d in Path("/proc").iterdir():
-        if not d.name.isdigit():
-            continue
-        try:
-            texto = (d / "stat").read_text()
-        except OSError:
-            continue
-        nome = texto[texto.index("(") + 1:texto.rindex(")")]
-        campos = texto[texto.rindex(")") + 2:].split()
-        tabela[int(d.name)] = (int(campos[1]), nome, int(campos[11]) + int(campos[12]))
-    return tabela
-
-
+# ---------------- medidas (psutil: igual no Linux e no Windows) ----------------
 def arvore():
-    """Este processo e todos os filhos: {pid: (nome, tiques)}."""
-    tabela = _processos()
-    meus, fila = {}, [os.getpid()]
-    while fila:
-        pid = fila.pop()
-        if pid in tabela and pid not in meus:
-            meus[pid] = (tabela[pid][1], tabela[pid][2])
-            fila += [p for p, (pai, _, _) in tabela.items() if pai == pid]
+    """Este processo e todos os filhos: {pid: (nome, segundos de CPU)}."""
+    import psutil
+    eu = psutil.Process()
+    meus = {}
+    for p in [eu] + eu.children(recursive=True):
+        try:
+            t = p.cpu_times()
+            meus[p.pid] = (p.name(), t.user + t.system)
+        except psutil.Error:
+            continue
     return meus
 
 
@@ -71,18 +53,16 @@ class Medidor:
         t0, a0 = self.inicio
         t1, a1 = time.monotonic(), arvore()
         gasto = sum(a1[p][1] - a0[p][1] for p in a1 if p in a0)
-        return 100.0 * gasto / TIQUES / max(0.01, t1 - t0)
+        return 100.0 * gasto / max(0.01, t1 - t0)
 
 
 def webengine_vivos():
+    from plataforma import sistema as plat_sistema
     vivos = []
     for p, (nome, _) in arvore().items():
         if "WebEngine" in nome:
-            try:
-                cmd = Path(f"/proc/{p}/cmdline").read_bytes().split(b"\0")
-                tipo = next((c.decode()[7:] for c in cmd if c.startswith(b"--type=")), "?")
-            except OSError:
-                tipo = "?"
+            cmd = plat_sistema.linha_de_comando(p).split()
+            tipo = next((c[7:] for c in cmd if c.startswith("--type=")), "?")
             vivos.append(f"{p}:{tipo}")
     return vivos
 

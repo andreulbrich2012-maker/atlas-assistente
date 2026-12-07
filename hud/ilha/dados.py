@@ -246,11 +246,11 @@ def ultimas_acoes(quantas: int = 3) -> list:
 
 
 # ---------------------------------------------------------------- PC
-def temperatura(base: Path = Path("/sys/class/thermal")) -> float | None:
+def temperatura() -> float | None:
     """Graus do processador (x86_pkg_temp) ou da zona mais quente; None se não der."""
     try:
         from executor.ferramentas.sistema import ler_temperaturas
-        temps = ler_temperaturas(base)
+        temps = ler_temperaturas()
     except Exception:
         return None
     if not temps:

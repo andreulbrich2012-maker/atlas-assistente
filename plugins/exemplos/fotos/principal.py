@@ -24,7 +24,7 @@ import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -41,16 +41,12 @@ def casa() -> Path:
 
 
 def abrir(caminho: str):
-    subprocess.Popen(["xdg-open", caminho], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    sistema.abrir(caminho)
 
 
 def lixeira(caminho: Path) -> bool:
     """Manda para a lixeira (dá para voltar). Os testes trocam."""
-    if not shutil.which("gio"):
-        return False
-    r = subprocess.run(["gio", "trash", str(caminho)], capture_output=True, timeout=30)
-    return r.returncode == 0
+    return sistema.lixeira(caminho)
 
 
 def _normal(t: str) -> str:
@@ -365,6 +361,6 @@ def apagar_repetidas() -> Resultado:
                 foram += 1
                 espaco += tamanho
     if not foram:
-        return Resultado(False, "Não consegui mandar para a lixeira (falta o gio).")
+        return Resultado(False, "Não consegui mandar para a lixeira.")
     return Resultado(True, f"Mandei {foram} cópias para a lixeira e liberei {_mb(espaco)}.",
                      verificado=True)

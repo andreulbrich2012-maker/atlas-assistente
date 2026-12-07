@@ -1,18 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Plugin oficial: Som e Bluetooth.
 
-Saídas de som pelo PipeWire (`wpctl status` / `wpctl set-default`) e Bluetooth pelo
-`bluetoothctl` (só aparelhos já pareados; parear um novo pede o botão do aparelho, melhor no
-GNOME). Nada pede sudo. O volume do PC fica com o plugin "controle_pc".
+Saídas de som e Bluetooth pela camada plataforma.dispositivos (no Linux, PipeWire e
+bluetoothctl; no Windows, Core Audio e a API de Bluetooth). Só aparelhos já pareados; parear
+um novo pede o botão do aparelho, melhor nas configurações do sistema. Nada pede sudo. O volume do PC fica com o plugin "controle_pc".
 """
 import difflib
 import logging
-import re
-import subprocess
 import time
 
 from atlas_sdk import Plugin, Resultado
 from executor.ferramentas._comum import normalizar
+from plataforma import dispositivos
 
 log = logging.getLogger("atlas.som_bluetooth")
 plugin = Plugin()
@@ -20,45 +19,12 @@ plugin = Plugin()
 TEMPO_BT = 15
 
 
-def _rodar(args: list, tempo: float = 5) -> str:
-    """Roda um comando e devolve a saída (texto). Erro de programa faltando vira ''."""
-    try:
-        r = subprocess.run(args, capture_output=True, text=True, timeout=tempo,
-                           stdin=subprocess.DEVNULL)
-        return r.stdout
-    except (OSError, subprocess.TimeoutExpired) as e:
-        log.info("%s: %s", args[0], e)
-        return ""
-
-
-# ---------------------------------------------------------------- saídas (PipeWire)
-_LINHA = re.compile(r"^[\s│├└─]*(\*)?\s*(\d+)\.\s+(.+?)\s*(?:\[vol:.*)?$")
-
-
-def ler_saidas(status: str) -> list:
-    """Texto do `wpctl status` -> [{"id", "nome", "padrao"}] das saídas de áudio (Sinks)."""
-    saidas, dentro, audio = [], False, False
-    for linha in status.splitlines():
-        limpa = linha.strip(" │├└─")
-        if linha.startswith("Audio"):
-            audio = True
-            continue
-        if linha.startswith(("Video", "Settings")):
-            audio = False
-        if not audio:
-            continue
-        if limpa.endswith(":"):
-            dentro = limpa.startswith("Sinks")
-            continue
-        if dentro:
-            m = _LINHA.match(linha)
-            if m:
-                saidas.append({"id": m.group(2), "nome": m.group(3).strip(), "padrao": bool(m.group(1))})
-    return saidas
-
-
 def _saidas() -> list:
-    return ler_saidas(_rodar(["wpctl", "status"]))
+    try:
+        return dispositivos.saidas_de_som()
+    except Exception as e:          # noqa: BLE001 — sem PipeWire / sem Core Audio
+        log.info("saídas de som: %s", e)
+        return []
 
 
 _VAZIAS = {"meu", "minha", "caixa", "caixinha", "bluetooth", "som", "para", "pro", "pra", "the"}
@@ -102,7 +68,10 @@ def saidas_de_som() -> Resultado:
 
 
 def _mandar_para(saida: dict) -> bool:
-    _rodar(["wpctl", "set-default", saida["id"]])
+    try:
+        dispositivos.definir_saida(saida["id"])
+    except Exception as e:          # noqa: BLE001
+        log.info("trocar a saída: %s", e)
     return any(s["padrao"] and s["id"] == saida["id"] for s in _saidas())
 
 
@@ -125,30 +94,16 @@ def trocar_saida_de_som(saida: str) -> Resultado:
 
 
 # ---------------------------------------------------------------- Bluetooth
-_DEVICE = re.compile(r"^Device\s+([0-9A-F:]{17})\s+(.+)$", re.I)
-
-
-def ler_aparelhos(texto: str) -> list:
-    """Saída do `bluetoothctl devices` -> [{"mac", "nome"}]."""
-    saida = []
-    for linha in texto.splitlines():
-        m = _DEVICE.match(linha.strip())
-        if m:
-            saida.append({"mac": m.group(1).upper(), "nome": m.group(2).strip()})
-    return saida
-
-
 def _pareados() -> list:
-    texto = _rodar(["bluetoothctl", "--timeout", "3", "devices", "Paired"], 6)
-    return ler_aparelhos(texto)
+    return dispositivos.bluetooth_pareados()
 
 
 def _conectado(mac: str) -> bool:
-    return "Connected: yes" in _rodar(["bluetoothctl", "--timeout", "3", "info", mac], 6)
+    return dispositivos.bluetooth_conectado(mac)
 
 
 SEM_BT = ("Não achei nenhum aparelho Bluetooth pareado (ou o PC está sem Bluetooth). "
-          "Pareie uma vez nas Configurações do Ubuntu → Bluetooth.")
+          "Pareie uma vez nas configurações de Bluetooth do sistema.")
 
 
 @plugin.ferramenta(descricao="Lista os fones e caixas Bluetooth pareados com o PC e diz quais "
@@ -183,8 +138,7 @@ def conectar_bluetooth(nome: str) -> Resultado:
     if aparelho is None:
         return Resultado(False, erro)
     if not _conectado(aparelho["mac"]):
-        _rodar(["bluetoothctl", "power", "on"], 5)
-        _rodar(["bluetoothctl", "--timeout", str(TEMPO_BT), "connect", aparelho["mac"]], TEMPO_BT + 3)
+        dispositivos.bluetooth_conectar(aparelho["mac"], TEMPO_BT)
         if not _conectado(aparelho["mac"]):
             return Resultado(False, f"Não conectou no {aparelho['nome']}. Ele está ligado e perto?")
     if plugin.configuracao("trocar_ao_conectar", True):
@@ -206,7 +160,7 @@ def desconectar_bluetooth(nome: str) -> Resultado:
     aparelho, erro = _achar_bt(nome)
     if aparelho is None:
         return Resultado(False, erro)
-    _rodar(["bluetoothctl", "--timeout", "5", "disconnect", aparelho["mac"]], 8)
+    dispositivos.bluetooth_desconectar(aparelho["mac"])
     if _conectado(aparelho["mac"]):
         return Resultado(False, f"O {aparelho['nome']} não desconectou.")
     return Resultado(True, f"Desconectei o {aparelho['nome']}.")

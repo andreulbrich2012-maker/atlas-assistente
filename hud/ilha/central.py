@@ -23,7 +23,7 @@ import logging
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QEasingCurve, QProcess, QRectF, Qt, QTimer, QVariantAnimation
+from PySide6.QtCore import QEasingCurve, QRectF, Qt, QTimer, QVariantAnimation
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
                                QLineEdit, QListWidget, QPushButton, QScrollArea, QSizePolicy,
@@ -83,8 +83,15 @@ QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
 
 
 def _ler_cpu():
-    campos = [int(v) for v in Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
-    return sum(campos), campos[3] + (campos[4] if len(campos) > 4 else 0)
+    from plataforma import sistema as plat_sistema
+    return plat_sistema.cpu_tempos()
+
+
+def _midia(acao: str):
+    """Botões ⏮ ⏯ ⏭: manda para o player sem travar a central."""
+    import threading
+    from plataforma import audio as plat_audio
+    threading.Thread(target=plat_audio.midia, args=(acao,), daemon=True, name="midia").start()
 
 
 def _rotulo(texto="", nome=None, quebra=False) -> QLabel:
@@ -207,7 +214,7 @@ class AbaInicio(QWidget):
             b.setObjectName("icone")
             b.setToolTip(dica)
             b.setCursor(Qt.PointingHandCursor)
-            b.clicked.connect(lambda _=False, c=comando: QProcess.startDetached("playerctl", [c]))
+            b.clicked.connect(lambda _=False, c=comando: _midia(c))
             h.addWidget(b)
         lay.addWidget(c)
 
@@ -1153,8 +1160,9 @@ def _data_curta(epoca: float) -> str:
 
 
 def abrir_com_sistema(caminho: str) -> bool:
-    """xdg-open destacado (a central não espera)."""
-    return QProcess.startDetached("xdg-open", [caminho])[0] if caminho else False
+    """Abre no programa padrão do sistema, destacado (a central não espera)."""
+    from plataforma import sistema as plat_sistema
+    return plat_sistema.abrir(caminho) if caminho else False
 
 
 class AbaTrabalhos(QWidget):

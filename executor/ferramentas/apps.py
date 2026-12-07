@@ -1,77 +1,24 @@
 """Abrir e fechar programas pelo nome falado ("abre a calculadora", "fecha o Discord").
 
-Procura os atalhos .desktop do sistema, do usuário, do Flatpak e do Snap e escolhe o que
-mais parece com o nome dito (sem acento, aceitando nome em português e palavras-chave).
+A lista de programas vem da camada de plataforma (atalhos .desktop no Linux, Menu Iniciar no
+Windows) e aqui só escolhemos o que mais parece com o nome dito (sem acento, aceitando nome
+em português e palavras-chave).
 """
 import difflib
-import os
-import shlex
-import signal
 import time
 from pathlib import Path
 
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import abrir_destacado, normalizar, rodar, tem
+from executor.ferramentas._comum import normalizar
+from plataforma import apps as plat_apps
+from plataforma import sistema as plat_sistema
 
-# as do usuário vêm primeiro: se o mesmo atalho existir duas vezes, vale o dele
-PASTAS = [
-    Path.home() / ".local/share/applications",
-    Path.home() / ".local/share/flatpak/exports/share/applications",
-    Path("/usr/local/share/applications"),
-    Path("/usr/share/applications"),
-    Path("/var/lib/flatpak/exports/share/applications"),
-    Path("/var/lib/snapd/desktop/applications"),
-]
-
-# Os apps do GNOME guardam o nome traduzido fora do .desktop (só "Files", "Settings"...),
-# então os nomes em português ficam aqui: falado (sem acento) -> nomes/IDs procurados.
-APELIDOS = {
-    "navegador": ["firefox", "zen", "chrome", "chromium", "brave"],
-    "internet": ["firefox", "zen", "chrome", "chromium", "brave"],
-    "zap": ["whatsapp"],
-    "arquivos": ["files", "nautilus"],
-    "gerenciador de arquivos": ["files", "nautilus"],
-    "explorador de arquivos": ["files", "nautilus"],
-    "configuracoes": ["settings"],
-    "configuracao": ["settings"],
-    "ajustes": ["settings"],
-    "calculadora": ["calculator"],
-    "editor de texto": ["text editor", "gedit"],
-    "bloco de notas": ["text editor", "gedit"],
-    "relogio": ["clocks"],
-    "despertador": ["clocks"],
-    "calendario": ["calendar"],
-    "agenda": ["calendar"],
-    "camera": ["camera", "snapshot", "cheese"],
-    "fotos": ["image viewer", "loupe", "photos", "shotwell"],
-    "visualizador de imagens": ["image viewer", "loupe"],
-    "monitor do sistema": ["system monitor", "resources"],
-    "gerenciador de tarefas": ["system monitor", "resources"],
-    "discos": ["disks"],
-    "captura de tela": ["screenshot"],
-    "mapas": ["maps"],
-    "clima": ["weather"],
-    "previsao do tempo": ["weather"],
-    "contatos": ["contacts"],
-    "gravador de som": ["sound recorder"],
-    "videos": ["videos", "totem", "vlc"],
-    "loja": ["app center", "snap store", "software"],
-    "loja de aplicativos": ["app center", "snap store", "software"],
-    "musica": ["spotify", "rhythmbox"],
-}
+# Nomes em português que o sistema não traz: falado (sem acento) -> nomes/IDs procurados.
+APELIDOS = plat_apps.apelidos()
 
 # Apps favoritos do usuário (plugin "controle_pc" → configurações): falado (normalizado) ->
 # nomes/IDs procurados. Vêm antes dos APELIDOS.
 FAVORITOS: dict = {}
-
-# programas que nunca devem ser fechados pelo Atlas
-NAO_FECHAR = {"gnome-shell", "gnome-session", "gnome-session-binary", "xwayland", "systemd",
-              "python", "python3", "bash", "sh", "pipewire", "wireplumber", "gdm", "dbus-daemon"}
-
-# Lançadores que são só um script: o processo que fica aberto tem outro nome
-PROCESSO_REAL = {"google-chrome-stable": "chrome", "google-chrome": "chrome",
-                 "google-chrome-beta": "chrome", "chromium-browser": "chromium",
-                 "microsoft-edge-stable": "msedge", "brave-browser": "brave"}
 
 # O Chrome do Atlas (perfil próprio) não é o Chrome do usuário: fechar_app nunca mexe nele
 PERFIL_ATLAS = str(Path.home() / ".atlas" / "navegador")
@@ -81,50 +28,11 @@ MINIMO = 0.6        # nota mínima para aceitar um app
 _cache = {"quando": 0.0, "apps": []}
 
 
-def _ler_desktop(caminho: Path) -> dict:
-    campos, dentro = {}, False
-    try:
-        texto = caminho.read_text(errors="ignore")
-    except OSError:
-        return {}
-    for linha in texto.splitlines():
-        linha = linha.strip()
-        if linha.startswith("["):
-            dentro = linha == "[Desktop Entry]"
-            continue
-        if dentro and "=" in linha:
-            chave, valor = linha.split("=", 1)
-            campos.setdefault(chave.strip(), valor.strip())
-    return campos
-
-
 def listar_apps(pastas=None) -> list:
     """Lista de apps: {id, nome, nomes (normalizados), exec, arquivo}. Guardada 60 s."""
     if pastas is None and time.time() - _cache["quando"] < 60:
         return _cache["apps"]
-    apps, vistos = [], set()
-    for pasta in pastas or PASTAS:
-        if not pasta.is_dir():
-            continue
-        for arq in sorted(pasta.glob("*.desktop")):
-            if arq.stem in vistos:
-                continue        # já veio de uma pasta com prioridade maior
-            c = _ler_desktop(arq)
-            if c.get("Type") != "Application" or c.get("NoDisplay") == "true" \
-                    or c.get("Hidden") == "true" or not c.get("Exec"):
-                continue
-            vistos.add(arq.stem)
-            nome = c.get("Name[pt_BR]") or c.get("Name[pt]") or c.get("Name", arq.stem)
-            nomes = {normalizar(v) for k, v in c.items() if k in ("Name", "Name[pt_BR]", "Name[pt]")}
-            genericos = {normalizar(v) for k, v in c.items()
-                         if k in ("GenericName[pt_BR]", "GenericName[pt]", "GenericName")}
-            nomes.add(normalizar(arq.stem.split(".")[-1]))      # org.gnome.Calculator -> calculator
-            nomes.add(normalizar(arq.stem))
-            chaves = set()
-            for k in ("Keywords[pt_BR]", "Keywords[pt]", "Keywords"):
-                chaves |= {normalizar(p) for p in c.get(k, "").split(";") if p.strip()}
-            apps.append({"id": arq.stem, "nome": nome, "nomes": {n for n in nomes if n},
-                         "genericos": {g for g in genericos if g}, "chaves": chaves, "exec": c["Exec"], "arquivo": str(arq)})
+    apps = plat_apps.listar_apps(pastas)
     if pastas is None:
         _cache.update(quando=time.time(), apps=apps)
     return apps
@@ -178,52 +86,13 @@ def abrir_app(nome: str) -> Resultado:
     app, _nota_ = achar_app(nome)
     if app is None:
         return Resultado(False, f"Não achei nenhum programa chamado {nome}.")
-    if tem("gtk-launch"):
-        abrir_destacado(["gtk-launch", app["id"]])
-    elif tem("gio"):
-        abrir_destacado(["gio", "launch", app["arquivo"]])
-    else:
+    if not plat_apps.abrir_app(app):
         return Resultado(False, "Não tenho como abrir programas neste PC.")
     return Resultado(True, f"Abrindo {app['nome']}.", dados={"id": app["id"], "nome": app["nome"]})
 
 
-def _binario(app: dict):
-    """Nome do executável de um app (para achar o processo)."""
-    try:
-        partes = [p for p in shlex.split(app["exec"]) if not p.startswith("%")]
-    except ValueError:
-        partes = app["exec"].split()
-    if not partes:
-        return None
-    if Path(partes[0]).name == "env":
-        partes = [p for p in partes[1:] if "=" not in p] or partes
-    return Path(partes[0]).name
-
-
-def _processos_do_usuario():
-    """[(pid, nome curto, caminho do executável)] dos processos deste usuário."""
-    meu_uid = os.getuid()
-    for p in Path("/proc").iterdir():
-        if not p.name.isdigit() or int(p.name) == os.getpid():
-            continue
-        try:
-            if p.stat().st_uid != meu_uid:
-                continue
-            comm = (p / "comm").read_text().strip()
-            try:
-                exe = os.readlink(p / "exe")
-            except OSError:
-                exe = ""
-            yield int(p.name), comm, exe
-        except OSError:
-            continue
-
-
 def _do_atlas(pid: int) -> bool:
-    try:
-        return PERFIL_ATLAS.encode() in Path(f"/proc/{pid}/cmdline").read_bytes()
-    except OSError:
-        return False
+    return PERFIL_ATLAS in plat_sistema.linha_de_comando(pid)
 
 
 def _fala_do_atlas(nome: str) -> bool:
@@ -237,28 +106,13 @@ def fechar_app(nome: str) -> Resultado:
     app, _nota_ = achar_app(nome)
     if app is None:
         return Resultado(False, f"Não achei nenhum programa chamado {nome}.")
-    # Flatpak: o jeito certo é "flatpak kill"
-    if "flatpak" in app["exec"] and tem("flatpak"):
-        r = rodar(["flatpak", "kill", app["id"]], 5)
-        if r.returncode != 0:
-            return Resultado(False, f"O {app['nome']} não estava aberto.")
-        return Resultado(True, f"Fechei o {app['nome']}.", dados={"id": app["id"]},
-                         desfazer=lambda: abrir_app(app["nome"]))
-    binario = _binario(app)
-    if not binario or binario.lower() in NAO_FECHAR:
+    estado, alvos = plat_apps.fechar_app(app, _do_atlas)
+    if estado == "nao_pode":
         return Resultado(False, f"Não posso fechar o {app['nome']} por aqui.")
-    nomes = {binario, PROCESSO_REAL.get(binario, binario)}
-    alvos = [pid for pid, comm, exe in _processos_do_usuario()
-             if (comm in {b[:15] for b in nomes} or Path(exe).name in nomes)
-             and not _do_atlas(pid)]
-    if not alvos:
+    if estado != "fechei":
         return Resultado(False, f"O {app['nome']} não estava aberto.")
-    for pid in alvos:
-        try:
-            os.kill(pid, signal.SIGTERM)       # pede para fechar (o app pode salvar antes)
-        except ProcessLookupError:
-            pass
-    return Resultado(True, f"Fechei o {app['nome']}.", dados={"id": app["id"], "pids": alvos},
+    dados = {"id": app["id"], "pids": alvos} if alvos else {"id": app["id"]}
+    return Resultado(True, f"Fechei o {app['nome']}.", dados=dados,
                      desfazer=lambda: abrir_app(app["nome"]))
 
 
@@ -267,7 +121,7 @@ def _verificar_fechado(resultado: Resultado, **_) -> bool:
     if not pids:
         return True
     for _ in range(10):
-        if not any(Path(f"/proc/{pid}").exists() for pid in pids):
+        if not any(plat_sistema.pid_vivo(pid) for pid in pids):
             return True
         time.sleep(0.2)
     return False

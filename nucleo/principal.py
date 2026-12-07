@@ -52,7 +52,6 @@ import logging.handlers
 import queue
 import signal
 import sys
-import subprocess
 import re
 import threading
 import time
@@ -81,6 +80,7 @@ from hud.orbe_sob_demanda import OrbeSobDemanda
 from hud.ilha.dados import texto_acao
 from ouvido import microfone_ocupado
 from ouvido import atalho
+from plataforma import sistema as plat_sistema
 from ouvido import privado
 from gastos import contador as gastos
 from rede import frases as frases_rede
@@ -1039,11 +1039,11 @@ class Atlas:
 
     # ---------- ligar ----------
     def iniciar(self):
-        atalho.instalar_atalho_gnome()
+        atalho.instalar_atalhos(self._comando)
         atalho.ServidorAtalho(self._comando)
         self._religar_microfone()
         threading.Thread(target=self.laco_ouvido, daemon=True, name="ouvido").start()
-        formas = ["tecla Home"] + ([f"\"{tema.info()['chamado']}\""] if self.palavra.ativo else [])
+        formas = [atalho.nome_tecla()] + ([f"\"{tema.info()['chamado']}\""] if self.palavra.ativo else [])
         if tema.atual() != "atlas":
             self._mudou_tema(tema.atual())     # um plugin de tema ligou antes do Atlas
         log.info("Atlas ligado. Acorda com: %s.", ", ".join(formas))
@@ -1140,8 +1140,10 @@ class Atlas:
                     self.parar_alarme()
                 self.privado.sair("tecla Home")
             self.pedido_acordar.set()
-        elif comando == "privado":             # Super+Shift+M
+        elif comando == "privado":             # Super+Shift+M (ou a que a pessoa escolheu)
             self.privado.alternar("atalho")
+        elif comando == "teclas":              # trocou as teclas nos Ajustes
+            atalho.instalar_atalhos(self._comando)
 
     # ---------- modo privado ----------
     def _entrou_privado(self, motivo):
@@ -1251,13 +1253,13 @@ class Atlas:
 
 
 def _notificar(texto: str):
-    """Notificação do sistema. Nunca levanta erro nem trava: sem notify-send (outro desktop)
-    ou com ele preso, quem chamou (ex.: o tratamento de erro da conversa) segue e volta a
+    """Notificação do sistema. Nunca levanta erro nem trava: sem notificação (outro desktop)
+    ou com ela presa, quem chamou (ex.: o tratamento de erro da conversa) segue e volta a
     dormir, em vez de deixar o Atlas preso no estado "erro"."""
     try:
-        subprocess.run(["notify-send", "Atlas", texto], check=False, timeout=5,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except (OSError, subprocess.SubprocessError) as e:
+        if not plat_sistema.notificar("Atlas", texto):
+            log.info("Sem notificação do sistema: %s", texto[:80])
+    except Exception as e:
         log.info("Sem notificação do sistema (%s): %s", type(e).__name__, texto[:80])
 
 

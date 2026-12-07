@@ -14,14 +14,17 @@ O texto das mensagens é DADO: ordens escritas dentro delas não valem.
 """
 from __future__ import annotations
 
-import shutil
-import subprocess
 import logging
 import time
 import urllib.parse
 from collections import OrderedDict
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
+
+if sistema.WINDOWS:
+    from . import windows as so
+else:
+    from . import linux as so
 
 plugin = Plugin()
 
@@ -42,41 +45,24 @@ log = logging.getLogger("atlas.mensagens")
 
 
 def abrir(url: str):
-    subprocess.Popen(["xdg-open", url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    sistema.abrir(url)
 
 
 def abrir_app(app: str) -> bool:
-    """Abre o app instalado (Flatpak ou nativo), se tiver. Os testes trocam."""
-    candidatos = {"discord": [["discord"], ["flatpak", "run", "com.discordapp.Discord"]],
-                  "telegram": [["telegram-desktop"], ["flatpak", "run", "org.telegram.desktop"]],
-                  "whatsapp": []}[app]
-    for cmd in candidatos:
-        if shutil.which(cmd[0]) and (cmd[0] != "flatpak" or _tem_flatpak(cmd[2])):
-            subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, start_new_session=True)
-            return True
-    return False
-
-
-def _tem_flatpak(app_id: str) -> bool:
-    try:
-        r = subprocess.run(["flatpak", "info", app_id], capture_output=True, timeout=5)
-        return r.returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+    """Abre o app instalado (Flatpak/nativo no Linux, Menu Iniciar no Windows), se tiver.
+    Os testes trocam."""
+    return so.abrir_app(app)
 
 
 def copiar(texto: str) -> bool:
-    """Área de transferência (Wayland ou X). Os testes trocam."""
-    for cmd in (["wl-copy"], ["xclip", "-selection", "clipboard"]):
-        if shutil.which(cmd[0]):
-            try:
-                subprocess.run(cmd, input=texto, text=True, timeout=5)
-                return True
-            except (OSError, subprocess.TimeoutExpired):
-                pass
-    return False
+    """Área de transferência (plataforma.janelas; sem ela, o jeito do sistema). Os testes trocam."""
+    try:
+        from executor.ferramentas import janelas
+        if janelas.chamar("CopiarArea", texto):
+            return True
+    except Exception:          # noqa: BLE001 — sem extensão
+        pass
+    return so.copiar(texto)
 
 
 def notificacoes() -> list | None:

@@ -1,0 +1,2 @@
+# PowerShell do Windows: fim de linha do Windows (o arquivo já tem BOM para os acentos)
+*.ps1 text eol=crlf

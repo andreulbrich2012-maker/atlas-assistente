@@ -268,15 +268,16 @@ def test_ilha_conhece_o_estado_mudo():
 
 def test_atalho_gnome(monkeypatch):
     from ouvido import atalho
+    from plataforma.linux import atalhos as gnome
     chamadas = []
 
     def gs(*args):
         chamadas.append(args)
         return "['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/atlas/']" \
-            if args[:2] == ("get", atalho.ESQUEMA) else ""
-    monkeypatch.setattr(atalho, "_gs", gs)
-    atalho.instalar_atalho_gnome()
-    lista = [a for a in chamadas if a[:3] == ("set", atalho.ESQUEMA, "custom-keybindings")]
-    assert lista and atalho.CAMINHO_PRIVADO in lista[0][3] and atalho.CAMINHO in lista[0][3]
+            if args[:2] == ("get", gnome.ESQUEMA) else ""
+    monkeypatch.setattr(gnome, "_gs", gs)
+    atalho.instalar_atalhos()
+    lista = [a for a in chamadas if a[:3] == ("set", gnome.ESQUEMA, "custom-keybindings")]
+    assert lista and gnome.CAMINHO_PRIVADO in lista[0][3] and gnome.CAMINHO in lista[0][3]
     assert any(a[-1] == "<Super><Shift>m" for a in chamadas)
     assert any(str(a[-1]).endswith("atlas.sh privado") for a in chamadas)

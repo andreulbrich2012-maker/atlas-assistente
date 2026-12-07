@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -70,8 +70,7 @@ def pedir(url: str, corpo: dict | None = None, tempo: float = 8.0):
 
 
 def abrir(url: str):
-    subprocess.Popen(["xdg-open", url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    sistema.abrir(url)
 
 
 def hoje() -> date:

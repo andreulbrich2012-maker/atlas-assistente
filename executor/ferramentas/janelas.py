@@ -4,8 +4,8 @@ No Wayland, nada de fora do GNOME (xdotool, wmctrl, o Qt do Atlas) enxerga as ja
 outros apps. Quem faz isso é a nossa extensão do GNOME (config/gnome-extensao/atlas-ilha@atlas),
 que publica no D-Bus da sessão com.atlas.Ilha /com/atlas/Ilha os métodos ListarJanelas,
 Focar, Minimizar, Restaurar, TelaCheia, Maximizar, MoverParaMonitor, Fechar, MinimizarTudo
-e RestaurarTudo (o id de cada janela é texto). Aqui só conversamos com ela (QtDBus, chamada
-bloqueante curta: as ferramentas rodam numa thread do executor).
+e RestaurarTudo (o id de cada janela é texto). No Windows os mesmos métodos são feitos pelo
+user32 (plataforma/windows/janelas.py); aqui só chamamos plataforma.janelas.chamar.
 
 A janela é escolhida pelo nome falado: nome do app ("o chrome"), apelido em português
 ("o navegador", "o vídeo") ou palavras do título ("o vídeo do youtube").
@@ -19,11 +19,10 @@ from typing import Optional
 from executor.contrato import Ferramenta, Nivel, Resultado
 from executor.ferramentas import apps as _apps
 from executor.ferramentas._comum import normalizar
+from plataforma import janelas as plat_janelas
 
 log = logging.getLogger("atlas.janelas")
 
-SERVICO = "com.atlas.Ilha"
-OBJETO = "/com/atlas/Ilha"
 ENDERECO: Optional[str] = None      # testes: endereço de um barramento privado; None = sessão
 ARQUIVO_ANTES: Optional[Path] = None    # onde fica a lista do "vou sair" (None = <DADOS>/janelas_antes.json)
 ESPERA_MS = 3000
@@ -49,42 +48,13 @@ APELIDOS_JANELA = {
 }
 
 
-class ExtensaoAusente(Exception):
-    """A extensão do GNOME não está no ar (ou é a versão antiga, sem as janelas)."""
-
-
-# ------------------------------------------------------------------ D-Bus
-_ERROS_SEM_EXTENSAO = {
-    "org.freedesktop.DBus.Error.ServiceUnknown",
-    "org.freedesktop.DBus.Error.NameHasNoOwner",
-    "org.freedesktop.DBus.Error.UnknownMethod",
-    "org.freedesktop.DBus.Error.UnknownObject",
-    "org.freedesktop.DBus.Error.UnknownInterface",
-}
-
-
-def _conexao():
-    from PySide6.QtDBus import QDBusConnection
-    if ENDERECO:
-        return QDBusConnection.connectToBus(ENDERECO, f"atlas-janelas-{abs(hash(ENDERECO))}")
-    return QDBusConnection.sessionBus()
+ExtensaoAusente = plat_janelas.ExtensaoAusente      # a extensão do GNOME não está no ar
 
 
 def chamar(metodo: str, *argumentos):
-    """Chama um método da extensão e devolve o primeiro valor da resposta."""
-    from PySide6.QtDBus import QDBus, QDBusMessage
-    con = _conexao()
-    if not con.isConnected():
-        raise ExtensaoAusente("sem barramento")
-    msg = QDBusMessage.createMethodCall(SERVICO, OBJETO, SERVICO, metodo)
-    msg.setArguments(list(argumentos))
-    resp = con.call(msg, QDBus.Block, ESPERA_MS)
-    if resp.type() == QDBusMessage.ErrorMessage:
-        if resp.errorName() in _ERROS_SEM_EXTENSAO:
-            raise ExtensaoAusente(resp.errorName())
-        raise RuntimeError(f"{metodo}: {resp.errorName()} {resp.errorMessage()}")
-    valores = resp.arguments()
-    return valores[0] if valores else None
+    """Chama um método (da extensão no GNOME, do user32 no Windows) e devolve o primeiro
+    valor da resposta."""
+    return plat_janelas.chamar(metodo, *argumentos, endereco=ENDERECO, espera_ms=ESPERA_MS)
 
 
 def listar() -> list:
@@ -478,7 +448,7 @@ POR_GRUPO = 6
 
 
 def _grupo(app: dict) -> str:
-    cats = set(_apps._ler_desktop(Path(app["arquivo"])).get("Categories", "").split(";"))
+    cats = set(app.get("categorias") or ())
     for nome, chaves in GRUPOS:
         if cats & chaves:
             return nome

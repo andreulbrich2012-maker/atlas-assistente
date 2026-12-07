@@ -41,6 +41,7 @@ import threading
 import time
 from pathlib import Path
 
+import plataforma
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
@@ -59,7 +60,8 @@ AUDIO_MAXIMO = 15 * 1024 * 1024          # 15 MB de gravação no máximo
 REDES_LAN = [ipaddress.ip_network((0xC0A80000, 16)), ipaddress.ip_network("10.0.0.0/8")]
 REDE_TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
 REDES = REDES_LAN + [REDE_TAILSCALE, ipaddress.ip_network("127.0.0.1/32")]
-IP_FREEBIND = getattr(socket, "IP_FREEBIND", 15)    # deixa ligar num IP que ainda não subiu
+# deixa ligar num IP que ainda não subiu (só existe no Linux; 15 é o número dele lá)
+IP_FREEBIND = getattr(socket, "IP_FREEBIND", 15 if plataforma.LINUX else None)
 
 
 class Ocupado(Exception):
@@ -79,15 +81,13 @@ def enderecos() -> dict:
     """IPs deste PC agora: {"lan": "10.0.0.5", "tailscale": "100.64.0.7"} (pode faltar)."""
     achados = {}
     try:
-        saida = subprocess.run(["ip", "-j", "-4", "addr"], capture_output=True, text=True,
-                               timeout=3).stdout
-        for interface in json.loads(saida or "[]"):
-            for a in interface.get("addr_info", []):
-                ip = ipaddress.ip_address(a.get("local", "0.0.0.0"))
-                if ip in REDE_TAILSCALE:
-                    achados.setdefault("tailscale", str(ip))
-                elif any(ip in rede for rede in REDES_LAN):
-                    achados.setdefault("lan", str(ip))
+        from plataforma import sistema as plat_sistema
+        for texto in plat_sistema.enderecos_ipv4():
+            ip = ipaddress.ip_address(texto)
+            if ip in REDE_TAILSCALE:
+                achados.setdefault("tailscale", str(ip))
+            elif any(ip in rede for rede in REDES_LAN):
+                achados.setdefault("lan", str(ip))
     except Exception:
         log.exception("Não consegui ler os IPs")
     if "tailscale" not in achados:
@@ -494,10 +494,11 @@ class ServidorCelular:
     def _soquete(self, ip: str):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            s.setsockopt(socket.IPPROTO_IP, IP_FREEBIND, 1)
-        except OSError:
-            pass
+        if IP_FREEBIND is not None:
+            try:
+                s.setsockopt(socket.IPPROTO_IP, IP_FREEBIND, 1)
+            except OSError:
+                pass
         s.bind((ip, self.porta))
         s.setblocking(False)
         return s

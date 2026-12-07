@@ -1,44 +1,35 @@
 """Bloquear a tela (livre); suspender, reiniciar e desligar (pedem o sim do usuário)."""
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import rodar, tem
+from plataforma import energia as plat_energia
 
 SEM_PARAMETROS = {"type": "object", "properties": {}, "required": []}
 
 
 def bloquear_tela() -> Resultado:
-    if tem("loginctl"):
-        r = rodar(["loginctl", "lock-session"], 5)
-        if r.returncode == 0:
-            return Resultado(True, "Tela bloqueada.")
-    # serviço do systemd às vezes não tem sessão própria: pede direto ao GNOME
-    if tem("gdbus"):
-        r = rodar(["gdbus", "call", "--session", "--dest", "org.gnome.ScreenSaver",
-                   "--object-path", "/org/gnome/ScreenSaver",
-                   "--method", "org.gnome.ScreenSaver.Lock"], 5)
-        if r.returncode == 0:
-            return Resultado(True, "Tela bloqueada.")
+    if plat_energia.bloquear_tela():
+        return Resultado(True, "Tela bloqueada.")
     return Resultado(False, "Não consegui bloquear a tela.")
 
 
-def _systemctl(acao: str, msg: str) -> Resultado:
-    if not tem("systemctl"):
+def _desligamento(acao: str, msg: str) -> Resultado:
+    r = plat_energia.desligamento(acao)
+    if r == "sem":
         return Resultado(False, "Não tenho como fazer isso neste PC.")
-    r = rodar(["systemctl", acao], 10)
-    if r.returncode != 0:
+    if r != "ok":
         return Resultado(False, "O sistema não deixou. Talvez precise de senha.")
     return Resultado(True, msg)
 
 
 def suspender() -> Resultado:
-    return _systemctl("suspend", "Suspendendo. Até já.")
+    return _desligamento("suspender", "Suspendendo. Até já.")
 
 
 def reiniciar() -> Resultado:
-    return _systemctl("reboot", "Reiniciando.")
+    return _desligamento("reiniciar", "Reiniciando.")
 
 
 def desligar() -> Resultado:
-    return _systemctl("poweroff", "Desligando. Até mais.")
+    return _desligamento("desligar", "Desligando. Até mais.")
 
 
 FERRAMENTAS = [

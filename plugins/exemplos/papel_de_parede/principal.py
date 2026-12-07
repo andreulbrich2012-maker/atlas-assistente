@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Plugin Papel de parede vivo (Linux com GNOME).
+"""Plugin Papel de parede vivo (Linux com GNOME e Windows).
 
 Desenha aqui mesmo (numpy, sem internet, sem programa extra) uma paisagem de morros com céu
 que segue a hora — madrugada, amanhecer, dia, tarde, pôr do sol, noite com estrelas e lua — e
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import struct
-import subprocess
 import sys
 import threading
 import urllib.error
@@ -24,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -58,11 +57,7 @@ class SemInternet(Exception):
 # ------------------------------------------------------------------ sistema (os testes trocam)
 
 def gsettings(*args: str) -> tuple[bool, str]:
-    try:
-        r = subprocess.run(["gsettings", *args], capture_output=True, text=True, timeout=5)
-        return r.returncode == 0, r.stdout.strip()
-    except (OSError, subprocess.SubprocessError) as e:
-        return False, str(e)
+    return sistema.gsettings(*args)
 
 
 def baixar(url: str, tempo: float = 8.0):
@@ -202,8 +197,8 @@ def clima_agora() -> str:
 
 
 def disponivel() -> str | None:
-    if not sys.platform.startswith("linux"):
-        return "O papel de parede vivo só funciona no Linux com GNOME."
+    if not sys.platform.startswith(("linux", "win")):
+        return "O papel de parede vivo só funciona no Linux com GNOME e no Windows."
     if not gsettings("get", FUNDO, "picture-uri")[0]:
         return "O papel de parede vivo só funciona no GNOME."
     return None

@@ -4,7 +4,8 @@
 ordem de prioridade:
   1. o que o Atlas está fazendo agora (Ouvindo…, Pensando…, a frase que está falando)
   2. a ação que o executor acabou de fazer (por ~20 s)
-  3. a música/vídeo tocando (playerctl --follow: o próprio playerctl avisa quando muda)
+  3. a música/vídeo tocando (playerctl --follow no Linux, o controle de mídia no Windows:
+     plataforma.audio.comando_seguir_midia avisa quando muda)
   4. a última ação, em cinza
 e, num cantinho à direita, a contagem do próximo timer/alarme quando faltar menos de 1 hora.
 Clique abre/fecha a central (hud/ilha/central.py).
@@ -88,12 +89,13 @@ def ilha_atual() -> "Ilha | None":
 
 # ======================================================================= música
 class Musica(QObject):
-    """Segue o player ativo com `playerctl --follow` (o playerctl só escreve quando muda)."""
+    """Segue o player ativo com o programa de plataforma.audio.comando_seguir_midia
+    (`playerctl --follow` no Linux: só escreve quando muda)."""
     mudou = Signal(object)          # dict {status, player, artista, titulo} ou None
 
     FORMATO = "{{status}}\t{{playerName}}\t{{artist}}\t{{title}}"
 
-    def __init__(self, parent=None, programa: str = "playerctl"):
+    def __init__(self, parent=None, programa: str | None = None):
         super().__init__(parent)
         self.atual = None
         self._programa = programa
@@ -106,9 +108,14 @@ class Musica(QObject):
 
     def _iniciar(self):
         import shutil
-        if shutil.which(self._programa) is None:
+        if self._programa is None:
+            from plataforma import audio as plat_audio
+            cmd = plat_audio.comando_seguir_midia(self.FORMATO)
+        else:            # os testes passam um programa no lugar do playerctl
+            cmd = [self._programa, "--follow", "metadata", "--format", self.FORMATO]
+        if not cmd or shutil.which(cmd[0]) is None:
             return
-        self._proc.start(self._programa, ["--follow", "metadata", "--format", self.FORMATO])
+        self._proc.start(cmd[0], cmd[1:])
 
     @Slot()
     def _ler(self):
@@ -143,14 +150,29 @@ class Musica(QObject):
 CONFERIR_VOLTA_MS = 3000      # escondida: a cada 3 s pergunta à extensão se já pode voltar
 
 
+OLHAR_MS = 1500              # Windows: de quanto em quanto tempo olha se tem tela cheia
+
+
 class TelaCheia(QObject):
-    """Escuta a extensão do GNOME (com.atlas.Ilha) pelo D-Bus. Sem extensão: nada acontece."""
+    """Escuta a extensão do GNOME (com.atlas.Ilha) pelo D-Bus. Sem extensão: nada acontece.
+    No Windows não tem quem avise: pergunta ao plataforma.janelas de tempos em tempos."""
     mudou = Signal(object)          # dict {"primario": i, "monitores": [...]} ou None
 
     def __init__(self, parent=None, barramento=None):
         super().__init__(parent)
-        from PySide6.QtDBus import QDBusConnection, QDBusServiceWatcher
         self.estado = None
+        self._olhando = None
+        from plataforma import janelas as plat_janelas
+        if barramento is None and not plat_janelas.avisa_mudancas():
+            # Windows: ninguém avisa; pergunta o Estado a cada OLHAR_MS (user32, é rápido)
+            from PySide6.QtCore import QTimer
+            self._olhando = QTimer(self)
+            self._olhando.setInterval(OLHAR_MS)
+            self._olhando.timeout.connect(self.perguntar)
+            self._olhando.start()
+            self.perguntar()
+            return
+        from PySide6.QtDBus import QDBusConnection, QDBusServiceWatcher
         self.bus = barramento if barramento is not None else QDBusConnection.sessionBus()
         if not self.bus.isConnected():
             return
@@ -162,6 +184,13 @@ class TelaCheia(QObject):
 
     def perguntar(self):
         """Pede o estado atual sem travar a tela (chamada assíncrona)."""
+        if self._olhando is not None:
+            from plataforma import janelas as plat_janelas
+            try:
+                self._definir(plat_janelas.chamar("Estado"))
+            except Exception:                  # noqa: BLE001
+                self._definir(None)
+            return
         from PySide6.QtDBus import QDBusMessage, QDBusPendingCallWatcher
         msg = QDBusMessage.createMethodCall(SERVICO, OBJETO, SERVICO, "Estado")
         self._espera = QDBusPendingCallWatcher(self.bus.asyncCall(msg, 2000), self)

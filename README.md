@@ -20,6 +20,18 @@ cd ~/Atlas && ./instalar.sh
 O `instalar.sh` instala os programas do sistema (pede a senha do `sudo`), o Python 3.12 pelo
 `uv`, as bibliotecas, a voz de reserva e deixa o Atlas ligando sozinho ao entrar no Ubuntu.
 
+## Instalar (Windows 10 e 11, beta testing)
+
+A versão do Windows é nova e ainda está em teste. Baixe o zip, extraia, abra a pasta no
+PowerShell e rode:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+Não pede senha de administrador. O que já funciona e o que ainda falta testar está em
+[docs/windows.md](docs/windows.md).
+
 ## Primeiro uso
 
 Na primeira vez abre o configurador ("Vamos começar"): você diz seu nome e sua idade, escolhe a

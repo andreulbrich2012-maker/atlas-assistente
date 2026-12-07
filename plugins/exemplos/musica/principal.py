@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -74,14 +74,13 @@ def baixar(url: str, tempo: float = 8.0, como: str = "json"):
 
 def abrir(url: str):
     """Abre no navegador/app padrão sem prender o Atlas (os testes trocam)."""
-    subprocess.Popen(["xdg-open", url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    sistema.abrir(url)
 
 
 def iniciar(cmd: list) -> subprocess.Popen:
     """Começa a tocar (os testes trocam)."""
     return subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, start_new_session=True)
+                            stderr=subprocess.DEVNULL, **sistema.destacado())
 
 
 def tem(programa: str) -> bool:

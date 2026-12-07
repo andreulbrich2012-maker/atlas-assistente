@@ -17,7 +17,7 @@ LIGAR=1
 cd "$PASTA"
 
 # 1. ícone e .desktop
-PYTHONPATH="$PASTA" nice -n 19 "$PASTA/.venv/bin/python" -m hud.ajustes.instalar
+PYTHONPATH="$PASTA" nice -n 19 "$PASTA/.venv/bin/python" -m plataforma.linux.instalar_app
 
 # 2. tira o atlas.service antigo (arquivo de verdade; o apelido novo é só um link)
 mkdir -p "$UNI"

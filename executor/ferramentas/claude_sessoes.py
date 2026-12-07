@@ -30,10 +30,11 @@ from typing import Optional
 
 from executor.contrato import Ferramenta, Nivel, Resultado
 from executor.ferramentas._comum import normalizar
+from plataforma import sistema as plat_sistema
 
 log = logging.getLogger("atlas.claude_sessoes")
 
-PASTA: Path = Path.home() / ".config/Claude/claude-code-sessions"   # os testes trocam
+PASTA: Path = plat_sistema.pasta_config("Claude") / "claude-code-sessions"   # os testes trocam
 APP = "claude"                  # como a tela.py acha o app (AT-SPI: "claude-desktop")
 ESPERA_ABRIR = 1.5              # segundos depois de abrir a sessão na barra lateral
 ESPERA_CONFERIR = 2.0

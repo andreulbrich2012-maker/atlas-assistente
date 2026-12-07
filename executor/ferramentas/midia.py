@@ -1,6 +1,7 @@
-"""Música e vídeo tocando (Spotify, navegador, VLC...) via playerctl (MPRIS)."""
+"""Música e vídeo tocando (Spotify, navegador, VLC...): plataforma.audio (playerctl/MPRIS
+no Linux, controle de mídia do Windows no Windows)."""
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import rodar, tem
+from plataforma import audio as plat_audio
 
 ACOES = {
     "tocar": ("play", "Tocando."),
@@ -13,22 +14,21 @@ SEM_PLAYERCTL = "O playerctl não está instalado, então não consigo controlar
 
 
 def controlar(acao: str) -> Resultado:
-    if not tem("playerctl"):
+    if not plat_audio.tem_midia():
         return Resultado(False, SEM_PLAYERCTL)
     comando, msg = ACOES[acao]
-    r = rodar(["playerctl", comando], 4)
-    if r.returncode != 0:
+    if not plat_audio.midia(comando):
         return Resultado(False, "Não tem nada tocando agora.")
     return Resultado(True, msg)
 
 
 def tocando() -> Resultado:
-    if not tem("playerctl"):
+    if not plat_audio.tem_midia():
         return Resultado(False, SEM_PLAYERCTL)
-    r = rodar(["playerctl", "metadata", "--format", "{{status}}|{{artist}}|{{title}}"], 4)
-    if r.returncode != 0 or not r.stdout.strip():
+    agora = plat_audio.tocando()
+    if not agora:
         return Resultado(True, "Não tem nada tocando agora.", dados=None, verificado=True)
-    status, artista, titulo = (r.stdout.strip().split("|") + ["", "", ""])[:3]
+    status, artista, titulo = agora
     if not titulo:
         return Resultado(True, "Tem algo aberto, mas sem nome de música.", verificado=True)
     msg = f"{titulo}" + (f", de {artista}" if artista else "") + "."

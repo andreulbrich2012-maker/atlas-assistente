@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 from . import _base as b
 
@@ -211,8 +211,7 @@ def dev_rodar_testes(projeto: str = "") -> Resultado:
     cmd = _comando_testes(pasta)
     if not cmd:
         return Resultado(False, f"Não achei como rodar os testes de {pasta.name}.")
-    if shutil.which("nice"):
-        cmd = ["nice", "-n", "15"] + cmd
+    cmd = sistema.prioridade_baixa(cmd, 15)
     tempo = float(plugin.configuracao("tempo_testes", 300))
     codigo, saida = rodar(cmd, pasta, tempo)
     (plugin.pasta / "ultimo_teste.txt").write_text(saida[-20000:], encoding="utf-8")

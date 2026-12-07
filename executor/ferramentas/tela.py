@@ -33,10 +33,10 @@ from executor.contrato import Ferramenta, Nivel, Resultado
 from executor.ferramentas import _atspi_ajudante as _aj
 from executor.ferramentas import janelas as _janelas
 from executor.ferramentas._comum import normalizar
+from plataforma import tela as plat_tela
 
 log = logging.getLogger("atlas.tela")
 
-PYTHON_SISTEMA = "/usr/bin/python3"
 AJUDANTE = Path(__file__).resolve().parent / "_atspi_ajudante.py"
 TEMPO_AJUDANTE = 8.0
 LIMITE = 120
@@ -74,13 +74,15 @@ class ErroTela(Exception):
 
 # ------------------------------------------------------------------ conversa com o ajudante
 def ajudante(pedido: dict, tempo: float = TEMPO_AJUDANTE) -> dict:
-    """Roda o ajudante AT-SPI com o python do sistema e devolve a resposta JSON."""
+    """Roda o ajudante da acessibilidade (AT-SPI no Linux, UI Automation no Windows) e
+    devolve a resposta JSON."""
+    argv, pasta = plat_tela.comando_ajudante()
     try:
-        proc = subprocess.run([PYTHON_SISTEMA, "-I", str(AJUDANTE)],
-                              input=json.dumps(pedido, ensure_ascii=False), capture_output=True,
-                              text=True, timeout=tempo)
+        proc = subprocess.run(argv, input=json.dumps(pedido, ensure_ascii=False),
+                              capture_output=True, text=True, encoding="utf-8", timeout=tempo,
+                              cwd=pasta)
     except FileNotFoundError:
-        return {"ok": False, "erro": "sem_atspi", "mensagem": "sem python3 do sistema"}
+        return {"ok": False, "erro": "sem_atspi", "mensagem": "sem o python do ajudante"}
     except subprocess.TimeoutExpired:
         return {"ok": False, "erro": "demorou", "mensagem": "a acessibilidade demorou demais"}
     linhas = [l for l in proc.stdout.splitlines() if l.strip()]

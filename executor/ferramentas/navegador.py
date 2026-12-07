@@ -25,13 +25,14 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from glob import glob
 from pathlib import Path
 from urllib.parse import quote, quote_plus, urlparse
 
 from executor.contrato import Ferramenta, Nivel, Resultado
 from executor.ferramentas import navegador_texto as nt
 from executor.ferramentas._comum import normalizar
+from plataforma import navegador as plat_navegador
+from plataforma import sistema as plat_sistema
 
 log = logging.getLogger("atlas.navegador")
 
@@ -45,7 +46,7 @@ LOG_GATEWAY = PASTA / "gateway.log"
 PID_GATEWAY = PASTA / "gateway.pid"
 DONO = PASTA / "dono.pid"                         # processo do Atlas que está usando o gateway
 
-CHROME = "/usr/bin/google-chrome"
+CHROME = plat_navegador.caminho_chrome()
 PORTA_GATEWAY = 18850
 PORTA_CONTROLE = PORTA_GATEWAY + 2                # o OpenClaw usa gateway + 2
 PORTA_CDP = 18800
@@ -125,9 +126,8 @@ def _openclaw() -> str:
     achado = shutil.which("openclaw")
     if achado:
         return achado
-    # o atlas.service pode não ter o nvm no PATH
-    candidatos = sorted(glob(str(Path.home() / ".nvm/versions/node/*/bin/openclaw")))
-    candidatos += [str(Path.home() / ".local/bin/openclaw")]
+    # o serviço pode não ter o nvm/npm no PATH
+    candidatos = plat_navegador.caminhos_openclaw()
     for c in reversed(candidatos):
         if os.path.exists(c):
             return c
@@ -223,7 +223,7 @@ def _versao_chrome() -> str:
 
 def _agente() -> str:
     """O "HeadlessChrome" do modo escondido faz sites (WhatsApp, streamings) recusarem."""
-    return (f"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+    return (f"Mozilla/5.0 ({plat_navegador.sistema_no_agente()}) AppleWebKit/537.36 (KHTML, like Gecko) "
             f"Chrome/{_versao_chrome()}.0.0.0 Safari/537.36")
 
 
@@ -237,28 +237,19 @@ def modo_chrome() -> str:
 def _pids_chrome() -> list:
     alvo = f"--user-data-dir={PERFIL}"
     pids = []
-    for d in Path("/proc").iterdir():
-        if not d.name.isdigit():
-            continue
-        try:
-            linha = (d / "cmdline").read_bytes().replace(b"\0", b" ")
-        except OSError:
-            continue
+    for pid in plat_sistema.pids():
+        linha = plat_sistema.linha_de_comando(pid)
         # o Chrome reescreve a própria linha de comando (tudo junto, com espaços): busca no texto
-        if alvo.encode() in linha and b"--type=" not in linha and b"chrome" in linha:
-            pids.append(int(d.name))
+        if alvo in linha and "--type=" not in linha and "chrome" in linha:
+            pids.append(pid)
     return pids
 
 
 def fechar_chrome(esperar: float = 8.0) -> bool:
     """Fecha o Chrome do Atlas (para trocar de escondido para a janelinha de login)."""
-    import signal
     pids = _pids_chrome()
     for pid in pids:
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except OSError:
-            pass
+        plat_sistema.encerrar(pid)
     limite = time.time() + esperar
     while time.time() < limite and (chrome_aberto() or _pids_chrome()):
         time.sleep(0.2)
@@ -288,7 +279,7 @@ def abrir_chrome(url: str = "about:blank", visivel: bool = False) -> float:
         cmd += LEVE + [f"--user-agent={_agente()}", "--window-size=1280,800", url]
     MODO.write_text("visivel" if visivel else "escondido")
     subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+                     stderr=subprocess.DEVNULL, **plat_sistema.opcoes_destacado())
     limite = time.time() + 15
     while time.time() < limite:
         if chrome_aberto():
@@ -315,7 +306,7 @@ def janela_login(url: str) -> bool:
         cmd[1:1] = [f"--remote-debugging-port={PORTA_CDP}", "--remote-debugging-address=127.0.0.1",
                     "--autoplay-policy=no-user-gesture-required", "--disable-features=Translate"]
     subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+                     stderr=subprocess.DEVNULL, **plat_sistema.opcoes_destacado())
     return True
 
 
@@ -349,24 +340,6 @@ def _porta_aberta(porta: int) -> bool:
         return s.connect_ex(("127.0.0.1", porta)) == 0
 
 
-_VIGIA = r'''
-G="$1"; D="$2"; F="$3"; L="$4"; M="$5"; P="$6"
-while kill -0 "$G" 2>/dev/null; do
-  sleep 20
-  agora=$(date +%s); uso=$(stat -c %Y "$F" 2>/dev/null || echo 0)
-  A=$(cat "$D" 2>/dev/null || echo 0)
-  if ! kill -0 "$A" 2>/dev/null || [ $((agora - uso)) -gt "$L" ]; then
-    kill -TERM -"$G" 2>/dev/null
-    sleep 15; kill -KILL -"$G" 2>/dev/null
-    break
-  fi
-done
-# o gateway desceu (parado, o Atlas fechou ou ele caiu): o Chrome escondido fecha junto
-# (ninguém vê, só gasta memória); o com janela fica
-if [ "$(cat "$M" 2>/dev/null)" != "visivel" ] && [ -n "$P" ]; then
-  pkill -TERM -f -- "--user-data-dir=$P --no-first-run" 2>/dev/null
-fi
-'''
 
 
 def marcar_uso():
@@ -385,8 +358,7 @@ def _gateway_vivo() -> bool:
     """O gateway que nós subimos ainda está rodando (talvez ainda abrindo as portas)?"""
     try:
         pid = int(PID_GATEWAY.read_text())
-        os.kill(pid, 0)
-        return "openclaw" in Path(f"/proc/{pid}/cmdline").read_text()
+        return plat_sistema.pid_vivo(pid) and "openclaw" in plat_sistema.linha_de_comando(pid)
     except (OSError, ValueError):
         return False
 
@@ -409,18 +381,12 @@ def subir_gateway(esperar: bool = True) -> float:
                 "PATH": os.path.dirname(programa) + os.pathsep + env.get("PATH", ""),
             })
             saida = open(LOG_GATEWAY, "wb")
-            proc = subprocess.Popen(
-                ["nice", "-n", "10", programa, "gateway", "run"], stdin=subprocess.DEVNULL,
-                stdout=saida, stderr=subprocess.STDOUT, start_new_session=True,
-                close_fds=True, env=env, cwd=str(ESTADO))
+            proc = plat_navegador.subir_gateway([programa, "gateway", "run"], env, ESTADO, saida)
             saida.close()
             PID_GATEWAY.write_text(str(proc.pid))
             minutos = float(ajustes().get("desligar_apos_min") or 5)
-            subprocess.Popen(
-                ["sh", "-c", _VIGIA, "vigia", str(proc.pid), str(DONO),
-                 str(ULTIMO_USO), str(int(minutos * 60)), str(MODO), str(PERFIL)],
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                start_new_session=True, close_fds=True)
+            plat_navegador.subir_vigia_gateway(proc.pid, DONO, ULTIMO_USO, int(minutos * 60),
+                                               MODO, PERFIL)
             log.info("Gateway do OpenClaw subindo (pid %s)", proc.pid)
     if not esperar:
         return time.time() - inicio
@@ -434,9 +400,8 @@ def subir_gateway(esperar: bool = True) -> float:
 
 def descer_gateway():
     """Desliga o gateway agora (o Chrome continua aberto)."""
-    import signal
     try:
-        os.killpg(int(PID_GATEWAY.read_text()), signal.SIGTERM)   # o vigia sai sozinho depois
+        plat_navegador.descer_gateway(int(PID_GATEWAY.read_text()))   # o vigia sai sozinho depois
     except (OSError, ValueError):
         pass
 

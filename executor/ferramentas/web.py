@@ -1,9 +1,10 @@
-"""Abrir sites e pesquisar no Google ou no YouTube (no navegador padrão, via xdg-open)."""
+"""Abrir sites e pesquisar no Google ou no YouTube (no navegador padrão do sistema)."""
 import re
 from urllib.parse import quote_plus, urlparse
 
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import abrir_destacado, normalizar, tem
+from executor.ferramentas._comum import normalizar
+from plataforma import sistema as plat_sistema
 
 # nomes falados -> endereço
 SITES = {
@@ -48,9 +49,8 @@ def montar_endereco(endereco: str):
 
 
 def _abrir(url: str):
-    if not tem("xdg-open"):
+    if not plat_sistema.abrir(url):
         raise FileNotFoundError("xdg-open")
-    abrir_destacado(["xdg-open", url])
 
 
 def abrir_site(endereco: str) -> Resultado:

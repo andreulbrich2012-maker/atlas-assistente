@@ -9,11 +9,12 @@ import subprocess
 import pytest
 
 from nucleo import diagnostico as d
+from plataforma.linux import diagnostico as dl
 
 PID = 4242
 
 
-def _grafo(placa=d.PLACA, filtro=True, origem_limpo=None, padrao="mic_sem_chiado",
+def _grafo(placa=dl.PLACA, filtro=True, origem_limpo=None, padrao="mic_sem_chiado",
            atlas_de="mic_sem_chiado"):
     """Monta um pw-dump falso. origem_limpo: de quem o capture.mic_limpo recebe."""
     objs, ids = [], {}
@@ -35,23 +36,23 @@ def _grafo(placa=d.PLACA, filtro=True, origem_limpo=None, padrao="mic_sem_chiado
                               "output-port-id": 1, "input-port-id": 2}})
 
     objs.append({"id": 56, "type": "PipeWire:Interface:Device", "info": {
-        "props": {"device.name": d.CARTAO},
+        "props": {"device.name": dl.CARTAO},
         "params": {"EnumProfile": [{"index": 0, "name": "off", "available": "yes"},
-                                   {"index": 1, "name": d.PERFIL_CERTO, "available": "yes"},
+                                   {"index": 1, "name": dl.PERFIL_CERTO, "available": "yes"},
                                    {"index": 7, "name": "output:stereo-fallback", "available": "yes"}]}}})
     no(placa, "Audio/Source", portas_out=["capture_FL", "capture_FR"])
     no("alsa_input.usb-webcam.mono-fallback", "Audio/Source", portas_out=["capture_MONO"])
     if filtro:
-        no(d.CAP_LIMPO, "Stream/Input/Audio", portas_in=["input_FL", "input_FR"])
-        no(d.LIMPO, "Audio/Source", portas_out=["capture_MONO"])
-    no(d.CAP_SEM_CHIADO, "Stream/Input/Audio", portas_in=["input_MONO"])
-    no(d.SEM_CHIADO, "Audio/Source", portas_out=["capture_MONO"])
+        no(dl.CAP_LIMPO, "Stream/Input/Audio", portas_in=["input_FL", "input_FR"])
+        no(dl.LIMPO, "Audio/Source", portas_out=["capture_MONO"])
+    no(dl.CAP_SEM_CHIADO, "Stream/Input/Audio", portas_in=["input_MONO"])
+    no(dl.SEM_CHIADO, "Audio/Source", portas_out=["capture_MONO"])
     objs.append({"id": 77, "type": "PipeWire:Interface:Client",
                  "info": {"props": {"application.process.id": PID}}})
     no("alsa_capture.python3.12", "Stream/Input/Audio", portas_in=["input_FL"], **{"client.id": 77})
     if filtro:
-        liga(origem_limpo or placa, d.CAP_LIMPO)
-        liga(d.LIMPO, d.CAP_SEM_CHIADO)
+        liga(origem_limpo or placa, dl.CAP_LIMPO)
+        liga(dl.LIMPO, dl.CAP_SEM_CHIADO)
     if atlas_de:
         liga(atlas_de, "alsa_capture.python3.12")
     objs.append({"id": 3, "type": "PipeWire:Interface:Metadata",
@@ -98,8 +99,9 @@ def diag(monkeypatch):
 
     def criar(*grafos, **kw):
         sis = Sistema(grafos, **kw)
-        monkeypatch.setattr(d, "rodar", sis)
+        monkeypatch.setattr(dl, "rodar", sis)
         x = d.Diagnostico(pid=PID, religar_microfone=lambda: sis.cmds.append(["religar-mic"]))
+        x.notificar = lambda titulo, texto: sis.cmds.append(["notify-send", titulo, texto])
         x.esperar = lambda s: None
         x.tem_cadeia = lambda: True            # a montagem opcional do PipeWire
         return x, sis
@@ -119,8 +121,8 @@ def test_filtro_pegou_a_webcam(diag):
     it = x.microfone()
     feitos = sis.feitos()
     assert any(c[:2] == ["pw-link", "-d"] for c in feitos)
-    assert ["pw-link", f"{d.PLACA}:capture_FL", f"{d.CAP_LIMPO}:input_FL"] in feitos
-    assert ["pw-link", f"{d.PLACA}:capture_FR", f"{d.CAP_LIMPO}:input_FR"] in feitos
+    assert ["pw-link", f"{dl.PLACA}:capture_FL", f"{dl.CAP_LIMPO}:input_FL"] in feitos
+    assert ["pw-link", f"{dl.PLACA}:capture_FR", f"{dl.CAP_LIMPO}:input_FR"] in feitos
     assert it.ok
 
 
@@ -189,7 +191,7 @@ def test_tv_desligada_nao_fala(diag, monkeypatch):
 def test_ilha_desligada_e_religada(diag):
     x, sis = diag(_grafo(), dbus=False, ext="State: INACTIVE\nEnabled: No")
     it = x.ilha()
-    assert ["gnome-extensions", "enable", d.EXTENSAO] in sis.feitos()
+    assert ["gnome-extensions", "enable", dl.EXTENSAO] in sis.feitos()
     assert it.ok
 
 

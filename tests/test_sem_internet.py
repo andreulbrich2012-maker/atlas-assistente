@@ -150,7 +150,7 @@ def atlas(monkeypatch):
     from ouvido import privado
     sons = []
     monkeypatch.setattr(principal.sons, "tocar", lambda s: sons.append(s))
-    monkeypatch.setattr(principal.subprocess, "run", lambda *a, **k: None)   # notify-send
+    monkeypatch.setattr(principal.plat_sistema, "notificar", lambda *a, **k: True)   # notify-send
     a = principal.Atlas.__new__(principal.Atlas)
     a.orbe, a.ilha, a.estado, a.celular = Nada(), Ilha(), "pensando", None
     a.modos = Nada()

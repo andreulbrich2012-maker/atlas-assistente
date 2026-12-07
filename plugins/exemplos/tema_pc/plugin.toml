@@ -1,7 +1,7 @@
 nome = "tema_pc"
 versao = "1.0.0"
 autor = "Atlas"
-descricao = "Muda as cores do sistema (modo claro ou escuro e cor de destaque) para a paleta da gotinha ou outra, e volta ao tema de antes quando você quiser. Só Linux com GNOME, sem senha."
+descricao = "Muda as cores do sistema (modo claro ou escuro e cor de destaque) para a paleta da gotinha ou outra, e volta ao tema de antes quando você quiser. Linux com GNOME ou Windows (no Windows, só claro ou escuro), sem senha."
 permissoes = ["controlar_pc"]
 entrada = "principal:plugin"
 para = ["todos"]

@@ -46,7 +46,7 @@ def amb(tmp_path, monkeypatch):
 
 
 def test_ler_impressoras_pt_e_en(amb):
-    ler = modulo(amb)["ler_impressoras"]
+    from plataforma.linux.dispositivos import ler_impressoras as ler      # formato do lpstat
     assert ler(LPSTAT_PT) == ([{"nome": "HP_DeskJet_2700", "pronta": True},
                                {"nome": "PDF", "pronta": False}], "HP_DeskJet_2700")
     assert ler(LPSTAT_EN) == ([{"nome": "Epson_L3250", "pronta": True}], "Epson_L3250")
@@ -54,7 +54,8 @@ def test_ler_impressoras_pt_e_en(amb):
 
 
 def test_webcam_nao_e_scanner(amb):
-    assert modulo(amb)["ler_scanners"](SCANNERS) == ["airscan:e0:HP DeskJet 2700"]
+    from plataforma.linux.dispositivos import ler_scanners
+    assert ler_scanners(SCANNERS) == ["airscan:e0:HP DeskJet 2700"]
 
 
 def test_imprimir_arquivo(amb, tmp_path):

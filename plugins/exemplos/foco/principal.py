@@ -13,14 +13,12 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
-import subprocess
 import threading
 import time
 import unicodedata
 from datetime import date
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -39,13 +37,8 @@ def hoje() -> str:
 
 def gsettings(*args) -> str | None:
     """gsettings get/set; None se não tem (os testes trocam)."""
-    if not shutil.which("gsettings"):
-        return None
-    try:
-        r = subprocess.run(["gsettings", *args], capture_output=True, text=True, timeout=5)
-        return r.stdout.strip() if r.returncode == 0 else None
-    except (OSError, subprocess.TimeoutExpired):
-        return None
+    ok, saida = sistema.gsettings(*args)
+    return saida if ok else None
 
 
 def janela_em_foco() -> str:

@@ -1,6 +1,6 @@
 """Ferramenta "vou_sair" para o Haiku (LIVRE).
 
-Pausa a música/vídeo (playerctl), minimiza as janelas MENOS as do Atlas (as dele já ficam
+Pausa a música/vídeo (plataforma.audio), minimiza as janelas MENOS as do Atlas (as dele já ficam
 de fora na extensão, e o Duet no Chrome do Atlas é poupado aqui), apaga a tela (janela preta em todos os monitores,
 sem animação) e liga as 3 palmas: quando o usuário voltar e bater 3 palmas, roda a
 animação da chegada. Tecla Home ou "Ei, Atlas" desfazem a tela preta sem animação.
@@ -10,7 +10,7 @@ import logging
 import threading
 
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import rodar, tem
+from plataforma import audio as plat_audio
 
 log = logging.getLogger("atlas.chegada")
 
@@ -26,9 +26,9 @@ def definir(**novos) -> None:
 
 
 def pausar_midia():
-    if tem("playerctl"):
+    if plat_audio.tem_midia():
         try:
-            rodar(["playerctl", "-a", "pause"], 3)
+            plat_audio.midia("pause", todos=True)
         except Exception:
             pass
 

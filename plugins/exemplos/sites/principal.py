@@ -15,7 +15,7 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -43,14 +43,7 @@ def _slug(texto: str) -> str:
 
 
 def _pasta_xdg(chave: str, padrao: str) -> Path:
-    try:
-        r = subprocess.run(["xdg-user-dir", chave], capture_output=True, text=True, timeout=3)
-        p = Path(r.stdout.strip())
-        if r.returncode == 0 and p.is_absolute() and p != Path.home():
-            return p
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return Path.home() / padrao
+    return sistema.pasta(chave, padrao)
 
 
 def pasta_saida() -> Path:
@@ -63,9 +56,7 @@ def pasta_saida() -> Path:
 
 def abrir(caminho: Path):
     """Abre no navegador (os testes trocam esta função)."""
-    if shutil.which("xdg-open"):
-        subprocess.Popen(["xdg-open", str(caminho)], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
+    sistema.abrir(caminho)
 
 
 def _links_contato(contato: dict) -> list[tuple[str, str]]:

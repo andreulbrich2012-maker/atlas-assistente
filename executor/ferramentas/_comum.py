@@ -4,6 +4,8 @@ import shutil
 import subprocess
 import unicodedata
 
+from plataforma import sistema as plat_sistema
+
 
 def tem(programa: str) -> bool:
     return shutil.which(programa) is not None
@@ -18,8 +20,8 @@ def rodar(cmd: list, tempo: float = 5.0) -> subprocess.CompletedProcess:
 def abrir_destacado(cmd: list):
     """Abre um programa que continua rodando sozinho (não prende o Atlas)."""
     subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True,
-                     env=os.environ.copy())
+                     stderr=subprocess.DEVNULL, env=os.environ.copy(),
+                     **plat_sistema.opcoes_destacado())
 
 
 def normalizar(texto: str) -> str:

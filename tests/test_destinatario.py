@@ -172,7 +172,7 @@ def atlas(monkeypatch):
     from ouvido import privado
     from rede import internet
     monkeypatch.setattr(principal.sons, "tocar", lambda s: None)
-    monkeypatch.setattr(principal.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(principal.plat_sistema, "notificar", lambda *a, **k: True)
     a = principal.Atlas.__new__(principal.Atlas)
     a.orbe, a.ilha, a.estado, a.celular = Nada(), None, "pensando", None
     a.modos, a.festa, a.chegada, a.palavra = Nada(), Nada(), Nada(), Nada()

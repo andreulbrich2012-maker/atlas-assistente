@@ -71,7 +71,8 @@ def amb(tmp_path, monkeypatch):
 
 
 def test_ler_saidas(amb):
-    saidas = modulo(amb)["ler_saidas"](WPCTL)
+    from plataforma.linux.dispositivos import ler_saidas      # o formato do wpctl
+    saidas = ler_saidas(WPCTL)
     assert [(s["id"], s["nome"], s["padrao"]) for s in saidas] == [
         ("67", "Áudio interno Estéreo analógico", True),
         ("70", "GA107 HDMI / DisplayPort 1 Output", False),

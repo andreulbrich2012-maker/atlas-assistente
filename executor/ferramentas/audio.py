@@ -1,34 +1,31 @@
-"""Volume do som (PipeWire, via wpctl): definir, subir, baixar, mudo."""
-import re
-
+"""Volume do som (plataforma.audio: wpctl no Linux, pycaw no Windows): definir, subir,
+baixar, mudo."""
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import rodar, tem
+from plataforma import audio as plat_audio
 
-SAIDA = "@DEFAULT_AUDIO_SINK@"
 PASSO = 10          # por cento, quando ele só diz "sobe o volume"
 MAXIMO = 100        # teto pedido por voz (plugin "controle_pc" → configurações)
 
 
 def ler_volume() -> tuple:
     """(volume em %, está no mudo?)"""
-    r = rodar(["wpctl", "get-volume", SAIDA], 3)
-    m = re.search(r"Volume:\s*([\d.]+)", r.stdout)
-    if r.returncode != 0 or not m:
-        raise RuntimeError("não consegui ler o volume")
-    return round(float(m.group(1)) * 100), "MUTED" in r.stdout
+    return plat_audio.ler_volume()
 
 
 def _definir(porcento: int):
-    porcento = max(0, min(100, int(porcento)))
-    rodar(["wpctl", "set-volume", SAIDA, f"{porcento / 100:.2f}"], 3).check_returncode()
+    plat_audio.definir_volume(porcento)
 
 
 def _mudo(valor: str):
-    rodar(["wpctl", "set-mute", SAIDA, valor], 3).check_returncode()
+    plat_audio.definir_mudo(valor == "1")
+
+
+def tem(_programa: str = "") -> bool:
+    return plat_audio.tem_volume()
 
 
 def mudar_volume(acao: str, valor: int = None) -> Resultado:
-    if not tem("wpctl"):
+    if not tem("volume"):
         return Resultado(False, "O controle de som não está instalado.")
     antes, mudo_antes = ler_volume()
     if acao == "definir":
@@ -60,7 +57,7 @@ def _verificar_volume(resultado: Resultado, **_) -> bool:
 
 
 def ver_volume() -> Resultado:
-    if not tem("wpctl"):
+    if not tem("volume"):
         return Resultado(False, "O controle de som não está instalado.")
     vol, mudo = ler_volume()
     msg = f"O volume está em {vol} por cento" + (", mas está no mudo." if mudo else ".")
@@ -68,7 +65,7 @@ def ver_volume() -> Resultado:
 
 
 def mudo(ligar: bool) -> Resultado:
-    if not tem("wpctl"):
+    if not tem("volume"):
         return Resultado(False, "O controle de som não está instalado.")
     _vol, antes = ler_volume()
     _mudo("1" if ligar else "0")

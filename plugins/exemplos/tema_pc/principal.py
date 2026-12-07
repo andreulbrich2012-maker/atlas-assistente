@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Plugin Tema do PC (só Linux com GNOME): troca o modo claro/escuro e a cor de destaque do
+"""Plugin Tema do PC (GNOME no Linux; modo claro/escuro no Windows): troca o modo claro/escuro e a cor de destaque do
 sistema pela paleta escolhida, só com gsettings (sem sudo, só no usuário).
 
 Antes da PRIMEIRA troca, guarda como o PC estava (antes.json na pasta do plugin). "Voltar ao
@@ -7,10 +7,9 @@ tema de antes" põe tudo como era, por mais trocas que tenham acontecido no meio
 """
 from __future__ import annotations
 
-import subprocess
 import sys
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -31,17 +30,13 @@ PALETAS = {
 
 def gsettings(*args: str) -> tuple[bool, str]:
     """Roda o gsettings do usuário (os testes trocam esta função)."""
-    try:
-        r = subprocess.run(["gsettings", *args], capture_output=True, text=True, timeout=5)
-        return r.returncode == 0, r.stdout.strip()
-    except (OSError, subprocess.SubprocessError) as e:
-        return False, str(e)
+    return sistema.gsettings(*args)
 
 
 def disponivel() -> str | None:
     """None se dá para mudar o tema; senão a frase explicando por quê não."""
-    if not sys.platform.startswith("linux"):
-        return "Trocar o tema do PC só funciona no Linux."
+    if not sys.platform.startswith(("linux", "win")):
+        return "Trocar o tema do PC só funciona no Linux e no Windows."
     ok, _ = gsettings("get", INTERFACE, "color-scheme")
     if not ok:
         return "Trocar o tema só funciona no GNOME."

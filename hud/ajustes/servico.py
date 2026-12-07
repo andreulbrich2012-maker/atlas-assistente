@@ -1,6 +1,7 @@
 """O serviço do Atlas visto de fora, sem Qt: estado, ligar/desligar/reiniciar, ligar com o PC.
 
-O serviço se chama app-com.atlas.Atlas.service (com o apelido atlas.service). O nome segue a
+Quem fala com o sistema é plataforma/servico.py (systemd no Linux, Agendador de Tarefas no
+Windows). No Linux o serviço se chama app-com.atlas.Atlas.service (com o apelido atlas.service). O nome segue a
 regra do systemd/XDG para apps (app-<id do .desktop>.service): é assim que o monitor
 "Recursos" junta o python, a ilha, o Chrome do Atlas e o resto num app só, com o ícone.
 Enquanto a troca não for aplicada (config/aplicar_app.sh), o antigo atlas.service continua
@@ -12,14 +13,13 @@ O estado de dentro (dormindo, ouvindo, pensando, falando) vem da última linha
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
 
-ID_APP = "com.atlas.Atlas"
-UNIDADE = f"app-{ID_APP}.service"
-UNIDADE_ANTIGA = "atlas.service"
-PROPRIEDADES = ("LoadState", "ActiveState", "SubState", "UnitFileState", "MainPID",
-                "MemoryCurrent", "CPUUsageNSec", "ActiveEnterTimestamp")
+from plataforma import servico as plat_servico
+
+ID_APP = plat_servico.ID_APP
+UNIDADE = plat_servico.UNIDADE
+UNIDADE_ANTIGA = plat_servico.UNIDADE_ANTIGA
 _RE_ESTADO = re.compile(r"estado: \S+ → (\S+)")
 
 TEXTO_ATIVO = {"active": "Ligado", "activating": "Ligando…", "deactivating": "Desligando…",
@@ -28,34 +28,14 @@ TEXTO_DENTRO = {"dormindo": "dormindo", "ouvindo": "ouvindo", "pensando": "pensa
                 "falando": "falando"}
 
 
-def _systemctl(*args, tempo: float = 5.0) -> subprocess.CompletedProcess:
-    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True,
-                          timeout=tempo, stdin=subprocess.DEVNULL)
-
-
-def interpretar_show(texto: str) -> dict:
-    """Saída de `systemctl show -p A -p B` (linhas A=valor) em dict."""
-    props = {}
-    for linha in texto.splitlines():
-        if "=" in linha:
-            k, v = linha.split("=", 1)
-            props[k.strip()] = v.strip()
-    return props
-
-
 def ler_props(unidade: str) -> dict:
-    try:
-        r = _systemctl("show", unidade, *[f"-p{p}" for p in PROPRIEDADES])
-    except (OSError, subprocess.SubprocessError):
-        return {}
-    return interpretar_show(r.stdout)
+    """Propriedades com os nomes do systemd (também no Windows: plataforma/servico.py)."""
+    return plat_servico.ler_props(unidade)
 
 
 def unidade_atual() -> str:
     """O serviço novo se já foi instalado; senão o antigo atlas.service."""
-    if ler_props(UNIDADE).get("LoadState") == "loaded":
-        return UNIDADE
-    return UNIDADE_ANTIGA
+    return plat_servico.unidade_atual()
 
 
 def estado_dentro(log: Path | None = None, ler_bytes: int = 64_000) -> str | None:
@@ -112,9 +92,4 @@ def ler_estado() -> dict:
 
 def comando(acao: str, unidade: str | None = None) -> list[str]:
     """Linha de comando para ligar/desligar/reiniciar ou ligar com o PC (sim/não)."""
-    unidade = unidade or unidade_atual()
-    acoes = {"ligar": ["start"], "desligar": ["stop"], "reiniciar": ["restart"],
-             "com_o_pc": ["enable"], "sem_o_pc": ["disable"]}
-    if acao not in acoes:
-        raise ValueError(acao)
-    return ["systemctl", "--user", *acoes[acao], unidade]
+    return plat_servico.comando(acao, unidade)

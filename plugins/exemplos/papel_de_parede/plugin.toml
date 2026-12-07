@@ -1,7 +1,7 @@
 nome = "papel_de_parede"
 versao = "1.0.0"
 autor = "Atlas"
-descricao = "Papel de parede vivo: uma paisagem desenhada pelo Atlas que muda com a hora (amanhecer, dia, pôr do sol, noite estrelada) e com o clima (nuvens, chuva). Só Linux com GNOME; volta ao papel de parede de antes quando você quiser."
+descricao = "Papel de parede vivo: uma paisagem desenhada pelo Atlas que muda com a hora (amanhecer, dia, pôr do sol, noite estrelada) e com o clima (nuvens, chuva). Linux com GNOME ou Windows; volta ao papel de parede de antes quando você quiser."
 permissoes = ["internet", "controlar_pc"]
 entrada = "principal:plugin"
 para = ["todos"]

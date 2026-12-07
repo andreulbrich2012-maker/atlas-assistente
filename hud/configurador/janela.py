@@ -130,9 +130,8 @@ def _tocar_voz(voz: str, provedor: str = "edge"):
 
 def _ligar_atlas():
     """Liga (ou reinicia, para valer o que mudou) o serviço do Atlas."""
-    from hud.ajustes import servico
-    subprocess.Popen(["systemctl", "--user", "restart", servico.UNIDADE],
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    from plataforma import servico
+    servico.reiniciar_atlas()
 
 
 # ===================================================================== o bonequinho sem fundo

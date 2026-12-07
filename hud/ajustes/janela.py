@@ -31,8 +31,8 @@ from PySide6.QtCore import (QEasingCurve, QProcess, QRectF, QSize, Qt, QTimer, Q
 from PySide6.QtGui import (QColor, QDesktopServices, QFont, QIcon, QPainter, QPainterPath, QPen,
                            QPixmap)
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, QDoubleSpinBox, QFrame,
-                               QGridLayout, QHBoxLayout, QLabel, QPushButton, QSpinBox, QStackedWidget,
-                               QVBoxLayout, QWidget)
+                               QGridLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QPushButton, QSpinBox,
+                               QStackedWidget, QVBoxLayout, QWidget)
 
 from config import ajustes as config_ajustes, preferencias
 from gastos import contador as gastos
@@ -537,8 +537,78 @@ class JanelaAjustes(QWidget):
         self.orbe.setChecked(self.prefs["orbe"] != "nunca")
         self.orbe.toggled.connect(lambda on: self._prefs(orbe="conversa" if on else "nunca"))
         g2.addWidget(self.orbe)
-        g2.addWidget(_rotulo("A tecla Home sempre acorda o Atlas.", "cinza"))
-        return self._pagina("inicio", [c, c2])
+        g2.addWidget(_rotulo("A tecla de acordar sempre funciona, mesmo sem o \"Ei, Atlas\".",
+                             "cinza", quebra=True))
+
+        c3, g3 = self._cartao_com("Teclas do Atlas",
+                                  "Clique no campo e aperte a tecla (ou a combinação) que você quer.")
+        self.campos_tecla = {}
+        for comando, texto in (("acordar", "Acordar o Atlas"),
+                               ("privado", "Modo privado (microfone mudo)")):
+            linha = QHBoxLayout()
+            linha.addWidget(_rotulo(texto))
+            linha.addStretch(1)
+            campo = QKeySequenceEdit()
+            campo.setMaximumSequenceLength(1)
+            campo.setMinimumWidth(180)
+            campo.editingFinished.connect(lambda k=comando: self._tecla_escolhida(k))
+            linha.addWidget(campo)
+            g3.addLayout(linha)
+            self.campos_tecla[comando] = campo
+        linha = QHBoxLayout()
+        self.aviso_tecla = _rotulo("", "cinza", quebra=True)
+        linha.addWidget(self.aviso_tecla, 1)
+        padrao = Botao("Voltar ao padrão", "fantasma")
+        padrao.clicked.connect(self._teclas_padrao)
+        linha.addWidget(padrao)
+        g3.addLayout(linha)
+        self._mostrar_teclas()
+        return self._pagina("inicio", [c, c2, c3])
+
+    # ---------- teclas do Atlas
+    def _mostrar_teclas(self):
+        from PySide6.QtGui import QKeySequence
+        from plataforma import atalhos
+        for comando, acel in atalhos.teclas_escolhidas().items():
+            campo = self.campos_tecla[comando]
+            campo.blockSignals(True)
+            campo.setKeySequence(QKeySequence(atalhos.texto_tecla(acel).replace("Super", "Meta")
+                                              .replace("Page Up", "PgUp").replace("Page Down", "PgDown")
+                                              .replace("Espaço", "Space")))
+            campo.blockSignals(False)
+
+    def _gravar_teclas(self, teclas: dict):
+        from ouvido.atalho import enviar
+        from plataforma import atalhos
+        preferencias.salvar_extra("teclas", teclas)
+        ligado = enviar("teclas")          # o Atlas ligado troca na hora; desligado, vale ao ligar
+        nomes = ", ".join(f"{atalhos.texto_tecla(t)} para {'acordar' if k == 'acordar' else 'o modo privado'}"
+                          for k, t in atalhos.teclas_escolhidas().items())
+        self.aviso_tecla.setText(f"Pronto: {nomes}." + ("" if ligado else " Vale quando o Atlas ligar."))
+
+    def _tecla_escolhida(self, comando: str):
+        from PySide6.QtGui import QKeySequence
+        from plataforma import atalhos
+        texto = self.campos_tecla[comando].keySequence().toString(QKeySequence.PortableText)
+        acel = atalhos.de_sequencia_qt(texto)
+        atuais = atalhos.teclas_escolhidas()
+        if not acel:
+            self.aviso_tecla.setText("Essa tecla não dá. Use uma letra, número, F1 a F12 ou "
+                                     "Home/End/Insert, com ou sem Ctrl, Alt, Shift e Super.")
+            self._mostrar_teclas()
+            return
+        outro = "privado" if comando == "acordar" else "acordar"
+        if acel == atuais[outro]:
+            self.aviso_tecla.setText("Essa tecla já é a do outro comando. Escolha outra.")
+            self._mostrar_teclas()
+            return
+        atuais[comando] = acel
+        self._gravar_teclas(atuais)
+
+    def _teclas_padrao(self):
+        from plataforma import atalhos
+        self._gravar_teclas(dict(atalhos.TECLAS_PADRAO))
+        self._mostrar_teclas()
 
     # ---------- Cérebro e voz
     def _pagina_partes(self) -> QWidget:

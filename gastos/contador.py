@@ -21,7 +21,6 @@ trava <DADOS>/gastos.lock (flock) e troca o arquivo de uma vez.
 from __future__ import annotations
 
 import datetime as dt
-import fcntl
 import hashlib
 import io
 import json
@@ -32,6 +31,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from config import ajustes
+from plataforma import sistema as plat_sistema
 
 log = logging.getLogger("atlas.gastos")
 
@@ -82,7 +82,7 @@ def _mexer():
     arq = arquivo()
     arq.parent.mkdir(parents=True, exist_ok=True)
     with _trava, open(arq.with_suffix(".lock"), "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        plat_sistema.travar_arquivo(lock)
         try:
             dados = ler()
             yield dados
@@ -90,7 +90,7 @@ def _mexer():
             tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
             tmp.replace(arq)
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            plat_sistema.destravar_arquivo(lock)
 
 
 def _hoje(quando: dt.date | None = None) -> str:

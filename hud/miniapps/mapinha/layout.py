@@ -9,7 +9,6 @@ aparecer. `ainda()` diz se o modo estudo continua ligado: saiu do modo, não mex
 from __future__ import annotations
 
 import logging
-import subprocess
 import time
 from typing import Callable, Optional
 
@@ -41,8 +40,12 @@ def achar_claude(janelas: list) -> Optional[dict]:
 
 
 def abrir_claude():
-    subprocess.Popen(["gtk-launch", APP_ID], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     start_new_session=True)
+    """Abre o app Claude (o atalho dele: .desktop no Linux, Menu Iniciar no Windows)."""
+    from executor.ferramentas import apps
+    from plataforma import apps as plat_apps
+    app = next((a for a in apps.listar_apps() if a["id"] == APP_ID), None) or apps.achar_app("claude")[0]
+    if app:
+        plat_apps.abrir_app(app)
 
 
 class _ApiReal:

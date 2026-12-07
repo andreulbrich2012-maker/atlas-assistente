@@ -1,17 +1,12 @@
-"""Mostrar uma notificação na tela (notify-send)."""
+"""Mostrar uma notificação na tela (a do sistema: plataforma.sistema.notificar)."""
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import rodar, tem
+from plataforma import sistema as plat_sistema
 
 
 def notificar(titulo: str, texto: str = "") -> Resultado:
-    if not tem("notify-send"):
+    if not plat_sistema.tem_notificacao():
         return Resultado(False, "Não tenho como mostrar notificações neste PC.")
-    cmd = ["notify-send", "--app-name=Atlas", "--icon=audio-input-microphone",
-           "--", titulo[:120]]
-    if texto:
-        cmd.append(texto[:500])
-    r = rodar(cmd, 5)
-    if r.returncode != 0:
+    if not plat_sistema.notificar(titulo, texto, "audio-input-microphone"):
         return Resultado(False, "Não consegui mostrar a notificação.")
     return Resultado(True, "Notificação na tela.")
 

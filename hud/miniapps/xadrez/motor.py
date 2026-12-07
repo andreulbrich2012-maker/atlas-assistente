@@ -354,9 +354,8 @@ class MotorStockfish:
     (o python-chess não aceita dois comandos ao mesmo tempo no mesmo motor)."""
 
     def __init__(self, caminho: str, nivel: str = "medio"):
-        comando = [caminho]
-        if shutil.which("nice"):
-            comando = ["nice", "-n", "10", caminho]
+        from plataforma import sistema as plat_sistema
+        comando = plat_sistema.prioridade_baixa([caminho], 10)
         self.trava = threading.Lock()
         self.engine = chess.engine.SimpleEngine.popen_uci(comando)
         self.engine.configure({"Threads": 1, "Hash": 16})

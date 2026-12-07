@@ -18,13 +18,11 @@ import hmac
 import json
 import re
 import secrets
-import shutil
-import subprocess
 import sys
 import threading
 from datetime import date, datetime, timedelta
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -172,48 +170,21 @@ def no_horario(agora: datetime) -> bool:
 
 # ---------- tela ----------
 
-def _rodar(cmd: list) -> str:
-    if not shutil.which(cmd[0]):
-        return ""
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=3).stdout
-    except (OSError, subprocess.SubprocessError):
-        return ""
-
-
 def tela_em_uso() -> bool:
     """A tela está destravada e alguém mexeu nos últimos 5 min? Na dúvida, conta."""
-    if not sys.platform.startswith("linux"):
-        return True
-    travada = _rodar(["gdbus", "call", "--session", "--dest", "org.gnome.ScreenSaver",
-                      "--object-path", "/org/gnome/ScreenSaver",
-                      "--method", "org.gnome.ScreenSaver.GetActive"])
-    if "true" in travada:
+    if sistema.tela_travada():
         return False
-    ocioso = _rodar(["gdbus", "call", "--session", "--dest", "org.gnome.Mutter.IdleMonitor",
-                     "--object-path", "/org/gnome/Mutter/IdleMonitor/Core",
-                     "--method", "org.gnome.Mutter.IdleMonitor.GetIdletime"])
-    numero = re.search(r"(\d+)", ocioso.replace("uint64", ""))
-    return not (numero and int(numero.group(1)) > OCIOSO_MS)
+    parado = sistema.segundos_parado()
+    return not (parado is not None and parado * 1000 > OCIOSO_MS)
 
 
 def travar_tela() -> bool:
     if "controlar_pc" not in plugin.permissoes:
         return False
-    if sys.platform.startswith("win"):
-        cmds = [["rundll32.exe", "user32.dll,LockWorkStation"]]
-    elif sys.platform == "darwin":
-        cmds = [["pmset", "displaysleepnow"]]
-    else:
-        cmds = [["loginctl", "lock-session"], ["xdg-screensaver", "lock"]]
-    for cmd in cmds:
-        if shutil.which(cmd[0]):
-            try:
-                if subprocess.run(cmd, capture_output=True, timeout=5).returncode == 0:
-                    return True
-            except (OSError, subprocess.SubprocessError):
-                continue
-    return False
+    try:
+        return bool(sistema.travar_tela())
+    except Exception:          # noqa: BLE001
+        return False
 
 
 # ---------- o minuto da thread ----------

@@ -7,11 +7,14 @@ CopiarArea em com.atlas.Ilha). Sem a extensão nova (precisa sair e entrar de no
 depois de instalar), cai no X11 do XWayland: um Python com Qt em modo xcb, que enxerga o que
 foi copiado em apps X11 e o que o Mutter repassa. NÃO VERIFICADO: o repasse do Mutter entre
 Wayland e X11 não foi testado com um app Wayland em foco.
+
+No Windows LerArea e CopiarArea são do plataforma.janelas (user32) e sempre respondem.
 """
 import os
 import subprocess
 import sys
 
+from atlas_sdk import sistema
 from executor.ferramentas import janelas
 
 LIMITE = 2000                 # letras devolvidas ao Haiku
@@ -52,7 +55,7 @@ def copiar(texto: str) -> bool:
     # o dono do texto no X11 precisa continuar vivo: um processo à parte segura a cópia
     p = subprocess.Popen([sys.executable, "-c", _COPIAR, str(SEGURA_POR)], stdin=subprocess.PIPE,
                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
-                         env=_ambiente(), start_new_session=True)
+                         env=_ambiente(), **sistema.destacado())
     p.stdin.write(texto)
     p.stdin.close()
     linha = p.stdout.readline()

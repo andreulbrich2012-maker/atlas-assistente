@@ -6,10 +6,10 @@ Tudo fica dentro da pasta pessoal. Nunca apaga de vez: o máximo é mandar para 
 import os
 import time
 from pathlib import Path
-from urllib.parse import unquote
-
+import plataforma
 from executor.contrato import Ferramenta, Nivel, Resultado
-from executor.ferramentas._comum import abrir_destacado, normalizar, rodar, tem
+from executor.ferramentas._comum import normalizar
+from plataforma import sistema as plat_sistema
 
 # nome falado -> chave do xdg-user-dir (e nome padrão, se o comando faltar)
 PASTAS = {
@@ -24,17 +24,14 @@ PASTAS = {
 IGNORAR = {"node_modules", "__pycache__", "site-packages", "snap", "venv", "env", "build", "dist"}
 BUSCA_TEMPO = 4.0           # segundos procurando
 BUSCA_MAXIMO = 10           # resultados
-PERIGOSOS = {".desktop", ".sh", ".run", ".appimage", ".bin", ".exe", ".py", ".deb"}
+PERIGOSOS = {".desktop", ".sh", ".run", ".appimage", ".bin", ".exe", ".py", ".deb",
+             ".bat", ".cmd", ".ps1", ".msi", ".lnk", ".vbs", ".scr", ".com", ".pyw"}
 
 
 def pasta_conhecida(nome: str) -> Path:
     chave, padrao = PASTAS[nome]
-    if chave and tem("xdg-user-dir"):
-        r = rodar(["xdg-user-dir", chave], 2)
-        caminho = r.stdout.strip()
-        if r.returncode == 0 and caminho and Path(caminho) != Path.home():
-            return Path(caminho)
-    return Path.home() / padrao
+    caminho = plat_sistema.pasta_usuario(chave) if chave else None
+    return caminho or Path.home() / padrao
 
 
 def _dentro_de_casa(caminho: Path) -> bool:
@@ -60,7 +57,7 @@ def abrir_pasta(pasta: str) -> Resultado:
     caminho = pasta_conhecida(pasta)
     if not caminho.is_dir():
         return Resultado(False, "Essa pasta não existe neste PC.")
-    abrir_destacado(["gio", "open", str(caminho)])
+    plat_sistema.abrir(str(caminho))
     return Resultado(True, f"Abrindo {caminho.name or 'a pasta pessoal'}.",
                      dados={"caminho": str(caminho)}, verificado=True)
 
@@ -122,9 +119,11 @@ def abrir_arquivo(caminho: str) -> Resultado:
         return Resultado(False, "Esse arquivo não existe.")
     if not _dentro_de_casa(p):
         return Resultado(False, "Só abro arquivos da pasta pessoal.")
-    if p.is_file() and (p.suffix.lower() in PERIGOSOS or os.access(p, os.X_OK)):
+    # no Windows todo arquivo "pode executar" (X_OK): lá só a extensão diz se é programa
+    executavel = not plataforma.WINDOWS and os.access(p, os.X_OK)
+    if p.is_file() and (p.suffix.lower() in PERIGOSOS or executavel):
         return Resultado(False, "Esse arquivo é um programa. Por segurança, não abro por voz.")
-    abrir_destacado(["gio", "open", str(p)])
+    plat_sistema.abrir(str(p))
     return Resultado(True, f"Abrindo {p.name}.", dados={"caminho": str(p)})
 
 
@@ -145,21 +144,10 @@ def _protegido(p: Path) -> bool:
 
 
 def _restaurar_da_lixeira(original: Path) -> Resultado:
-    info = Path.home() / ".local/share/Trash/info"
-    candidatos = []
-    for arq in info.glob("*.trashinfo"):
-        try:
-            texto = arq.read_text(errors="ignore")
-        except OSError:
-            continue
-        for linha in texto.splitlines():
-            if linha.startswith("Path=") and Path(unquote(linha[5:])) == original:
-                candidatos.append(arq)
-    if not candidatos:
+    r = plat_sistema.lixeira_restaurar(original)
+    if r == "nao_achei":
         return Resultado(False, "Não achei esse arquivo na Lixeira.")
-    ultimo = max(candidatos, key=lambda a: a.stat().st_mtime)
-    r = rodar(["gio", "trash", "--restore", "trash:///" + ultimo.stem], 10)
-    if r.returncode != 0 or not original.exists():
+    if r != "ok":
         return Resultado(False, "Não consegui tirar da Lixeira. Dá para fazer pela pasta Lixeira.")
     return Resultado(True, f"Tirei {original.name} da Lixeira.", verificado=True)
 
@@ -171,8 +159,7 @@ def mover_para_lixeira(caminho: str) -> Resultado:
     if _protegido(p):
         return Resultado(False, "Essa pasta é protegida. Não mando para a Lixeira.")
     original = p.absolute()
-    r = rodar(["gio", "trash", str(original)], 15)
-    if r.returncode != 0:
+    if not plat_sistema.lixeira_mover(original):
         return Resultado(False, "Não consegui mandar para a Lixeira.")
     return Resultado(True, f"Mandei {p.name} para a Lixeira.", dados={"caminho": str(original)},
                      desfazer=lambda: _restaurar_da_lixeira(original))

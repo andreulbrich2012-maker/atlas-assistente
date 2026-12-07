@@ -1,8 +1,8 @@
 """Hora e data, uso de CPU e memória, temperatura do processador."""
 import time
-from pathlib import Path
 
 from executor.contrato import Ferramenta, Nivel, Resultado
+from plataforma import sistema as plat_sistema
 
 DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
         "sexta-feira", "sábado", "domingo"]
@@ -21,10 +21,7 @@ def hora_data() -> Resultado:
 
 
 def _ler_cpu():
-    campos = Path("/proc/stat").read_text().splitlines()[0].split()[1:]
-    valores = [int(v) for v in campos]
-    ocioso = valores[3] + (valores[4] if len(valores) > 4 else 0)
-    return sum(valores), ocioso
+    return plat_sistema.cpu_tempos()
 
 
 def uso_cpu(intervalo: float = 0.4) -> float:
@@ -36,12 +33,7 @@ def uso_cpu(intervalo: float = 0.4) -> float:
 
 
 def uso_memoria() -> dict:
-    info = {}
-    for linha in Path("/proc/meminfo").read_text().splitlines():
-        chave, valor = linha.split(":", 1)
-        info[chave] = int(valor.split()[0])            # kB
-    total = info["MemTotal"]
-    livre = info.get("MemAvailable", info.get("MemFree", 0))
+    total, livre = plat_sistema.memoria_kb()           # kB
     return {"total_gb": round(total / 1048576, 1), "usada_gb": round((total - livre) / 1048576, 1),
             "porcento": round(100.0 * (total - livre) / total)}
 
@@ -55,18 +47,9 @@ def uso_pc() -> Resultado:
     return Resultado(True, msg, dados={"cpu": cpu, "memoria": mem}, verificado=True)
 
 
-def ler_temperaturas(base: Path = Path("/sys/class/thermal")) -> dict:
+def ler_temperaturas() -> dict:
     """{tipo da zona: graus}. Ex.: {'x86_pkg_temp': 67.0, 'acpitz': 27.8}"""
-    temps = {}
-    for zona in sorted(base.glob("thermal_zone*")):
-        try:
-            tipo = (zona / "type").read_text().strip()
-            graus = int((zona / "temp").read_text().strip()) / 1000.0
-        except (OSError, ValueError):
-            continue
-        if -20 < graus < 150:
-            temps[tipo] = round(graus, 1)
-    return temps
+    return plat_sistema.temperaturas()
 
 
 def temperatura() -> Resultado:

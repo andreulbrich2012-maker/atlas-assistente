@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Plugin oficial: Impressora e scanner.
 
-Imprime pelo CUPS (`lp`, `lpstat`) e escaneia pelo SANE (`scanimage`), sem sudo. O print da
-tela vem da extensão do Atlas (no Wayland nenhum outro programa tira print sem pedir). A
-webcam aparece no SANE como "scanner" (v4l): ela fica de fora de propósito.
+Imprime e escaneia pela camada plataforma.dispositivos (no Linux, CUPS e SANE; no Windows, o
+spooler e o WIA), sem sudo. O print da tela vem de plataforma.janelas ("Print": a extensão do
+Atlas no GNOME, onde nenhum outro programa tira print sem pedir). A webcam aparece no SANE
+como "scanner" (v4l): ela fica de fora de propósito.
 """
 import logging
 import re
@@ -12,6 +13,7 @@ import time
 from pathlib import Path
 
 from atlas_sdk import Plugin, Resultado
+from plataforma import dispositivos
 
 log = logging.getLogger("atlas.impressora")
 plugin = Plugin()
@@ -20,7 +22,7 @@ EXTENSOES = {".pdf", ".txt", ".png", ".jpg", ".jpeg", ".ps", ".odt", ".docx", ".
              ".ods", ".xlsx", ".pptx"}
 ESCRITORIO = {".odt", ".docx", ".doc", ".odp", ".ods", ".xlsx", ".pptx"}
 SEM_IMPRESSORA = ("Não tem impressora configurada no PC. Ligue a impressora e adicione em "
-                  "Configurações do Ubuntu → Impressoras.")
+                  "Configurações → Impressoras.")
 
 
 def _rodar(args: list, tempo: float = 15) -> subprocess.CompletedProcess:
@@ -32,26 +34,11 @@ def _impressora() -> str:
     return (plugin.configuracao("impressora", "") or "").strip()
 
 
-def ler_impressoras(texto: str) -> tuple[list, str]:
-    """Saída do `lpstat -p -d` (em qualquer língua) -> ([{"nome", "pronta"}], padrão)."""
-    lista, padrao = [], ""
-    for linha in texto.splitlines():
-        m = re.match(r"^(?:printer|impressora)\s+(\S+)\s+(.*)$", linha.strip(), re.I)
-        if m:
-            resto = m.group(2).lower()
-            pronta = not any(p in resto for p in ("desabilitad", "disabled", "parad", "stopped"))
-            lista.append({"nome": m.group(1), "pronta": pronta})
-        m = re.search(r"(?:system default destination|destino padrão de sistema):\s*(\S+)",
-                      linha, re.I)
-        if m:
-            padrao = m.group(1)
-    return lista, padrao
-
-
 def _impressoras() -> tuple[list, str]:
     try:
-        return ler_impressoras(_rodar(["lpstat", "-p", "-d"], 8).stdout)
-    except (OSError, subprocess.TimeoutExpired):
+        return dispositivos.impressoras()
+    except Exception as e:          # noqa: BLE001
+        log.info("impressoras: %s", e)
         return [], ""
 
 
@@ -73,11 +60,11 @@ def _imprimir(arquivo: Path, copias: int) -> Resultado:
     if destino is None:
         return Resultado(False, erro)
     try:
-        r = _rodar(["lp", "-d", destino, "-n", str(copias), "--", str(arquivo)], 30)
+        ok, motivo = dispositivos.imprimir(destino, arquivo, copias)
     except (OSError, subprocess.TimeoutExpired):
         return Resultado(False, "A impressora não respondeu.")
-    if r.returncode != 0:
-        log.info("lp: %s", r.stderr.strip())
+    if not ok:
+        log.info("imprimir: %s", motivo)
         return Resultado(False, "A impressora recusou o arquivo.")
     vezes = "" if copias == 1 else f" ({copias} cópias)"
     return Resultado(True, f"Mandei {arquivo.name} para a impressora{vezes}.",
@@ -114,7 +101,7 @@ def imprimir_arquivo(arquivo: str, copias: int = 1) -> Resultado:
         return Resultado(False, f"Não achei o arquivo {arquivo}.")
     if achado.suffix.lower() not in EXTENSOES:
         return Resultado(False, "Esse tipo de arquivo eu não sei imprimir.")
-    if achado.suffix.lower() in ESCRITORIO:       # o CUPS não abre Word/LibreOffice sozinho
+    if dispositivos.precisa_pdf(achado.suffix):   # o CUPS não abre Word/LibreOffice sozinho
         pasta = plugin.pasta / "imprimir"
         pasta.mkdir(parents=True, exist_ok=True)
         pdf = pasta / (achado.stem + ".pdf")
@@ -163,8 +150,8 @@ def impressora_status() -> Resultado:
     nome = _impressora() or padrao or lista[0]["nome"]
     info = next((i for i in lista if i["nome"] == nome), lista[0])
     try:
-        fila = [l for l in _rodar(["lpstat", "-o", info["nome"]], 8).stdout.splitlines() if l.strip()]
-    except (OSError, subprocess.TimeoutExpired):
+        fila = dispositivos.fila_impressao(info["nome"])
+    except Exception:          # noqa: BLE001
         fila = []
     estado = "pronta" if info["pronta"] else "parada"
     frase = f"A impressora {info['nome']} está {estado}"
@@ -173,12 +160,6 @@ def impressora_status() -> Resultado:
 
 
 # ---------------------------------------------------------------- scanner
-def ler_scanners(texto: str) -> list:
-    """`scanimage -L` -> nomes dos aparelhos, sem as webcams (v4l)."""
-    return [m.group(1) for m in re.finditer(r"device `([^']+)'", texto)
-            if not m.group(1).startswith("v4l")]
-
-
 def _pasta_escaneados() -> Path:
     p = (plugin.configuracao("pasta_escaneados", "") or "").strip()
     if p:
@@ -195,9 +176,9 @@ def _pasta_escaneados() -> Path:
     nivel="avisa", tempo_maximo=120)
 def escanear(formato: str = "pdf", nome: str = "") -> Resultado:
     try:
-        aparelhos = ler_scanners(_rodar(["scanimage", "-L"], 30).stdout)
+        aparelhos = dispositivos.scanners()
     except (OSError, subprocess.TimeoutExpired):
-        return Resultado(False, "O programa do scanner (SANE) não está instalado.")
+        return Resultado(False, "O programa do scanner não está instalado.")
     if not aparelhos:
         return Resultado(False, "Não achei scanner ligado no PC.")
     formato = formato if formato in ("pdf", "jpeg", "png") else "pdf"
@@ -213,12 +194,11 @@ def escanear(formato: str = "pdf", nome: str = "") -> Resultado:
     resolucao = str(plugin.configuracao("resolucao", "300") or "300")
     plugin.mostrar("📠 Escaneando...")
     try:
-        r = _rodar(["scanimage", "-d", aparelhos[0], f"--format={formato}",
-                    f"--resolution={resolucao}", "-o", str(destino)], 110)
+        ok, motivo = dispositivos.escanear(aparelhos[0], formato, resolucao, destino)
     except subprocess.TimeoutExpired:
         return Resultado(False, "O scanner demorou demais.")
-    if r.returncode != 0 or not destino.is_file() or destino.stat().st_size == 0:
-        log.info("scanimage: %s", r.stderr.strip()[-300:])
+    if not ok or not destino.is_file() or destino.stat().st_size == 0:
+        log.info("escanear: %s", motivo)
         destino.unlink(missing_ok=True)
         return Resultado(False, "O scanner não conseguiu escanear. Tem papel nele?")
     return Resultado(True, f"Escaneei e salvei em {pasta.name} como {destino.name}.",

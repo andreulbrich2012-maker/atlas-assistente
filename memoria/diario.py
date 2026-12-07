@@ -29,13 +29,15 @@ import subprocess
 import threading
 from pathlib import Path
 
+from plataforma import sistema as plat_sistema
+
 log = logging.getLogger("atlas.diario")
 
 JANELA_DIAS = 7                  # olha até 7 dias para trás atrás de dia sem diário
 HORA_DIARIO = (0, 5)             # 00:05
 CONFERIR_A_CADA = 3600.0         # s
 MAX_COMMITS_LINHA = 6            # commits citados por projeto numa linha
-PASTA_SESSOES = Path.home() / ".config" / "Claude" / "claude-code-sessions"
+PASTA_SESSOES = plat_sistema.pasta_config("Claude") / "claude-code-sessions"
 REPOS_FIXOS = [Path.home() / "Atlas"]
 PASTAS_GENERICAS = {"documentos", "documents", "projetos", "projects", "dev", "code", "src", "git",
                     "repos", "área de trabalho", "area de trabalho", "desktop", "downloads", "home"}
@@ -166,8 +168,9 @@ def commits_do_dia(repo: Path, dia: dt.date, rodar=None) -> list:
     fim = f"{(dia + dt.timedelta(days=1)).isoformat()} 00:00:00"
     rodar = rodar or subprocess.run
     try:
-        r = rodar(["nice", "-n", "19", "git", "-C", str(repo), "log", "--all", "--no-merges",
-                   f"--since={ini}", f"--until={fim}", "--reverse", "--format=%H%x09%s"],
+        r = rodar(plat_sistema.prioridade_baixa(
+                      ["git", "-C", str(repo), "log", "--all", "--no-merges",
+                       f"--since={ini}", f"--until={fim}", "--reverse", "--format=%H%x09%s"], 19),
                   capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.TimeoutExpired):
         return []

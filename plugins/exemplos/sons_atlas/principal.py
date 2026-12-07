@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -113,10 +113,9 @@ def converter(origem: Path) -> np.ndarray | None:
     """Áudio qualquer -> int16 mono 24 kHz pelo ffmpeg (fila de pesados)."""
     if not shutil.which("ffmpeg"):
         return None
-    cmd = ["nice", "-n", "19", "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(origem),
-           "-t", str(MAX_PROPRIO_S), "-ac", "1", "-ar", str(TAXA), "-f", "s16le", "-"]
-    if shutil.which("flock"):
-        cmd = ["flock", "/tmp/atlas-pesado.lock"] + cmd
+    cmd = sistema.fila_pesada(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(origem),
+                               "-t", str(MAX_PROPRIO_S), "-ac", "1", "-ar", str(TAXA), "-f",
+                               "s16le", "-"])
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError):          # tempo esgotado ou ffmpeg sumiu

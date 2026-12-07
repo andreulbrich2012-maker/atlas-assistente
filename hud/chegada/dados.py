@@ -6,7 +6,6 @@ animação nunca deixa de rodar por causa de um dado.
 """
 import logging
 import time
-from pathlib import Path
 
 log = logging.getLogger("atlas.chegada")
 
@@ -50,7 +49,8 @@ def _eventos(agora: float) -> list:
 
 
 def _ligado_ha() -> str:
-    seg = float(Path("/proc/uptime").read_text().split()[0])
+    from plataforma import sistema as plat_sistema
+    seg = plat_sistema.ligado_ha()
     h, m = int(seg // 3600), int(seg % 3600 // 60)
     return f"{h} H {m:02d} MIN" if h else f"{m} MIN"
 

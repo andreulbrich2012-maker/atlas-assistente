@@ -25,7 +25,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -87,14 +87,7 @@ def _slug(texto: str, maximo: int = 40) -> str:
 
 
 def _pasta_xdg(chave: str, padrao: str) -> Path:
-    try:
-        r = subprocess.run(["xdg-user-dir", chave], capture_output=True, text=True, timeout=3)
-        p = Path(r.stdout.strip())
-        if r.returncode == 0 and p.is_absolute() and p != Path.home():
-            return p
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return Path.home() / padrao
+    return sistema.pasta(chave, padrao)
 
 
 def pasta_saida() -> Path:
@@ -106,17 +99,12 @@ def pasta_saida() -> Path:
 
 def abrir(caminho: Path):
     """Abre no programa padrão (os testes trocam esta função)."""
-    if shutil.which("xdg-open"):
-        subprocess.Popen(["xdg-open", str(caminho)], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
+    sistema.abrir(caminho)
 
 
 def pesado(cmd: list) -> list:
     """Coisa pesada passa pela fila do PC (um por vez, prioridade baixa)."""
-    fila = ["nice", "-n", "19"] + cmd
-    if shutil.which("flock"):
-        fila = ["flock", "/tmp/atlas-pesado.lock"] + fila
-    return fila
+    return sistema.fila_pesada(cmd)
 
 
 def rodar(cmd: list, tempo: float = 120) -> subprocess.CompletedProcess:

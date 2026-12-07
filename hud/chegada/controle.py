@@ -30,6 +30,7 @@ from typing import Optional
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
+import plataforma
 from config import ajustes
 
 log = logging.getLogger("atlas.chegada")
@@ -40,16 +41,10 @@ FOLGA_PROCESSO = 20.0         # segundos além da duração antes de desistir do
 
 
 def monitores_dormindo(dormir: bool):
-    """Desliga a luz dos monitores (modo espera do GNOME/Mutter) ou acende de novo.
+    """Desliga a luz dos monitores (plataforma.energia: Mutter no GNOME, SC_MONITORPOWER no Windows) ou acende de novo.
     Mexer no mouse/teclado também acende (o próprio GNOME faz isso)."""
-    import subprocess
-    try:
-        subprocess.run(["gdbus", "call", "--session", "--dest", "org.gnome.Mutter.DisplayConfig",
-                        "--object-path", "/org/gnome/Mutter/DisplayConfig", "--method",
-                        "org.freedesktop.DBus.Properties.Set", "org.gnome.Mutter.DisplayConfig",
-                        "PowerSaveMode", f"<int32 {3 if dormir else 0}>"],
-                       capture_output=True, timeout=5)
-    except Exception:
+    from plataforma import energia as plat_energia
+    if not plat_energia.monitores_dormindo(dormir):
         log.warning("Não consegui %s os monitores.", "apagar" if dormir else "acender")
 
 
@@ -240,7 +235,8 @@ class ControleChegada(QObject):
         env = QProcessEnvironment.systemEnvironment()
         raiz = str(ajustes.RAIZ)
         env.insert("PYTHONPATH", raiz + os.pathsep + env.value("PYTHONPATH", ""))
-        env.insert("QT_QPA_PLATFORM", env.value("QT_QPA_PLATFORM", "xcb"))
+        if plataforma.LINUX:            # Wayland: a animação vai pelo XWayland
+            env.insert("QT_QPA_PLATFORM", env.value("QT_QPA_PLATFORM", "xcb"))
         p.setProcessEnvironment(env)
         p.setWorkingDirectory(raiz)
         p.setProcessChannelMode(QProcess.ForwardedErrorChannel)

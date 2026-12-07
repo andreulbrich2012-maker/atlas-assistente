@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Plugin oficial Acessibilidade (Linux com GNOME, só gsettings do usuário, sem senha).
+"""Plugin oficial Acessibilidade (GNOME no Linux, configurações do usuário
+no Windows; sem senha).
 
-Letras, cursor, alto contraste, lupa, leitor de tela Orca e teclas de aderência. Antes da
+Letras, cursor, alto contraste, lupa, leitor de tela (Orca no Linux, Narrador no Windows) e teclas de aderência. Antes da
 PRIMEIRA mudança de cada chave, guarda o valor antigo (antes.json); "volta ao normal" e
 desligar o plugin põem tudo como era.
 Modo só voz: filtro do prompt para o Atlas descrever em voz e nunca mandar olhar a tela.
@@ -10,11 +11,10 @@ Ler o que está na tela já é do Atlas (ler_janela) e do plugin Controle do PC 
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import threading
 
-from atlas_sdk import Plugin, Resultado
+from atlas_sdk import Plugin, Resultado, sistema
 
 plugin = Plugin()
 
@@ -37,11 +37,7 @@ SO_VOZ = ("\n\n[Acessibilidade: modo só voz] O usuário está usando o PC só p
 
 def gsettings(*args: str) -> tuple[bool, str]:
     """gsettings do usuário (os testes trocam esta função)."""
-    try:
-        r = subprocess.run(["gsettings", *args], capture_output=True, text=True, timeout=5)
-        return r.returncode == 0, r.stdout.strip()
-    except (OSError, subprocess.SubprocessError) as e:
-        return False, str(e)
+    return sistema.gsettings(*args)
 
 
 _trava = threading.Lock()
@@ -80,8 +76,8 @@ def mudar(recurso: str, valor) -> bool:
 
 
 def disponivel() -> str | None:
-    if not sys.platform.startswith("linux"):
-        return "Isso só funciona no Linux por enquanto."
+    if not sys.platform.startswith(("linux", "win")):
+        return "Isso só funciona no Linux e no Windows por enquanto."
     if ler("letras") is None:
         return "Isso só funciona no GNOME."
     return None
@@ -139,7 +135,7 @@ NOMES = {"contraste": "o alto contraste", "lupa": "a lupa", "leitor": "o leitor 
 
 @plugin.ferramenta(
     descricao="Liga ou desliga um recurso de acessibilidade do PC: contraste (alto contraste), "
-              "lupa (aumenta a parte da tela perto do mouse; zoom de 1.5 a 5), leitor (Orca, que "
+              "lupa (aumenta a parte da tela perto do mouse; zoom de 1.5 a 5), leitor (Orca no Linux, Narrador no Windows, que "
               "lê em voz o que está na tela) ou aderencia (teclas de aderência: Ctrl, Shift e Alt "
               "ficam presos, para atalhos com uma mão).",
     parametros={"recurso": {"type": "string", "enum": list(NOMES)},
