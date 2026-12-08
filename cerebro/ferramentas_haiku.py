@@ -30,6 +30,14 @@ Agora você controla o PC do usuário com as ferramentas que recebeu. Use uma fe
 sempre que ele pedir uma ação ou uma informação do PC (hora, volume, abrir programa,
 abrir site, achar arquivo...). Nunca invente que fez algo: só diga que fez depois que a
 ferramenta respondeu que deu certo. Se a ferramenta falhar, diga isso em poucas palavras.
+Se o usuário disser que não funcionou, acredite nele: nunca discuta ("fiz sim"); tente
+de novo ou de outro jeito.
+Pediu de novo uma ação que você já fez nesta conversa ("coloca X na TV", "pausa", "abre Y")?
+Chame a ferramenta de novo, SEMPRE: ele pode ter fechado, trocado ou desligado depois. Nunca
+responda "já está" ou "já fiz" sem chamar a ferramenta agora. E nunca diga "vou fazer" sem
+chamar a ferramenta na mesma resposta.
+Quando o usuário responde uma pergunta sua ou corrige ("tá salvo como mãe", "é o outro"),
+faça na hora com a correção: nunca peça para ele repetir o pedido.
 Antes de usar uma ferramenta, NÃO fale nada: chame a ferramenta direto (só a emoção pode vir
 antes). Depois, confirme em até três palavras ("Pronto.", "Feito.", "Tá na TV."), sem repetir
 o que ele pediu nem o que a ferramenta respondeu, ou só com a emoção numa ação simples.
@@ -55,6 +63,11 @@ você ainda não sabe fazer.
 Se a fala não for para você (o usuário falando com outra pessoa, com o Claude, no celular,
 pensando alto, ou dizendo que não está falando com você), responda exatamente [ignorar] e
 nada mais: você fica quieto, sem falar que vai ficar quieto.
+Na dúvida, é com você. E se você acabou de falar (respondeu, perguntou, deu um erro ou um
+aviso), a fala seguinte dele é resposta para você ("tá sim, já ligou", "respondeu sim",
+"tu vai fazer pra mim..."): nunca [ignorar] nesses casos. Se uma ferramenta deu erro e
+ele discorda ("tá ligada sim", "respondeu sim", "funciona sim"), chame a mesma ferramenta de
+novo na hora: o erro pode ter sido passageiro.
 
 Você tem um rostinho na ilha do topo da tela que mostra o que você sente. TODA resposta, sem exceção, começa com
 a sua emoção entre colchetes, e troque no meio se o sentimento mudar, pondo
@@ -280,7 +293,7 @@ def _resolver_pendente(texto: str, registro, mensagens: list):
 
 
 def conversar_com_ferramentas(cliente, modelo, sistema, mensagens, registro,
-                              max_tokens: int = MAX_TOKENS):
+                              max_tokens: int = MAX_TOKENS, vivo=None):
     """Gera as frases da resposta, executando as ferramentas que o Haiku pedir.
 
     mensagens: histórico no formato da API; a última deve ser a fala nova do usuário
@@ -306,6 +319,11 @@ def conversar_com_ferramentas(cliente, modelo, sistema, mensagens, registro,
 
     ja_falou = False
     for _volta in range(MAX_VOLTAS):
+        if vivo is not None and not vivo():
+            # o usuário já falou outra coisa (cortou enquanto uma ferramenta rodava): esta
+            # resposta morreu; continuar mexeria no histórico da conversa nova
+            log.info("Resposta antiga parada: chegou uma fala nova.")
+            return
         cortador = _Cortador(primeira=not ja_falou)
         gerador = provedor.passo(sistema, mensagens, ferramentas, max_tokens)
         try:
@@ -333,6 +351,8 @@ def conversar_com_ferramentas(cliente, modelo, sistema, mensagens, registro,
         conteudo = final.conteudo
         # a API recusa bloco de texto vazio no histórico
         conteudo = [b for b in conteudo if not (b.get("type") == "text" and not b["text"].strip())]
+        if vivo is not None and not vivo():
+            return
         if conteudo:
             mensagens.append({"role": "assistant", "content": conteudo})
 
@@ -348,6 +368,9 @@ def conversar_com_ferramentas(cliente, modelo, sistema, mensagens, registro,
         for bloco in conteudo:
             if bloco.get("type") != "tool_use":
                 continue
+            if vivo is not None and not vivo():
+                log.info("Ferramenta %s não rodou: chegou uma fala nova.", bloco["name"])
+                return
             log.info("Ferramenta: %s %s", bloco["name"], bloco["input"])
             res = registro.executar(bloco["name"], bloco.get("input") or {})
             log.info("  -> ok=%s %s", res.ok, res.mensagem)
@@ -360,6 +383,11 @@ def conversar_com_ferramentas(cliente, modelo, sistema, mensagens, registro,
                 # pedir confirmação não é erro: é uma pergunta
                 "is_error": not res.ok and not confirmar,
             })
+        if vivo is not None and not vivo():
+            # chegou fala nova enquanto a ferramenta rodava: o histórico já é da conversa
+            # nova (o resultado que faltou virou "interrompido" lá)
+            log.info("Resultado de ferramenta fora de hora: não entra no histórico.")
+            return
         # todos os tool_result numa mensagem só
         mensagens.append({"role": "user", "content": resultados})
     else:
@@ -461,14 +489,14 @@ class HaikuComFerramentas:
             # a assinatura do Claude, que só faz sentido para quem usa a chave da Anthropic)
             yield from conversar_com_ferramentas(self.provedor, self.modelo, sistema,
                                                  self.mensagens, self.registro,
-                                                 max_tokens=self.max_tokens)
+                                                 max_tokens=self.max_tokens, vivo=self._vivo())
             return
         if cc.hora_de_tentar_api():
             nada_ainda = True
             try:
                 for frase in conversar_com_ferramentas(self.cliente, self.modelo, sistema,
                                                        self.mensagens, self.registro,
-                                                       max_tokens=self.max_tokens):
+                                                       max_tokens=self.max_tokens, vivo=self._vivo()):
                     if nada_ainda and cc.caminho() == cc.CLAUDE_CODE:
                         cc.trocar(cc.API, "a API respondeu de novo")
                     nada_ainda = False
@@ -543,13 +571,19 @@ class HaikuComFerramentas:
                 pass
         return "\n".join(t for t in agora if t)
 
+    def _vivo(self):
+        minha = getattr(self, "_vez", 0)
+        return lambda: getattr(self, "_vez", 0) == minha
+
     def responder(self, pergunta: str, nota: str = None):
         if time.time() - self.ultima > CONVERSA_ESFRIA:
             self.mensagens, self.historico = [], []
             self.arquivadas = 0
             self.registro.pendente = None
         self.ultima = time.time()
-        self.mensagens = _aparar(self.mensagens)
+        self._vez = getattr(self, "_vez", 0) + 1         # a resposta anterior, se ainda roda, morre
+        vivo = self._vivo()
+        self.mensagens = _consertar_pares(_aparar(self.mensagens))
         # o que muda a cada fala (a hora, avisos recentes, xadrez...) vai junto da fala nova,
         # não nas instruções: se fosse antes do histórico, o histórico nunca vinha do cache
         agora = self._agora()
@@ -603,7 +637,10 @@ class HaikuComFerramentas:
             # resposta só com a emoção (ação simples): o núcleo mostra a cara e toca um som
             self.humor_sem_fala = humor if not falado else None
         finally:
-            if falado:
+            if not vivo():
+                # já chegou outra fala: o histórico é dela, esta resposta não mexe mais nele
+                pass
+            elif falado:
                 self.historico.append({"role": "assistant", "content": " ".join(falado)})
                 amizade.avisar("conversa")      # ele falou e o Atlas respondeu (PC ou celular)
             elif self.ignorou:
@@ -614,11 +651,12 @@ class HaikuComFerramentas:
                 # pergunta sem resposta nenhuma não fica no histórico
                 self.mensagens.pop()
                 self.historico.pop()
-            if len(self.historico) > 20:
-                cortadas = len(self.historico) - 20
-                self.historico = self.historico[-20:]
-                self.arquivadas = max(0, self.arquivadas - cortadas)
-            self.mensagens = _consertar_fim(self.mensagens)
+            if vivo():
+                if len(self.historico) > 20:
+                    cortadas = len(self.historico) - 20
+                    self.historico = self.historico[-20:]
+                    self.arquivadas = max(0, self.arquivadas - cortadas)
+                self.mensagens = _consertar_fim(self.mensagens)
 
 
 def _aviso_plugins(registro) -> str:
@@ -649,6 +687,43 @@ def _aparar(mensagens: list) -> list:
                              and isinstance(mensagens[0]["content"], str)):
         mensagens = mensagens[1:]
     return mensagens
+
+
+def _consertar_pares(mensagens: list) -> list:
+    """Todo tool_use precisa do tool_result logo depois, e todo tool_result precisa do seu
+    tool_use logo antes (senão a API recusa com 400). Quando o usuário corta enquanto uma
+    ferramenta roda e já fala outra coisa, a fala nova entra antes do resultado: aqui o
+    resultado que faltou vira "interrompido" e o que chegar atrasado sai."""
+    saida = []
+    for m in mensagens:
+        esperados = _ids_tool_use(saida[-1]) if saida else []
+        conteudo = m["content"]
+        e_resultado = m["role"] == "user" and isinstance(conteudo, list) and \
+            any(b.get("type") == "tool_result" for b in conteudo)
+        if e_resultado:
+            ids = {b.get("tool_use_id") for b in conteudo if b.get("type") == "tool_result"}
+            if esperados and ids == set(esperados):
+                saida.append(m)
+            continue                          # atrasado, repetido ou sem pedido: sai
+        if esperados:                         # faltou o resultado: interrompido
+            saida.append(_interrompido(esperados))
+        saida.append(m)
+    if saida and _ids_tool_use(saida[-1]):
+        saida.append(_interrompido(_ids_tool_use(saida[-1])))
+    return saida
+
+
+def _interrompido(ids: list) -> dict:
+    return {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": i, "is_error": True,
+         "content": "Interrompido: o usuário falou outra coisa antes de terminar; não sei se "
+                    "deu certo."} for i in ids]}
+
+
+def _ids_tool_use(m) -> list:
+    if not m or m["role"] != "assistant" or not isinstance(m["content"], list):
+        return []
+    return [b["id"] for b in m["content"] if b.get("type") == "tool_use"]
 
 
 def _consertar_fim(mensagens: list) -> list:

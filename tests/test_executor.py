@@ -456,6 +456,37 @@ def test_haiku_com_ferramentas_interface():
     assert "Por enquanto você só conversa" not in sistema and "ferramentas" in sistema
 
 
+def test_corte_com_ferramenta_rodando_nao_quebra_o_historico():
+    """07/12/2026: o usuário cortou enquanto o WhatsApp era enviado e já falou outra coisa; a
+    fala nova foi para a API com um tool_use sem tool_result (400, "erro na conversa")."""
+    from cerebro.ferramentas_haiku import HaikuComFerramentas
+    r = registro_falso()
+    cliente = ClienteFalso([
+        {"blocos": [texto("Mandando."), uso("t1", "livre_teste")], "fim": "tool_use"},
+        {"blocos": [texto("Certo, para a Mãe então.")], "fim": "end_turn"},     # fala nova
+    ])
+    h = HaikuComFerramentas(registro=r, cliente=cliente, modelo="claude-haiku-5-5",
+                            personalidade="Você é o Atlas.")
+    executar = r.executar
+    nova = []
+
+    def executar_cortado(nome, entrada):
+        # enquanto a ferramenta roda, o usuário corta e fala de novo
+        nova.extend(h.responder("não, o nome é mãe"))
+        return executar(nome, entrada)
+    r.executar = executar_cortado
+    antiga = list(h.responder("manda pra minha mãe"))
+    assert antiga == ["Mandando."] and nova == ["Certo, para a Mãe então."]
+    msgs = cliente.pedidos[1]["messages"]
+    for i, m in enumerate(msgs):                 # todo tool_use com o tool_result logo depois
+        ids = [b["id"] for b in m["content"] if isinstance(m["content"], list)
+               and b.get("type") == "tool_use"] if m["role"] == "assistant" else []
+        if ids:
+            seguinte = msgs[i + 1]["content"]
+            assert [b["tool_use_id"] for b in seguinte] == ids, msgs
+    assert len(cliente.pedidos) == 2             # a resposta antiga não pediu mais nada à API
+
+
 # ---------------- execução sem pytest ----------------
 
 def main():

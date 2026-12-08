@@ -74,6 +74,9 @@ def test_repeticao_do_whisper_e_ignorada():
     assert repetida("A bateria, a bateria, a bateria, a bateria, a bateria.")
     assert not repetida("Despausa o vídeo da Netflix, da TV.")
     assert not repetida("Não, não, espera.")
+    # o usuário repetindo para cortar o Atlas, com um pedido junto (07/12/2026)
+    assert not repetida("Não, não, não. É pra tu colocar Naruto Shippuden na TV.")
+    assert not repetida("Oi, oi, oi. Oi. Coloca Naruto Shippuden, que não colocou.")
 
 
 def test_despedida():

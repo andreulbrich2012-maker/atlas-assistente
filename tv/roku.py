@@ -24,6 +24,7 @@ log = logging.getLogger("atlas.tv")
 PORTA = 8060
 SSDP = ("239.255.255.250", 1900)
 TEMPO = 4.0
+ESPERA_ACORDAR = 2.0     # segundos entre o 1º pedido (que acorda a TV) e o 2º
 
 SEM_TV = ("A TV não respondeu. Liga a TV e confere se está ativado em Configurações, Sistema, "
           "Configurações avançadas, Controle por apps móveis.")
@@ -299,6 +300,13 @@ def tv(pasta: Path | None = None, procurar: bool = True) -> Roku:
 def com_tv(acao, pasta: Path | None = None):
     """Roda acao(roku). Se o IP guardado não responde, procura a TV de novo uma vez."""
     roku = tv(pasta)
+    try:
+        return acao(roku)
+    except SemTV:
+        pass
+    # TV em descanso: o 1º pedido acorda o Wi-Fi dela e o 2º já vai (visto várias vezes no
+    # log: "A TV não respondeu" e o "tenta de novo" dava certo)
+    time.sleep(ESPERA_ACORDAR)
     try:
         return acao(roku)
     except SemTV:

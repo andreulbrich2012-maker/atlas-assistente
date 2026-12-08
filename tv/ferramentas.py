@@ -121,9 +121,18 @@ def _abrir_na_tv(tv, servico: str, numero: str, tipo: str) -> str:
     título, às vezes antes na escolha de perfil: o OK do controle começa o vídeo. Testado na
     TV em 06/12/2026: o Prime começou no 2º OK (o 1º escolheu o perfil)."""
     app = APPS_TV[servico]
-    tv.abrir(app, {"contentId": numero, "mediaType": _tipo_midia(tipo)})
+    params = {"contentId": numero, "mediaType": _tipo_midia(tipo)}
+    tv.abrir(app, params)
     if _esperar_tocar(tv, app, 15 if servico == "netflix" else 6):
         return "tocando"
+    if servico == "netflix" and _app_aberto(tv, app):
+        # com a TV recém-ligada a Netflix abre na tela inicial e ignora o título (07/12/2026):
+        # com o app já aberto, o mesmo pedido vai direto. OK aqui não: na tela inicial ele
+        # tocaria outra coisa.
+        log.info("Netflix abriu sem o título; mandando de novo.")
+        tv.abrir(app, params)
+        if _esperar_tocar(tv, app, 15):
+            return "tocando"
     if servico != "netflix":
         for _ in range(3):
             if not _app_aberto(tv, app):
@@ -156,6 +165,9 @@ def _frase(estado: str, servico: str, numero: str, nome: str) -> Resultado:
     if estado == "abriu" and servico == "disney":
         return Resultado(False, f"Abri {nome} na Disney+, mas não começou: parece que falta "
                                 "entrar na sua conta da Disney+ na TV.", dados=dados)
+    if estado == "abriu" and servico == "netflix":
+        return Resultado(False, f"A Netflix abriu, mas {nome} não começou. Se pedir de novo, "
+                                "eu tento outra vez.", dados=dados)
     if estado == "abriu":
         return Resultado(True, f"Abri {nome} na {onde} da TV; se não começar, aperta OK no "
                                "controle.", dados=dados)
@@ -302,6 +314,29 @@ def youtube_na_tv(busca: str) -> Resultado:
     return _rodar(acao, "")
 
 
+def pausar_tv(acao: str = "pausar") -> Resultado:
+    """Pausa ou continua o que passa na TV, conferindo o estado: o Play do controle alterna,
+    então apertar às cegas podia despausar o que já estava pausado."""
+    pausar = normalizar(acao or "pausar") not in ("continuar", "despausar", "tocar", "play")
+
+    def fazer(tv):
+        estado = (tv.tocador() or {}).get("estado")
+        tocando = estado in TOCANDO
+        if estado not in TOCANDO and estado != "pause":
+            # alguns apps não contam o estado para a TV: aí só dá para apertar o Play
+            tv.apertar("Play")
+            return Resultado(True, "Apertei o pausar da TV." if pausar else "Apertei o play da TV.")
+        if tocando == pausar:
+            tv.apertar("Play")
+            time.sleep(1.0)
+            estado = (tv.tocador() or {}).get("estado")
+            if (estado in TOCANDO) == pausar:
+                return Resultado(False, "Apertei, mas a TV não " + ("pausou." if pausar
+                                                                    else "voltou a tocar."))
+        return Resultado(True, "Pausei a TV." if pausar else "Continuei na TV.")
+    return _rodar(fazer, "")
+
+
 def apertar_botao_tv(botao: str, vezes: int = 1) -> Resultado:
     chave = r.BOTOES.get(normalizar(botao).replace(" ", "")) or r.BOTOES.get(normalizar(botao))
     if chave is None:
@@ -393,7 +428,9 @@ FERRAMENTAS = [
                          "streaming que tiver (Netflix, Disney ou Prime): a TV abre direto no título certo "
                          "(guarda os que já achou; às vezes leva uns segundos). Não diga que vai demorar. "
                          "Corrija o título que a transcrição errou e use o nome oficial em "
-                         "português do Brasil. Só passe 'app' se o usuário disser onde.",
+                         "português do Brasil. Só passe 'app' se o usuário disser onde. Se ele pedir de "
+                         "novo o mesmo título, é porque não começou: chame de novo, nunca "
+                         "responda que já está.",
        assistir_na_tv,
        {"titulo": {"type": "string"},
         "titulo_original": {"type": "string", "description": "Nome original, se souber."},
@@ -409,8 +446,7 @@ FERRAMENTAS = [
                        "episódio exato nem sempre dá.", buscar_na_tv,
        {"texto": {"type": "string"},
         "app": {"type": "string", "description": "App onde procurar (opcional)."}}, ["texto"]),
-    _f("apertar_botao_tv", "Aperta um botão do controle da TV Roku. Pausar ou continuar o que "
-                           "está passando = Play. Home, Back (voltar), "
+    _f("apertar_botao_tv", "Aperta um botão do controle da TV Roku. Home, Back (voltar), "
                            "Select (ok), Up, Down, Left, Right, Play (play/pause), Fwd (adiantar), Rev (voltar um pouco), "
                            "Info, Backspace, Search.", apertar_botao_tv,
        {"botao": {"type": "string"}, "vezes": _VEZES}, ["botao"]),

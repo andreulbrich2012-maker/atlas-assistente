@@ -378,3 +378,41 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_whatsapp_nao_manda_para_quem_so_comeca_com_o_nome(monkeypatch):
+    """07/12/2026: "Mãe" abriu "Mãe da Bia Souza" (vinha antes na lista e começa igual)
+    e a mensagem foi para a pessoa errada. E a conferência nunca achava o .message-out."""
+    lista = [{"papel": "searchbox", "nome": "Pesquisar", "ref": "b"},
+             {"papel": "row", "nome": "Mãe da Bia Souza", "ref": "r1"},
+             {"papel": "row", "nome": "Mãe", "ref": "r2"},
+             {"papel": "textbox", "nome": "Digite uma mensagem", "ref": "cx"}]
+    titulos_ = {"r1": "Mãe da Bia Souza", "r2": "Mãe"}
+    estado = {"aberto": "", "enviado": None}
+
+    def agir(p):
+        if p["kind"] == "click" and p["ref"] in titulos_:
+            estado["aberto"] = titulos_[p["ref"]]
+        if p["kind"] == "type" and p["ref"] == "cx":
+            estado["enviado"] = (estado["aberto"], p["text"])
+
+    def avaliar(js):
+        if js == nv._NOMES_CONVERSAS:
+            return ["Mãe da Bia Souza", "Mãe"]
+        if js == nv._TITULO_CONVERSA:
+            return estado["aberto"]
+        if js == nv._ULTIMA_ENVIADA:
+            return estado["enviado"][1] if estado["enviado"] else ""
+        return None
+    monkeypatch.setattr(nv, "garantir", lambda *a, **k: {})
+    monkeypatch.setattr(nv, "_aba_whatsapp", lambda: None)
+    monkeypatch.setattr(nv, "_estado_whatsapp", lambda *a: ("pronto", lista))
+    monkeypatch.setattr(nv, "agir", agir)
+    monkeypatch.setattr(nv, "avaliar", avaliar)
+    monkeypatch.setattr(nv, "snapshot", lambda *a, **k: {"snapshot": ""})
+    monkeypatch.setattr(nt, "ler_snapshot", lambda s: lista)
+    monkeypatch.setattr(nv, "_esquecer_mapa", lambda: None)
+    monkeypatch.setattr(nv.time, "sleep", lambda s: None)
+    res = nv.enviar_whatsapp(contato="Mãe", texto="ok mãe, deu tudo certo")
+    assert estado["enviado"] == ("Mãe", "ok mãe, deu tudo certo")
+    assert res.ok and res.mensagem == "Mandei para Mãe.", res.mensagem

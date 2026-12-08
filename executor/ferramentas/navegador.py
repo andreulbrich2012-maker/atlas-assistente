@@ -1137,7 +1137,10 @@ _NOMES_CONVERSAS = ("() => [...document.querySelectorAll('#pane-side span[title]
 _TITULO_CONVERSA = ("() => { const h = document.querySelector('#main header');"
                     " if (!h) return ''; const s = h.querySelector('span[title], span[dir=auto]');"
                     " return s ? (s.getAttribute('title') || s.textContent) : ''; }")
-_ULTIMA_ENVIADA = ("() => { const m = [...document.querySelectorAll('#main .message-out')].pop();"
+# a última mensagem da conversa (o WhatsApp tirou o .message-out em dez/2026; o
+# data-pre-plain-text "[21:12, 07/12/2026] Nome: " continua)
+_ULTIMA_ENVIADA = ("() => { const m = [...document.querySelectorAll('#main .message-out')].pop()"
+                   " || [...document.querySelectorAll('#main [data-pre-plain-text]')].pop();"
                    " return m ? m.innerText : ''; }")
 
 
@@ -1166,6 +1169,8 @@ def enviar_whatsapp(contato: str, texto: str) -> Resultado:
         if nomes:
             break
         time.sleep(0.7)
+    # a busca também mostra mensagens e arquivos ("Farmacia_..._v4.pptx"): não são contatos
+    nomes = [n for n in nomes if not re.search(r"\.[A-Za-z0-9]{2,4}\W*$", n)]
     candidatos = [{"nome": n} for n in dict.fromkeys(nomes)]
     melhor, opcoes = nt.escolher(contato, candidatos)
     if opcoes:
@@ -1174,18 +1179,26 @@ def enviar_whatsapp(contato: str, texto: str) -> Resultado:
     if melhor is None:
         return _falha(f"Não achei {contato} no WhatsApp.", vistos=nomes[:3] or None)
 
-    # abre a conversa clicando no nome certo
+    # abre a conversa clicando no nome certo. O título aberto tem que ser IGUAL ao nome:
+    # em 07/12/2026 "Mãe" abriu "Mãe da Bia Souza" (começa igual) e a mensagem foi
+    # para a pessoa errada.
     snap_itens = nt.ler_snapshot(snapshot().get("snapshot", ""))
     alvo_nome = normalizar(melhor["nome"])
-    linha = next((i for i in snap_itens if i["papel"] not in ("textbox", "searchbox", "combobox")
-                  and normalizar(i["nome"]).startswith(alvo_nome)), None)
-    if linha:
-        agir({"kind": "click", "ref": linha["ref"]})
-    else:
-        agir({"kind": "press", "key": "Enter"})          # abre o primeiro resultado
-    time.sleep(1.0)
-    aberto = avaliar(_TITULO_CONVERSA) or ""
-    if nt.pontuar(melhor["nome"], aberto) < 0.8:
+    linhas = [i for i in snap_itens if i["papel"] not in ("textbox", "searchbox", "combobox")
+              and normalizar(i["nome"]).startswith(alvo_nome)]
+    linhas.sort(key=lambda i: normalizar(i["nome"]) != alvo_nome)    # o nome exato primeiro
+    aberta = False
+    for linha in linhas[:4] or [None]:
+        if linha:
+            agir({"kind": "click", "ref": linha["ref"]})
+        else:
+            agir({"kind": "press", "key": "Enter"})      # abre o primeiro resultado
+        time.sleep(1.0)
+        aberto = avaliar(_TITULO_CONVERSA) or ""
+        if nt.titulo_normal(aberto) == nt.titulo_normal(melhor["nome"]):
+            aberta = True
+            break
+    if not aberta:
         return _falha(f"Não consegui abrir a conversa com {melhor['nome']}. Não enviei nada.")
 
     caixa = _caixa_mensagem(nt.ler_snapshot(snapshot().get("snapshot", "")))
@@ -1269,6 +1282,10 @@ FERRAMENTAS = [
        "'posso?' (o pedido dele já é o sim); depois diga curto para quem foi. Só pergunte antes "
        "se não souber o contato ou o que mandar. Escreva o texto NO JEITO DO USUÁRIO com aquela "
        "pessoa: antes, abra ler_memoria('pessoas/contatos-whatsapp.md').",
-       {"contato": {"type": "string"}, "texto": {"type": "string"}},
+       {"contato": {"type": "string",
+                    "description": "Como o contato está salvo, do jeito que o usuário falou "
+                                   "('Mãe', 'Pai', 'Vó'). Nunca troque pelo nome completo da "
+                                   "pessoa que está na memória."},
+        "texto": {"type": "string"}},
        ["contato", "texto"], Nivel.AVISA, enviar_whatsapp, 60),
 ]

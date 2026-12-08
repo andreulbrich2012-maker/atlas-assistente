@@ -1,5 +1,5 @@
 {
-  "limiar": 0.98,
-  "acerto_vozes_novas": 0.6488888888888888,
+  "limiar": 0.99,
+  "acerto_vozes_novas": 0.6111111111111112,
   "falsos_por_hora": 0.46744019362411576
 }

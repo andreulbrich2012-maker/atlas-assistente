@@ -26,7 +26,13 @@ def repetida(texto: str) -> bool:
     if len(partes) < 3:
         return False
     mais = max(partes.count(p) for p in set(partes))
-    return mais >= 3 and mais / len(partes) >= 0.6
+    if mais < 3 or mais / len(partes) < 0.6:
+        return False
+    # "Não, não, não. É pra tu colocar Naruto na TV": o usuário repete para cortar o Atlas, mas
+    # tem um pedido junto. Só é invenção se quase não sobrar nada além da repetição.
+    repetido = max(set(partes), key=partes.count)
+    resto = sum(len(p.split()) for p in partes if p != repetido)
+    return resto < 3
 
 
 class _Groq:

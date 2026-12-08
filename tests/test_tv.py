@@ -108,6 +108,7 @@ def tv(tmp_path, monkeypatch):
     from config import ajustes
     monkeypatch.setattr(ajustes, "DADOS", tmp_path)
     monkeypatch.setattr(r, "descobrir", lambda *a, **k: [])       # nada de procurar na rede real
+    monkeypatch.setattr(r, "ESPERA_ACORDAR", 0)
     monkeypatch.setattr(titulos, "_pedir_justwatch", _sem_internet)  # busca leve sem rede
     r.guardar_endereco(f"127.0.0.1:{servidor.server_port}")
     yield TVFalsa
@@ -329,6 +330,27 @@ def test_codigo_guardado_que_nao_abre_e_apagado(tv, monkeypatch, tmp_path):
     assert titulos._ler(tmp_path)["naruto shippuden"]["numero"] == "80000603"
 
 
+def test_netflix_abre_sem_o_titulo_manda_de_novo(tv, monkeypatch):
+    """TV recém-ligada (07/12/2026): a Netflix abriu na tela inicial e ignorou o título."""
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    titulos.guardar(["Naruto Shippuden"], "netflix", "80000603", "serie", "Naruto Shippuden")
+    tentativas = []
+    monkeypatch.setattr(f, "_esperar_tocar", lambda tv_, app, s: tentativas.append(app) or
+                        len(tentativas) >= 2)
+    res = f.assistir_na_tv("Naruto Shippuden", tipo="anime")
+    assert res.ok and res.mensagem.startswith("Coloquei"), res.mensagem
+    assert [p for p in posts(tv) if p.startswith("/launch/12")].__len__() == 2
+    assert "/keypress/Select" not in posts(tv)         # OK na tela inicial tocaria outra coisa
+
+
+def test_netflix_que_nao_comeca_nao_diz_pronto(tv, monkeypatch):
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    titulos.guardar(["Naruto Shippuden"], "netflix", "80000603", "serie", "Naruto Shippuden")
+    monkeypatch.setattr(f, "_esperar_tocar", lambda *a: False)
+    res = f.assistir_na_tv("Naruto Shippuden", tipo="anime")
+    assert not res.ok and "não começou" in res.mensagem, res.mensagem
+
+
 def test_busca_leve_nao_acha_cai_no_chrome_e_guarda(tv, monkeypatch, tmp_path):
     monkeypatch.setattr(f.time, "sleep", lambda s: None)
     chrome = _navegador_falso(monkeypatch, {"netflix": {
@@ -390,3 +412,66 @@ def test_escolhe_o_streaming_que_tem(monkeypatch):
     assert titulos.buscar_leve("Naruto Shippuden", "anime", "", ["disney", "netflix"])["servico"] == "disney"
     fora = titulos.buscar_leve("Naruto Shippuden", "anime", "", ["prime"])
     assert fora["estado"] == "fora" and "Crunchyroll" in fora["onde"]
+
+
+def test_pausar_tv_confere_e_nao_despausa(tv, monkeypatch):
+    """07/12/2026: "pausa a TV" pausava o PC (controlar_midia); e o Play alterna."""
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    tv.app_ativo, tv.oks_para_tocar = "13", 1          # Prime aberto, sem vídeo tocando ainda
+    tv.oks = 1                                         # ... agora tocando
+    estados = iter(["play", "pause"])
+    monkeypatch.setattr(r.Roku, "tocador", lambda self: {"estado": next(estados)})
+    res = f.pausar_tv("pausar")
+    assert res.ok and res.mensagem == "Pausei a TV.", res.mensagem
+    assert posts(tv) == ["/keypress/Play"]
+    tv.pedidos.clear()
+    monkeypatch.setattr(r.Roku, "tocador", lambda self: {"estado": "pause"})
+    assert f.pausar_tv("pausar").ok and posts(tv) == []      # já pausado: não aperta
+
+
+def test_pausa_olha_o_pc_e_a_tv(tv, monkeypatch):
+    """"Pausa" sem dizer onde: pausa o que está tocando, no PC, na TV ou nos dois."""
+    from executor.ferramentas import midia
+    monkeypatch.setattr(f.time, "sleep", lambda s: None)
+    pc = []
+    monkeypatch.setattr(midia, "controlar", lambda acao: pc.append(acao) or
+                        midia.Resultado(True, "ok"))
+    estados = {"tv": "play"}
+
+    def tocador(self):
+        e = estados["tv"]
+        if e == "play" and "/keypress/Play" in posts(tv):
+            e = "pause"
+        return {"estado": e}
+    monkeypatch.setattr(r.Roku, "tocador", tocador)
+
+    monkeypatch.setattr(midia, "_estado_pc", lambda: "pausado")        # só a TV tocando
+    res = midia.pausar_ou_continuar("pausar")
+    assert res.ok and res.mensagem == "Pausei a TV." and pc == [], res.mensagem
+
+    tv.pedidos.clear()
+    monkeypatch.setattr(midia, "_estado_pc", lambda: "tocando")        # os dois tocando
+    res = midia.pausar_ou_continuar("pausar")
+    assert res.ok and res.mensagem == "Pausei a TV e o PC." and pc == ["pausar"], res.mensagem
+
+    estados["tv"] = "pause"                                            # os dois pausados
+    monkeypatch.setattr(midia, "_estado_pc", lambda: "pausado")
+    res = midia.pausar_ou_continuar("continuar")
+    assert not res.ok and "PC ou na TV" in res.mensagem
+
+    pc.clear()
+    res = midia.pausar_ou_continuar("pausar", onde="pc")               # ele disse onde
+    assert pc == ["pausar"]
+
+
+def test_tv_em_descanso_tenta_de_novo(tv, monkeypatch):
+    """O 1º pedido só acorda a TV; o 2º funciona (antes o usuário tinha que dizer "tenta de novo")."""
+    monkeypatch.setattr(r.time, "sleep", lambda s: None)
+    vezes = []
+
+    def acao(roku):
+        vezes.append(1)
+        if len(vezes) == 1:
+            raise r.SemTV("dormindo")
+        return "ok"
+    assert r.com_tv(acao) == "ok" and len(vezes) == 2
